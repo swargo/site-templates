@@ -1,3 +1,4 @@
+import { basePath } from '../base-path';
 import type { Product } from './types';
 
 /**
@@ -11,8 +12,8 @@ export interface Catalog {
 }
 
 const img = (slug: string, title: string) => [
-  { src: `/products/${slug}.svg`, alt: title },
-  { src: `/products/${slug}-alt.svg`, alt: `${title}, another view` },
+  { src: `${basePath}/products/${slug}.svg`, alt: title },
+  { src: `${basePath}/products/${slug}-alt.svg`, alt: `${title}, another view` },
 ];
 
 const sizes = { name: 'Size', values: ['S', 'M', 'L', 'XL'].map((v) => ({ value: v, label: v })) };

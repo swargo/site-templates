@@ -3,12 +3,12 @@
 Starter sites built on [`@swargo/design-system`](https://github.com/swargo/sw-design-system):
 copy one per client project, set the brand, and replace the sample data.
 
-| App | Port | What it is |
-| --- | --- | --- |
-| [`apps/scheduler`](apps/scheduler) | 3001 | Booking site for clients (service → date & time → details) and an admin area (week calendar, bookings list, cancel) |
-| [`apps/ecommerce`](apps/ecommerce) | 3002 | Storefront: product grid, product pages with options, cart, checkout |
-| [`apps/blog`](apps/blog) | 3003 | Blog that reads from a headless CMS: post list with categories and pagination, post pages with table of contents |
-| [`packages/site-kit`](packages/site-kit) | | Wiring shared by the apps: root layout (brand, fonts, toasts), header/footer with Next.js links, site config type, PostCSS breakpoints preset |
+| App | Local URL | On Vercel | What it is |
+| --- | --- | --- | --- |
+| [`apps/scheduler`](apps/scheduler) | localhost:3001/scheduler | `/scheduler` | Booking site for clients (service → date & time → details) and an admin area (week calendar, bookings list, cancel) |
+| [`apps/ecommerce`](apps/ecommerce) | localhost:3002/shop | `/shop` | Storefront: product grid, product pages with options, cart, checkout |
+| [`apps/blog`](apps/blog) | localhost:3003 | `/` | Blog that reads from a headless CMS: post list with categories and pagination, post pages with table of contents |
+| [`packages/site-kit`](packages/site-kit) | | | Wiring shared by the apps: root layout (brand, fonts, toasts), header/footer with Next.js links, site config type, PostCSS breakpoints preset |
 
 Next.js 16 (App Router) and React 19, in an npm workspaces monorepo run with Turborepo.
 
@@ -29,9 +29,22 @@ The design system is a private package on GitHub Packages, so npm needs a token:
    npm run dev:scheduler      # or one at a time (dev:ecommerce, dev:blog)
    ```
 
-On a host such as Vercel, set `GITHUB_TOKEN` as an environment variable for every
-environment that builds, and set the project's root directory to the app's folder
-(e.g. `apps/blog`).
+## Deploying to Vercel
+
+The repo deploys as one Vercel project with three services (`vercel.json`): the blog at
+`/`, ecommerce under `/shop` and the scheduler under `/scheduler`. Vercel passes the full
+path to each app, so ecommerce and scheduler set the same prefix as their Next.js
+`basePath` in `src/base-path.ts`. To change a prefix, change it there and in
+`vercel.json`. `Link`, `redirect` and the router add the prefix; URLs built by hand, such
+as the sample product image paths, add `basePath` themselves.
+
+In the Vercel project, set `GITHUB_TOKEN` for every environment that builds, plus each
+app's own variables (`ADMIN_PASSWORD`, `CMS_*`, see the per-app notes). `vercel dev` runs
+all three services together on one port.
+
+When a client site is copied from one template and deployed on its own, set
+`basePath` in that app's `src/base-path.ts` to `''` and point a separate Vercel project
+at the app's folder.
 
 ## Commands
 
