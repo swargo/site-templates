@@ -1,0 +1,26 @@
+{
+  "name": "site-templates",
+  "private": true,
+  "description": "Site templates (scheduler, ecommerce, blog) built on @swargo/design-system",
+  "packageManager": "npm@11.6.2",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:scheduler": "turbo run dev --filter=@site-templates/scheduler",
+    "dev:ecommerce": "turbo run dev --filter=@site-templates/ecommerce",
+    "dev:blog": "turbo run dev --filter=@site-templates/blog",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.16",
+    "typescript": "~6.0.3"
+  }
+}

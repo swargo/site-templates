@@ -1,0 +1,16 @@
+.layout {
+  display: grid;
+  gap: var(--ds-space-8);
+}
+
+@media (--lgui) {
+  .layout {
+    grid-template-columns: 3fr 2fr;
+    align-items: start;
+  }
+
+  .details {
+    position: sticky;
+    top: var(--ds-space-24);
+  }
+}

@@ -1,0 +1,34 @@
+import { Container, Heading, Stack, Text } from '@swargo/design-system';
+import Link from 'next/link';
+import { ProductGrid } from '@/components/ProductGrid';
+import { catalog } from '@/lib/catalog';
+import { site } from '@/site.config';
+
+export default async function HomePage() {
+  const products = await catalog.list();
+  return (
+    <>
+      <Container as="section" paddingBlock={{ smui: 12, lgui: 20 }} background="surface">
+        <Stack gap={6} align="start">
+          <Heading level={1} size="5xl">
+            {site.description}
+          </Heading>
+          <Link href="/products">Shop all products</Link>
+        </Stack>
+      </Container>
+      <Container as="section" paddingBlock={{ smui: 10, lgui: 16 }}>
+        <Stack gap={8}>
+          <Stack direction="row" justify="between" align="baseline" wrap gap={4}>
+            <Heading level={2} size="3xl">
+              New arrivals
+            </Heading>
+            <Text>
+              <Link href="/products">View all</Link>
+            </Text>
+          </Stack>
+          <ProductGrid products={products.slice(0, 3)} label="New arrivals" priorityRow />
+        </Stack>
+      </Container>
+    </>
+  );
+}
