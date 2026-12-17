@@ -26,8 +26,6 @@ client sites. Tick items off (or delete them) as they're done.
 
 ## Forms and validation
 
-- [ ] **`PasswordInput` with show/hide**, in the design system (molecule, plus `eye` /
-      `eye-off` icons). Then use it in `LoginForm.tsx` and `AddUserForm.tsx`.
 - [ ] **Booking form keeps typed values on a server error** (e.g. the time was just taken),
       the way Add user does. React clears the form after the action today.
 - [ ] **Smaller Zod in the browser** (`zod/mini`, about 3 KB instead of 10–15 KB) if the

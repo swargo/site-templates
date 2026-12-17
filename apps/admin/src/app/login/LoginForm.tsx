@@ -3,7 +3,7 @@
 import { signInSchema } from '@site-templates/auth/schema';
 import { inputProps } from '@site-templates/shared/validation';
 import { useFormValidation } from '@site-templates/shared/validation/react';
-import { Alert, Button, Field, Input, Stack } from '@swargo/design-system';
+import { Alert, Button, Field, Input, PasswordInput, Stack } from '@swargo/design-system';
 import { useActionState } from 'react';
 import { signIn, type LoginState } from './actions';
 
@@ -18,7 +18,7 @@ export function LoginForm() {
           <Input name="email" autoComplete="username" defaultValue={state.email} {...inputProps.email} />
         </Field>
         <Field label="Password" required error={errors.password}>
-          <Input name="password" autoComplete="current-password" {...inputProps.password} />
+          <PasswordInput name="password" {...inputProps.password} />
         </Field>
         <Button type="submit" size="lg" fullWidth disabled={pending}>
           {pending ? 'Signing in…' : 'Sign in'}

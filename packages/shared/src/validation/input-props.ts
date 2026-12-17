@@ -2,15 +2,16 @@ import type { field } from './fields';
 import { rules } from './rules';
 
 /**
- * Attributes for each kind of input, matching the rules: spread them on <Input>.
+ * Attributes for each kind of input, matching the rules: spread them on <Input> (or, for
+ * the password kinds, the design system's <PasswordInput>, which sets the type itself).
  * maxLength stops typing at the limit; type and inputMode pick the right phone keyboard.
  * The rest of the checking (and the messages) comes from useFormValidation.
  */
 export const inputProps = {
   name: { maxLength: rules.name.maxLength },
   email: { type: 'email', maxLength: rules.email.maxLength, autoCapitalize: 'none', spellCheck: false },
-  newPassword: { type: 'password', minLength: rules.password.minLength, maxLength: rules.password.maxLength },
-  password: { type: 'password' },
+  newPassword: { autoComplete: 'new-password', minLength: rules.password.minLength, maxLength: rules.password.maxLength },
+  password: { autoComplete: 'current-password' },
   phone: { type: 'tel', inputMode: 'tel', maxLength: 25 },
   postalCode:
     rules.country === 'US'

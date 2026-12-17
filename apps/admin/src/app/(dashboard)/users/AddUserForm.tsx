@@ -3,7 +3,7 @@
 import { newUserSchema } from '@site-templates/auth/schema';
 import { inputProps, passwordHint } from '@site-templates/shared/validation';
 import { useFormValidation } from '@site-templates/shared/validation/react';
-import { Alert, Button, Card, Field, Input, Stack } from '@swargo/design-system';
+import { Alert, Button, Card, Field, Input, PasswordInput, Stack } from '@swargo/design-system';
 import { useActionState } from 'react';
 import { addUser, type AddUserState } from './actions';
 
@@ -27,7 +27,7 @@ export function AddUserForm() {
             <Input name="email" autoComplete="off" defaultValue={typed?.email} {...inputProps.email} />
           </Field>
           <Field label="Password" hint={passwordHint} required error={errors.password}>
-            <Input name="password" autoComplete="new-password" {...inputProps.newPassword} />
+            <PasswordInput name="password" {...inputProps.newPassword} />
           </Field>
           <div>
             <Button type="submit" disabled={pending}>
