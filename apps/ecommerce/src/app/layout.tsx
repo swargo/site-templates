@@ -1,5 +1,6 @@
 import { SiteFooter, SiteHeader, SiteRoot, siteMetadata } from '@site-templates/site-kit';
 import { PageShell } from '@swargo/design-system';
+import { Analytics } from '@vercel/analytics/next';
 import type { ReactNode } from 'react';
 import { CartButton } from '@/components/CartButton';
 import { CartProvider } from '@/components/CartProvider';
@@ -15,6 +16,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           {children}
         </PageShell>
       </CartProvider>
+      <Analytics />
     </SiteRoot>
   );
 }
