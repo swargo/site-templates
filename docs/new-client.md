@@ -100,13 +100,14 @@ npx vercel link --yes --project acme-ceramics --scope <team>
 npx vercel git connect          # every push to main deploys
 ```
 
-**Settings.** Add each for `production` and `preview` (`npx vercel env add <NAME> <env>`
-asks for the value; or in the dashboard under Settings → Environment Variables):
+**Settings.** Add each for `production` and `preview` unless it says otherwise
+(`npx vercel env add <NAME> <env>` asks for the value; or in the dashboard under
+Settings → Environment Variables):
 
 | Name | Value |
 | --- | --- |
 | `BETTER_AUTH_SECRET` | `openssl rand -base64 32`. New one per client; never reuse |
-| `BETTER_AUTH_URL` | `https://acme-ceramics.vercel.app` for now (step 7 changes it) |
+| `BETTER_AUTH_URL` | **Production only.** `https://acme-ceramics.vercel.app` for now (step 8 changes it). Previews leave it unset so sign-in works at each preview's own address |
 | `GITHUB_TOKEN` | A classic token with only `read:packages`. One per client, named after them, so you can revoke one alone |
 | `ADMIN_PASSWORD` | Only with booking, until phase 4: a long password for the temporary booking calendar |
 
@@ -126,12 +127,12 @@ asks for the value; or in the dashboard under Settings → Environment Variables
     The branch option then gives each preview deploy its own copy of the data instead of
     the live database. That matters because preview builds run migrations, so an unmerged
     change would otherwise alter live tables. If there's a **Required** option, turn it on.
-  - **Development stays off.** Otherwise `vercel env pull` copies the live database's
-    address to your computer, and `npm run dev` would edit live data.
-  - **Check after the first preview deploy:** Neon's dashboard (Branches) should list a
-    `preview/...` branch. Vercel deletes a preview's branch when it removes the deployment.
+  - **Development stays off.** Otherwise `vercel link` and `vercel env pull` copy the
+    live database's address to your computer, and `npm run dev` would edit live data.
+  - Step 7 sets up the `preview` branch and checks it gets its own database branch.
 
-**Images:** **Storage → Create → Blob**, connected to all environments.
+**Images:** **Storage → Create → Blob**, with **public** access (the admin uploads
+public images), connected to all environments.
 
 Vercel adds `DATABASE_URL`, `BLOB_STORE_ID` and `BLOB_WEBHOOK_PUBLIC_KEY` itself.
 
@@ -139,10 +140,22 @@ Vercel adds `DATABASE_URL`, `BLOB_STORE_ID` and `BLOB_WEBHOOK_PUBLIC_KEY` itself
 
 ## 5. First admin login
 
+`create-admin` only needs the live database's address. Vercel won't hand it over
+(`vercel env pull` writes `[SENSITIVE]` instead of the values the Neon integration
+adds), so copy it from Neon: Vercel → the project → **Storage** → the database →
+**Open in Neon** → **Connect**, with **Connection pooling** on (the host contains
+`-pooler`, the same address Vercel's `DATABASE_URL` holds).
+
+Make `.env.local` at the repo root contain only that line:
+
 ```sh
-npx vercel env pull .env.local --environment=production   # their live settings
-npm run check -- --production                             # all ✓?
-npm run create-admin                                       # the client's first admin
+DATABASE_URL="postgresql://…"
+```
+
+Then:
+
+```sh
+npm run create-admin   # the client's first admin
 rm .env.local
 ```
 
@@ -156,21 +169,77 @@ client's live database. Send the password to the client privately.
 - [ ] `/admin` asks you to sign in, and the login works
 - [ ] **Media**: upload an image with alt text, then delete it
 
-## 7. Domain
+## 7. The preview branch
+
+Each client site has a long-lived **`preview`** branch. Changes go there first, get checked
+on a preview deploy, then reach the live site by merging `preview` into `main`:
+
+```
+your work  →  preview  (preview deploy: check it, show the client)  →  main  (live)
+```
+
+A preview deploy is a private test copy of the site. Its database is a Neon branch,
+`preview/preview`: a copy of the live data made at its first deploy, and kept from then on.
+
+**Create it:**
+
+```sh
+git switch -c preview
+git push -u origin preview
+```
+
+Because the project is connected to GitHub, Vercel builds every push to `preview` as a
+preview deploy. (Without the connection, `npx vercel deploy` with no `--prod` makes one from
+your folder.)
+
+**Wait for it.** Vercel → the project → **Deployments**: the newest one says **Preview** and
+`preview`. When it's **Ready**, open it. Its page lists a fixed address under **Domains**,
+`acme-ceramics-git-preview-<team>.vercel.app`, which stays the same for every deploy of the
+branch: bookmark it.
+
+**Check it, once:**
+
+- [ ] **Neon has a branch for it:** Vercel → **Storage** → the database → **Open in Neon**
+      → **Branches** lists `preview/preview` under `main`. If not, the preview used the live
+      database: turn on "Create database branch for deployment" for Preview (step 4) and
+      redeploy.
+- [ ] **The preview opens.** Previews are private: Vercel asks you to log in to Vercel. To
+      show the client, use the deployment's **Share** button.
+- [ ] **Sign-in works** at the preview's `/admin` with the same login: its database was
+      copied from the live one, so the admin you made in step 5 is there.
+
+**Day to day:**
+
+- **Work on `preview`** (or a branch off it), push, and check the preview deploy.
+- **Release** by merging `preview` into `main`: `git switch main && git merge preview && git push`.
+  The live deploy runs any new database migrations.
+- **Urgent fix straight on `main`?** Merge `main` back into `preview` afterwards so they
+  don't drift apart.
+- **Database changes (`npm run db:generate`) only on `preview`.** Migration files are
+  numbered; if `main` and `preview` each made one, both could get the same number, and
+  merging them breaks migrations on the live database.
+- **The preview's data doesn't refresh on its own.** Each deploy reuses `preview/preview`
+  and only adds new tables. To start again from current live data: Neon → **Branches** →
+  `preview/preview` → **Reset from parent**, then redeploy so the branch's migrations run
+  on the fresh copy.
+- **Leave media alone on previews.** Images live in one Blob store for all environments,
+  so deleting an image on a preview deletes the live site's file too.
+
+## 8. Domain
 
 ```sh
 npx vercel domains add acmeceramics.com acme-ceramics
 npx vercel domains add www.acmeceramics.com acme-ceramics
 ```
 
-Vercel shows the DNS records to add at the domain's registrar. Then change
+Vercel shows the DNS records to add at the domain's registrar. Then change the production
 `BETTER_AUTH_URL` to the address the site uses (e.g. `https://www.acmeceramics.com`) and
 redeploy; sign-in doesn't work on the new domain until you do.
 
-## 8. Hand over
+## 9. Hand over
 
 - Add a "Where it lives" section to the client's README (repo, Vercel team and project,
-  domain, date; no secrets) and push.
+  domain, date; no secrets), commit it on `preview`, and merge it into `main`.
 - Add the client's staff under **Users** in the admin.
 - There's no "forgot password" yet (it needs an email service), so resets go through
   you: remove the user and add them again.

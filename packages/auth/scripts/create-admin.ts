@@ -2,8 +2,8 @@
  * Creates an admin account. Run it once per client after the database is set up:
  *   npm run create-admin
  * It asks for a name, email and password. To create one on the client's production
- * database, first pull their settings: npx vercel env pull .env.local --environment=production
- * (and delete .env.local afterwards).
+ * database, put only DATABASE_URL="<Neon's pooled connection string>" in .env.local
+ * (Vercel won't pull it: it's sensitive), run this, then delete .env.local.
  */
 import { loadRootEnv } from '@site-templates/db/load-env';
 import { createInterface } from 'node:readline/promises';
