@@ -5,7 +5,8 @@
   "description": "Admin sign-in (Better Auth), with users stored in the site's own database",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts"
   },
   "scripts": {
     "create-admin": "tsx scripts/create-admin.ts",
@@ -13,6 +14,7 @@
   },
   "dependencies": {
     "@site-templates/db": "*",
+    "@site-templates/shared": "*",
     "@site-templates/site-kit": "*",
     "better-auth": "^1.7.30"
   },

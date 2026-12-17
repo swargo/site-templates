@@ -12,7 +12,7 @@ export function repoRoot(from = process.cwd()) {
 }
 
 /**
- * Loads the repo-root .env.local and .env (what `vercel env pull` writes), so every app
+ * Loads the repo-root .env.local and .env, so every app
  * and script shares one set of variables locally. Variables already set win, so on
  * Vercel the project's settings are used.
  */

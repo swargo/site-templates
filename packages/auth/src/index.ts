@@ -2,12 +2,13 @@ import { getDb, schema } from '@site-templates/db';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { nextCookies } from 'better-auth/next-js';
+import { rules, validateOrThrow, type z } from '@site-templates/shared/validation';
 import { ADMIN } from '@site-templates/site-kit/features';
 import client from '../../../client.config';
+import { newUserSchema } from './schema';
 
 /** Where the admin app serves Better Auth's endpoints (its basePath is /admin). */
 const AUTH_BASE_PATH = `${ADMIN.path}/api/auth`;
-const MIN_PASSWORD_LENGTH = 12;
 
 const DEV_SECRET = 'dev-only-secret-change-me-in-production-0000';
 
@@ -37,7 +38,8 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     disableSignUp: true,
-    minPasswordLength: MIN_PASSWORD_LENGTH,
+    minPasswordLength: rules.password.minLength,
+    maxPasswordLength: rules.password.maxLength,
   },
   session: {
     // Sign admins out after a week without use.
@@ -48,21 +50,20 @@ export const auth = betterAuth({
 });
 
 
-/** Creates a user who signs in with email and password. Used by the CLI script and the Users page. */
-export async function createUserWithPassword(input: { name: string; email: string; password: string }) {
+/**
+ * Creates a user who signs in with email and password. Used by the CLI script and the
+ * Users page. Throws with a readable message if a field breaks the rules or the email is taken.
+ */
+export async function createUserWithPassword(input: z.input<typeof newUserSchema>) {
+  const { name, email, password } = validateOrThrow(newUserSchema, input);
   const ctx = await auth.$context;
-  const email = input.email.trim().toLowerCase();
   if (await ctx.internalAdapter.findUserByEmail(email)) throw new Error(`A user with ${email} already exists.`);
-  if (input.password.length < MIN_PASSWORD_LENGTH) throw new Error(`Use a password of at least ${MIN_PASSWORD_LENGTH} characters.`);
-  const user = await ctx.internalAdapter.createUser(
-    { name: input.name.trim(), email, emailVerified: true },
-    { method: 'admin' },
-  );
+  const user = await ctx.internalAdapter.createUser({ name, email, emailVerified: true }, { method: 'admin' });
   await ctx.internalAdapter.linkAccount({
     userId: user.id,
     providerId: 'credential',
     accountId: user.id,
-    password: await ctx.password.hash(input.password),
+    password: await ctx.password.hash(password),
   });
   return user;
 }

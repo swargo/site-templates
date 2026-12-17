@@ -25,9 +25,45 @@ creates the copy, the GitHub repo and the Vercel project. To do it by hand, foll
 | [`packages/site-kit`](packages/site-kit) | | | Shared front-end wiring: root layout (brand, fonts, toasts), header/footer, `TextLink`/`ButtonLink`, client config |
 | [`packages/db`](packages/db) | | | The database: tables (Drizzle), connection, migrations, and the local development database |
 | [`packages/auth`](packages/auth) | | | Admin sign-in (Better Auth): users and sessions live in the client's own database |
+| [`packages/shared`](packages/shared) | | | Code every app can use, one folder per topic. `validation`: form rules, field checks and formatting (phone, ZIP code), and the hook that shows errors as people fill in forms |
 | [`client.config.ts`](client.config.ts) | | | The client's name, description, design-system brand and features |
 
 Next.js 16 and React 19, in an npm workspaces monorepo run by Turborepo.
+
+### Form validation
+
+Every form is checked twice with the same rules: in the browser as people fill it in (so
+mistakes show under each field straight away), and again in the server action, because a
+request can skip the browser. The rules live in one place,
+[`packages/shared/src/validation/rules.ts`](packages/shared/src/validation/rules.ts):
+lengths, password rules, and the country that sets the phone and ZIP/postal code formats.
+
+A form combines the shared fields into a schema in a file without server code, so both
+sides can import it:
+
+```ts
+// booking-schema.ts
+import { field, optional, z } from '@site-templates/shared/validation';
+export const detailsSchema = z.object({ name: field.name, email: field.email, phone: optional(field.phone) });
+```
+
+```tsx
+// The form (browser)
+const { errors, formProps } = useFormValidation(detailsSchema, { serverErrors: state.errors, format: ['phone'] });
+<form action={action} {...formProps}>
+  <Field label="Phone" error={errors.phone}>
+    <Input name="phone" {...inputProps.phone} />
+```
+
+```ts
+// The server action
+const checked = validate(detailsSchema, form);
+if (!checked.ok) return { errors: checked.errors };
+checked.data.phone; // tidied: "(555) 123-4567"
+```
+
+A new kind of field (a date of birth, say) goes in `fields.ts` so every form shares it, with
+its input attributes in `input-props.ts` (typecheck fails until both have it).
 
 ### Where things are going
 
@@ -38,6 +74,10 @@ Built so far is **phase 1**: database, admin sign-in, users, media library. Next
 - **Scheduling** (phase 4): services, hours and bookings in the database, managed in the admin (replacing the scheduler's temporary `/scheduler/admin` calendar and its password). <!-- feature:scheduling -->
 
 Until then those parts run on built-in sample data.
+
+<!-- template-only -->
+Smaller follow-ups noted along the way are in [TODO.md](TODO.md).
+<!-- /template-only -->
 
 ## Running it locally
 

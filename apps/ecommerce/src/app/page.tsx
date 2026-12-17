@@ -1,5 +1,5 @@
 import { ButtonLink, TextLink } from '@site-templates/site-kit/links';
-import { Container, Heading, Stack, Text } from '@swargo/design-system';
+import { Container, Heading, Stack } from '@swargo/design-system';
 import { ProductGrid } from '@/components/ProductGrid';
 import { catalog } from '@/lib/catalog';
 import { site } from '@/site.config';

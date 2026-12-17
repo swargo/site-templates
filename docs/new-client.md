@@ -77,6 +77,10 @@ npm update @swargo/design-system     # if you just released their brand
 `packages/site-kit/src/fonts.ts` (it has an example) under the variable names from the brand
 file. Google Fonts: `next/font/google`; files from the client: `next/font/local`.
 
+**Form rules:** if the client needs different ones (a longer password, Canadian phone and
+postal codes), change them in the copy's `packages/shared/src/validation/rules.ts`. Every
+form, in the browser and on the server, follows that file.
+
 **Check it:** `npm run typecheck && npm run lint`, then `npm run dev`, create a local admin
 with `npm run create-admin` in a second terminal, and look through http://localhost:3000.
 

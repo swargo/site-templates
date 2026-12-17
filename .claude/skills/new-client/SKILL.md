@@ -126,12 +126,15 @@ Then in the new folder:
    variable names from the brand file, and list them in `brandFonts` under the brand key.
    Google Fonts: `next/font/google`; supplied files: `next/font/local` with the files in
    `packages/site-kit/src/fonts/`.
-3. `npm run typecheck && npm run lint`.
-4. Start it and look: run `npm run dev` in the background, wait for "Ready", then check
+3. **Form rules**: if the client is outside the US, or asked for different password rules,
+   change `packages/shared/src/validation/rules.ts` *of the client copy* (`country` sets
+   the phone and postal code formats). Ask only if their country isn't obvious.
+4. `npm run typecheck && npm run lint`.
+5. Start it and look: run `npm run dev` in the background, wait for "Ready", then check
    `/`, each feature's path and `/admin/login` return 200 (curl), and if a browser tool is
    available, screenshot the home page and one feature page so the user can see the brand.
    Stop only the dev server you started.
-5. `git init -b main`, `git add -A`, commit "Create the <name> site from site-templates".
+6. `git init -b main`, `git add -A`, commit "Create the <name> site from site-templates".
 
 ## 4. GitHub
 

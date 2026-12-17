@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@site-templates/db": "*",
+    "@site-templates/shared": "*",
     "@site-templates/site-kit": "*",
     "@swargo/design-system": "^2.0.0",
     "next": "^16.5.2",

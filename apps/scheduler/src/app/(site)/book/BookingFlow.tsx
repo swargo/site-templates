@@ -16,7 +16,10 @@ import {
   TimeSlotPicker,
   type TimeSlot,
 } from '@swargo/design-system';
+import { inputProps } from '@site-templates/shared/validation';
+import { useFormValidation } from '@site-templates/shared/validation/react';
 import { useActionState, useEffect, useState, useTransition } from 'react';
+import { bookingDetailsSchema } from '@/lib/booking-schema';
 import { formatDateTime, formatPrice } from '@/lib/format';
 import { weekday } from '@/lib/time';
 import type { Service } from '@/lib/types';
@@ -53,7 +56,10 @@ export function BookingFlow({ services, initialServiceId, minDate, maxDate, open
   }, [date, serviceId]);
 
   const current = state.status === 'booked' ? 3 : step;
-  const fieldErrors = state.status === 'error' ? state.fieldErrors : undefined;
+  const { errors, formProps } = useFormValidation(bookingDetailsSchema, {
+    serverErrors: state.status === 'error' ? state.fieldErrors : undefined,
+    format: ['phone'],
+  });
 
   return (
     <Stack gap={8}>
@@ -120,7 +126,7 @@ export function BookingFlow({ services, initialServiceId, minDate, maxDate, open
       )}
 
       {current === 2 && service && (
-        <form action={submit}>
+        <form action={submit} {...formProps}>
           <Stack gap={6}>
             <Text>
               <strong>{service.name}</strong>, {formatDateTime(start)}
@@ -128,17 +134,17 @@ export function BookingFlow({ services, initialServiceId, minDate, maxDate, open
             {state.status === 'error' && <Alert tone="danger" title={state.message} />}
             <input type="hidden" name="serviceId" value={service.id} />
             <input type="hidden" name="start" value={start} />
-            <Field label="Name" required error={fieldErrors?.name}>
-              <Input name="name" autoComplete="name" />
+            <Field label="Name" required error={errors.name}>
+              <Input name="name" autoComplete="name" {...inputProps.name} />
             </Field>
-            <Field label="Email" required error={fieldErrors?.email}>
-              <Input name="email" type="email" autoComplete="email" />
+            <Field label="Email" required error={errors.email}>
+              <Input name="email" autoComplete="email" {...inputProps.email} />
             </Field>
-            <Field label="Phone" hint="Optional, in case we need to reach you.">
-              <Input name="phone" type="tel" autoComplete="tel" />
+            <Field label="Phone" hint="Optional, in case we need to reach you." error={errors.phone}>
+              <Input name="phone" autoComplete="tel" {...inputProps.phone} />
             </Field>
-            <Field label="Anything we should know?">
-              <Textarea name="notes" rows={3} autoGrow />
+            <Field label="Anything we should know?" error={errors.notes}>
+              <Textarea name="notes" rows={3} autoGrow {...inputProps.longText} />
             </Field>
             <Stack direction="row" gap={3} wrap>
               <Button type="button" variant="secondary" onClick={() => setStep(1)}>

@@ -11,7 +11,7 @@ process.env.LOCAL_UPLOAD_DIR ??= join(repoRoot(), '.data/uploads');
 const nextConfig: NextConfig = {
   basePath,
   // Shared workspace code is published as TypeScript source, so Next compiles it.
-  transpilePackages: ['@site-templates/site-kit', '@site-templates/db', '@site-templates/auth'],
+  transpilePackages: ['@site-templates/site-kit', '@site-templates/shared', '@site-templates/db', '@site-templates/auth'],
   // Thumbnails load the original file. Vercel's image resizer isn't served under a
   // service's path (/admin/_next/image is a 404 on Vercel), so resizing is left off here.
   images: { unoptimized: true },

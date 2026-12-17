@@ -3,19 +3,21 @@
 import { eq, getDb, schema } from '@site-templates/db';
 import { del, head } from '@vercel/blob';
 import { revalidatePath } from 'next/cache';
-import { deleteLocalFile, isImageType, isLocalFileName } from '@/lib/media';
+import { validateOrThrow } from '@site-templates/shared/validation';
+import { altSchema, deleteLocalFile, isImageType, isLocalFileName } from '@/lib/media';
 import { requireUser } from '@/lib/session';
 
 /** Records an image the browser uploaded to Vercel Blob. Checks it really is in our store. */
 export async function saveBlobMedia(input: { url: string; alt: string; width?: number; height?: number }) {
   const user = await requireUser();
+  const { alt } = validateOrThrow(altSchema, input);
   // head() uses this project's Blob token, so it only finds blobs in this client's store.
   const blob = await head(input.url);
   if (!isImageType(blob.contentType)) throw new Error('Not an image.');
   await getDb().insert(schema.media).values({
     url: blob.url,
     pathname: blob.pathname,
-    alt: input.alt.trim(),
+    alt,
     contentType: blob.contentType,
     size: blob.size,
     width: input.width || null,
@@ -27,7 +29,8 @@ export async function saveBlobMedia(input: { url: string; alt: string; width?: n
 
 export async function updateAlt(id: string, alt: string) {
   await requireUser();
-  await getDb().update(schema.media).set({ alt: alt.trim() }).where(eq(schema.media.id, id));
+  const checked = validateOrThrow(altSchema, { alt });
+  await getDb().update(schema.media).set({ alt: checked.alt }).where(eq(schema.media.id, id));
   revalidatePath('/media');
 }
 

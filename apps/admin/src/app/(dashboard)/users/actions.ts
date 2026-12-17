@@ -1,14 +1,16 @@
 'use server';
 
 import { createUserWithPassword } from '@site-templates/auth';
+import { newUserSchema } from '@site-templates/auth/schema';
 import { eq, getDb, schema } from '@site-templates/db';
+import { validate, type FieldErrors } from '@site-templates/shared/validation';
 import { revalidatePath } from 'next/cache';
 import { requireUser } from '@/lib/session';
 
 export type AddUserState =
   | { status: 'idle' }
   // The typed name and email come back so the form can keep them (React clears forms after an action).
-  | { status: 'error'; message: string; name: string; email: string }
+  | { status: 'error'; message?: string; errors?: FieldErrors<typeof newUserSchema>; name: string; email: string }
   | { status: 'added'; email: string };
 
 /**
@@ -17,17 +19,17 @@ export type AddUserState =
  */
 export async function addUser(_prev: AddUserState, form: FormData): Promise<AddUserState> {
   await requireUser();
-  const name = String(form.get('name') ?? '').trim();
-  const email = String(form.get('email') ?? '').trim();
-  const password = String(form.get('password') ?? '');
-  if (!name || !email) return { status: 'error', message: 'Enter a name and email.', name, email };
+  const typed = { name: String(form.get('name') ?? ''), email: String(form.get('email') ?? '') };
+  // The browser checked already; this repeats it, because requests can skip the browser.
+  const checked = validate(newUserSchema, form);
+  if (!checked.ok) return { status: 'error', errors: checked.errors, ...typed };
   try {
-    await createUserWithPassword({ name, email, password });
+    await createUserWithPassword(checked.data);
   } catch (e) {
-    return { status: 'error', message: e instanceof Error ? e.message : 'Could not add that user.', name, email };
+    return { status: 'error', message: e instanceof Error ? e.message : 'Could not add that user.', ...typed };
   }
   revalidatePath('/users');
-  return { status: 'added', email };
+  return { status: 'added', email: checked.data.email };
 }
 
 export async function removeUser(id: string) {

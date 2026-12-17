@@ -23,7 +23,7 @@ import { ALL_FEATURES, FEATURES, type Feature } from '../packages/site-kit/src/f
 const TEMPLATE = resolve(import.meta.dirname, '..');
 
 /** Template-only files: tools for making clients, not part of a client's site. */
-const TEMPLATE_ONLY = ['.claude/skills/new-client/', 'scripts/create-client.mts', 'docs/new-client.md'];
+const TEMPLATE_ONLY = ['.claude/skills/new-client/', 'scripts/create-client.mts', 'docs/new-client.md', 'TODO.md'];
 
 const { values } = parseArgs({
   options: {
