@@ -3,8 +3,8 @@ import { sampleAdapter } from './sample';
 import type { CmsAdapter } from './types';
 
 /**
- * The CMS the site reads from. Swap `sampleAdapter` for the client's CMS adapter, e.g.
- *   export const cms: CmsAdapter = process.env.CMS_URL ? myCmsAdapter : sampleAdapter;
+ * Where posts come from. Sample content for now; phase 3 adds an adapter that reads the
+ * posts written in the admin, from the database.
  */
 export const cms: CmsAdapter = sampleAdapter;
 

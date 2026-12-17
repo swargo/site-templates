@@ -1,6 +1,7 @@
 import { BlogCard, CardGrid, Chip, Container, EmptyState, Heading, Pagination, Stack, Text } from '@swargo/design-system';
 import Image from 'next/image';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import { cms } from '@/lib/cms';
 import { blog } from '@/site.config';
@@ -10,21 +11,25 @@ interface PostListProps {
   description?: string;
   page: number;
   category?: string;
+  author?: string;
+  /** Shown above the list, e.g. the author's card on their page. */
+  intro?: ReactNode;
   /** URL of page n of this list. */
   getHref: (page: number) => string;
 }
 
 /** A page of posts: the newest is featured on the first page of the home list. */
-export async function PostList({ title, description, page, category, getHref }: PostListProps) {
+export async function PostList({ title, description, page, category, author, intro, getHref }: PostListProps) {
   const [{ posts, total }, categories] = await Promise.all([
-    cms.listPosts({ page, perPage: blog.postsPerPage, category }),
-    cms.listCategories(),
+    cms.listPosts({ page, perPage: blog.postsPerPage, category, author }),
+    // Author pages don't show the category chips.
+    author ? [] : cms.listCategories(),
   ]);
   const pageCount = Math.max(1, Math.ceil(total / blog.postsPerPage));
   if (page > pageCount) notFound();
 
   const [first, ...rest] = posts;
-  const featured = page === 1 && !category ? first : undefined;
+  const featured = page === 1 && !category && !author ? first : undefined;
   const grid = featured ? rest : posts;
 
   return (
@@ -34,18 +39,21 @@ export async function PostList({ title, description, page, category, getHref }: 
           <Heading level={1} size="4xl">
             {title}
           </Heading>
+          {intro}
           {description && (
             <Text size="lg" tone="muted">
               {description}
             </Text>
           )}
-          <Stack as="nav" direction="row" gap={2} wrap aria-label="Categories">
-            {categories.map((c) => (
-              <Chip key={c.slug} href={`/categories/${c.slug}`} linkAs={Link}>
-                {c.name}
-              </Chip>
-            ))}
-          </Stack>
+          {!author && (
+            <Stack as="nav" direction="row" gap={2} wrap aria-label="Categories">
+              {categories.map((c) => (
+                <Chip key={c.slug} href={`/categories/${c.slug}`} linkAs={Link}>
+                  {c.name}
+                </Chip>
+              ))}
+            </Stack>
+          )}
         </Stack>
 
         {posts.length === 0 && <EmptyState title="No posts yet" description="Check back soon." bordered />}

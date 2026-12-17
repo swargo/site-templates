@@ -1,105 +1,179 @@
+<!-- intro -->
 # Site templates
 
-Starter sites built on [`@swargo/design-system`](https://github.com/swargo/sw-design-system):
-copy one per client project, set the brand, and replace the sample data.
+The master copy for client websites built on
+[`@swargo/design-system`](https://github.com/swargo/sw-design-system), with our own admin
+for content, products and bookings. **Each client gets a copy**: their own folder and
+GitHub repo with only the features they need, deployed to their own Vercel project with
+their own database, image storage and Stripe account. Copies have no link back here, so
+changes to the template don't affect delivered sites.
 
-| App | Local URL | On Vercel | What it is |
+**New client?** In Claude Code, run **`/new-client`** in this repo. It asks the questions,
+creates the copy, the GitHub repo and the Vercel project. To do it by hand, follow
+[docs/new-client.md](docs/new-client.md).
+<!-- /intro -->
+
+## What's in the repo
+
+| Folder | Local URL | Live URL | What it is |
 | --- | --- | --- | --- |
-| [`apps/scheduler`](apps/scheduler) | localhost:3001/scheduler | `/scheduler` | Booking site for clients (service → date & time → details) and an admin area (week calendar, bookings list, cancel) |
-| [`apps/ecommerce`](apps/ecommerce) | localhost:3002/shop | `/shop` | Storefront: product grid, product pages with options, cart, checkout |
-| [`apps/blog`](apps/blog) | localhost:3003 | `/` | Blog that reads from a headless CMS: post list with categories and pagination, post pages with table of contents |
-| [`packages/site-kit`](packages/site-kit) | | | Wiring shared by the apps: root layout (brand, fonts, toasts), header/footer with Next.js links, site config type, PostCSS breakpoints preset |
+| [`apps/landing`](apps/landing) | localhost:3000 | `/` | Home page linking to the site's features. Locally it also serves every other app under its path, so localhost:3000 works like the live site |
+| [`apps/admin`](apps/admin) | localhost:3004/admin | `/admin` | The admin dashboard: sign-in, users, media library, and a section per feature |
+| [`apps/ecommerce`](apps/ecommerce) | localhost:3002/shop | `/shop` | Storefront: products, product pages with options, cart, checkout | <!-- feature:shop -->
+| [`apps/blog`](apps/blog) | localhost:3003/blog | `/blog` | Blog: posts, categories, authors, table of contents | <!-- feature:blog -->
+| [`apps/scheduler`](apps/scheduler) | localhost:3001/scheduler | `/scheduler` | Booking: service → date & time → details | <!-- feature:scheduling -->
+| [`packages/site-kit`](packages/site-kit) | | | Shared front-end wiring: root layout (brand, fonts, toasts), header/footer, `TextLink`/`ButtonLink`, client config |
+| [`packages/db`](packages/db) | | | The database: tables (Drizzle), connection, migrations, and the local development database |
+| [`packages/auth`](packages/auth) | | | Admin sign-in (Better Auth): users and sessions live in the client's own database |
+| [`client.config.ts`](client.config.ts) | | | The client's name, description, design-system brand and features |
 
-Next.js 16 (App Router) and React 19, in an npm workspaces monorepo run with Turborepo.
+Next.js 16 and React 19, in an npm workspaces monorepo run by Turborepo.
 
-## Setup
+### Where things are going
 
-The design system is a private package on GitHub Packages, so npm needs a token:
+Built so far is **phase 1**: database, admin sign-in, users, media library. Next:
 
-1. Create a **classic** personal access token with only the `read:packages` scope
-   (GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic)).
-   Fine-grained tokens don't work with GitHub's npm registry.
-2. `export GITHUB_TOKEN=ghp_…` in your shell profile. The committed `.npmrc` reads it from
-   the environment; never put the token in a file in this repo.
-3. Install and run:
+- **Shop** (phase 2): products, variants and stock in our database, managed in the admin; Stripe Checkout for payment, with a webhook that records orders and reduces stock. <!-- feature:shop -->
+- **Blog** (phase 3): our own CMS: write, schedule and publish posts in the admin. <!-- feature:blog -->
+- **Scheduling** (phase 4): services, hours and bookings in the database, managed in the admin (replacing the scheduler's temporary `/scheduler/admin` calendar and its password). <!-- feature:scheduling -->
+
+Until then those parts run on built-in sample data.
+
+## Running it locally
+
+You need Node 22 or later and a GitHub token for the private design system package.
+
+1. **Create the token once:** GitHub → Settings → Developer settings → Personal access
+   tokens → **Tokens (classic)** → Generate, with only the `read:packages` scope.
+   (Fine-grained tokens don't work with GitHub's npm registry.)
+2. **Add it to your shell profile** (`~/.zshrc`): `export GITHUB_TOKEN=ghp_…`, then open a
+   new terminal. The committed `.npmrc` reads it from there; never put it in a file in
+   this repo.
+3. **Install and start everything:**
 
    ```sh
    npm install
-   npm run dev                # all three apps
-   npm run dev:scheduler      # or one at a time (dev:ecommerce, dev:blog)
+   npm run dev
    ```
 
-## Deploying to Vercel
+4. **Create your admin login** (first time only), in a second terminal while `npm run dev`
+   is running:
 
-The repo deploys as one Vercel project with three services (`vercel.json`): the blog at
-`/`, ecommerce under `/shop` and the scheduler under `/scheduler`. Vercel passes the full
-path to each app, so ecommerce and scheduler set the same prefix as their Next.js
-`basePath` in `src/base-path.ts`. To change a prefix, change it there and in
-`vercel.json`. `Link`, `redirect` and the router add the prefix; URLs built by hand, such
-as the sample product image paths, add `basePath` themselves.
+   ```sh
+   npm run create-admin
+   ```
 
-In the Vercel project, set `GITHUB_TOKEN` for every environment that builds, plus each
-app's own variables (`ADMIN_PASSWORD`, `CMS_*`, see the per-app notes). `vercel dev` runs
-all three services together on one port.
+Open **http://localhost:3000**. The admin is at http://localhost:3000/admin.
 
-When a client site is copied from one template and deployed on its own, set
-`basePath` in that app's `src/base-path.ts` to `''` and point a separate Vercel project
-at the app's folder.
+**The local database** is real Postgres, downloaded by npm (no Docker or installs). `npm run
+dev` starts it; its data lives in `.data/` (git-ignored) and survives restarts. Delete
+`.data/` to start over. To work against a client's real database instead, put their
+`DATABASE_URL` in `.env.local` (see "Environment variables").
 
-## Commands
+**Images** uploaded in the admin are saved in `.data/uploads` until a Vercel Blob store is
+connected.
+
+### Commands
 
 ```sh
-npm run dev        # all apps in dev mode
-npm run build      # production build of every app
-npm run lint       # ESLint + Stylelint (design-system token rules)
+npm run dev             # all apps + local database (http://localhost:3000)
+npm run dev:admin       # just the admin (+ database), on http://localhost:3004/admin
+npm run dev:landing     # one app: dev:<folder in apps/>
+npm run build           # production build of every app
+npm run lint            # ESLint + Stylelint (design-system token rules)
 npm run typecheck
+npm run check           # is this site's configuration complete? (--production for live)
+
+npm run create-admin    # add an admin login (asks for name, email, password)
+npm run db:migrate      # apply database changes (the admin's Vercel build does this too)
+npm run db:generate     # after changing tables in packages/db/src/schema: write a migration
+npm run db:studio       # browse the database in your browser (Drizzle Studio)
 ```
 
-## Making a client site from a template
+### What is Turborepo?
 
-Each app keeps what changes per client in a couple of files:
+This repo holds several apps and packages, each with its own `dev`, `build` and `lint`
+scripts. [Turborepo](https://turborepo.com) (`turbo`) is the tool that runs those scripts
+across all of them: `npm run build` at the root asks Turborepo to build every app, in the
+right order (packages before the apps that use them), in parallel, and it **caches**
+results, so an unchanged app isn't rebuilt or re-linted. `turbo.json` lists the tasks and
+which environment variables affect a build (so the cache knows when to start over).
+`--filter` runs one app, e.g. `npm run dev:admin`. You rarely need to touch it.
 
-- **`src/site.config.ts`**: name, description, navigation, footer, and the design-system
-  **brand** (`brand: 'basis'`). Brands live in the design system (`src/brands/`); add the
-  client's brand there and release it, then set it here. The name is type-checked.
-- **Fonts**: `packages/site-kit/src/fonts.ts` loads the Basis brand's fonts (Inter, IBM Plex
-  Mono). If a brand uses other fonts, load them under the same CSS variables.
-- **Data**: each app reads data through one small interface, with sample data built in so
-  it runs with no services connected:
+## Client details and settings
 
-| App | Interface | File | Replace with |
-| --- | --- | --- | --- |
-| Scheduler | `BookingStore` | `src/lib/store.ts` | A database. The built-in store is in memory: it resets on restart and isn't shared between serverless instances, so it's for demos only |
-| Scheduler | services, hours | `src/lib/services.ts`, `src/schedule.config.ts` | The client's services, opening hours and time zone |
-| Ecommerce | `Catalog` | `src/lib/catalog.ts` | The client's products (commerce backend or CMS) |
-| Ecommerce | `CheckoutProvider` | `src/lib/checkout.ts` | A payment provider's hosted checkout. The demo provider takes no payment |
-| Blog | `CmsAdapter` | `src/lib/cms/` | An adapter for the client's CMS that returns post bodies as HTML |
+**`client.config.ts`** (committed) holds who the site is for: name, description,
+design-system brand and features. The brand is type-checked against the installed design
+system, so a typo fails `npm run typecheck`.
+
+**Environment variables** hold secrets and service connections. Locally they come from
+**`.env.local` at the repo root** (copy [`.env.example`](.env.example), or `vercel env pull`
+once a Vercel project exists). On Vercel they're set in the project's settings; a change
+needs a redeploy.
+
+| Variable | Needed | What it does |
+| --- | --- | --- |
+| `DATABASE_URL` | live | Postgres connection. Set by Vercel when Neon is connected |
+| `BETTER_AUTH_SECRET` | live | Signs admin sessions. Unique per client |
+| `BETTER_AUTH_URL` | live | The site's public URL |
+| `BLOB_READ_WRITE_TOKEN` | live | Image uploads. Set by Vercel when a Blob store is connected |
+| `GITHUB_TOKEN` | always | Installs the private design system |
+| `ADMIN_PASSWORD` | until phase 4 | The scheduler's temporary admin calendar | <!-- feature:scheduling -->
+
+## How it fits together
+
+**One Vercel project, several apps inside it.** `vercel.json` routes paths to apps:
+`/admin` to the admin, each feature's path (e.g. `/shop`) to its app, and
+everything else to landing. Each prefixed app sets the same prefix as its Next.js
+`basePath` (`src/base-path.ts`), because Vercel passes the full path through.
+
+<!-- template-only -->
+**Features.** This template has every feature. A client's copy has only theirs:
+`npm run create-client` (see [docs/new-client.md](docs/new-client.md)) deletes the other
+apps and admin sections, and removes them from `vercel.json` and `client.config.ts`. To add one to a client later, copy its app folder
+(and admin section) from this template and add it back in those two files.
+<!-- /template-only -->
+
+**The backend is Next.js.** There's no separate API server: admin forms call server
+actions (functions that run on the server), and routes under `app/api/` handle requests
+from outside, like Stripe's webhook (phase 2). Both read and write the database through
+`@site-templates/db`. Every server action checks the admin is signed in, because server
+actions can be called directly, not just from our forms.
+
+**Database changes** are made in TypeScript (`packages/db/src/schema/`), then `npm run
+db:generate` writes a SQL migration into `packages/db/migrations/` (commit it). Migrations
+run on `npm run dev` locally and before each admin build on Vercel.
 
 ## How the apps use the design system
 
 - `SiteRoot` (site-kit) imports `@swargo/design-system/styles.css`, wraps the page in
-  `DSProvider` with the site's brand, and adds `Toaster`.
+  `DSProvider` with the client's brand, loads the brand's fonts and adds `Toaster`.
 - Pages are built from design-system components (`PageShell`, `Container`, `Stack`,
-  `CardGrid`, `ProductCard`, `BlogCard`, `Prose`, `Calendar`, `TimeSlotPicker`,
-  `EventCalendar`, `CartLineItem`, `OrderSummary`, …) and need very little CSS of their own.
-- Where an app does need CSS, it goes in a CSS Module that uses only `var(--ds-*)` tokens
-  (enforced by Stylelint) and the `@media (--smui)` / `@media (--lgui)` breakpoints
-  (enabled by the site-kit PostCSS preset).
-- `linkAs={Link}` is passed so design-system links use Next.js navigation. Client
-  components such as `EventCalendar` get it from a small client wrapper, because a
-  component can't be passed as a prop from a Server Component to a Client Component.
+  `CardGrid`, `ProductCard`, `BlogCard`, `Prose`, `Calendar`, `EventCalendar`, `Table`, …).
+  Links that aren't part of a component use site-kit's `TextLink` and `ButtonLink`.
+- Any CSS an app needs goes in a CSS Module using only `var(--ds-*)` tokens (enforced by
+  Stylelint) and the `@media (--smui)` / `@media (--lgui)` breakpoints.
+- `linkAs={Link}` makes design-system links use Next.js navigation. Client components such
+  as `EventCalendar` get it from a small client wrapper, because a component can't be
+  passed from a Server Component to a Client Component.
+- Links between apps (e.g. landing → `/shop`) are plain `<a>` (`native` on `TextLink`),
+  because each app is separate.
 
 ## Per-app notes
 
-**Scheduler**: `/admin` is protected by HTTP Basic auth (`src/proxy.ts`): set
-`ADMIN_PASSWORD` (and optionally `ADMIN_USER`, default `admin`). Without a password, admin
-is open in development and disabled in production. Swap in a real auth provider when a
-client needs staff accounts. Booking times are re-checked on the server before a booking
-is saved. Confirmation emails are marked as a hook point in `src/app/(site)/book/actions.ts`.
+**Admin**: users are added by other admins (Users page) or `npm run create-admin`; there's
+no public sign-up. Every image needs alt text. Deleting an image also deletes the file.
 
-**Ecommerce**: the cart is kept in the browser (localStorage). Checkout re-prices every
-line from the catalog on the server, so prices in the browser are never trusted.
+<!-- feature:shop -->
+**Ecommerce**: the cart is kept in the browser. Checkout re-prices every line on the
+server, so prices in the browser are never trusted.
+<!-- /feature:shop -->
 
-**Blog**: pages are static and refresh every 5 minutes. For instant updates, point the
-CMS's publish webhook at `POST /api/revalidate?secret=<CMS_REVALIDATE_SECRET>`. Set
-`CMS_MEDIA_URL` to the CMS's image origin so `next/image` can serve its images.
+<!-- feature:blog -->
+**Blog**: pages are static and refresh every 5 minutes.
+<!-- /feature:blog -->
+
+<!-- feature:scheduling -->
+**Scheduler**: booking times are re-checked on the server before a booking is saved.
+Bookings are kept in memory until phase 4 (they reset when the server restarts).
+<!-- /feature:scheduling -->

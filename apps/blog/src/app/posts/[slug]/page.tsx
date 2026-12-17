@@ -1,3 +1,4 @@
+import { TextLink } from '@site-templates/site-kit/links';
 import {
   AuthorCard,
   Breadcrumbs,
@@ -49,14 +50,29 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
         </Heading>
         <Text tone="muted">
           <time dateTime={post.publishedAt}>{dateFormat.format(new Date(post.publishedAt))}</time>
-          {post.author && <> · {post.author.name}</>}
+          {post.author && (
+            <>
+              {' · '}
+              <TextLink href={`/authors/${post.author.slug}`}>{post.author.name}</TextLink>
+            </>
+          )}
           {post.readingTime && <> · {post.readingTime} min read</>}
         </Text>
       </Stack>
       {post.cover && <Media src={post.cover.src} alt={post.cover.alt} ratio="16:9" rounded priority imageAs={Image} />}
       {/* The body is HTML written by the site's editors in the CMS. */}
       <Prose as="article" size="lg" dangerouslySetInnerHTML={{ __html: html }} />
-      {post.author && <AuthorCard eyebrow="Written by" {...post.author} />}
+      {post.author && (
+        <AuthorCard
+          eyebrow="Written by"
+          name={post.author.name}
+          avatar={post.author.avatar}
+          role={post.author.role}
+          bio={post.author.bio}
+          href={`/authors/${post.author.slug}`}
+          linkAs={Link}
+        />
+      )}
     </Stack>
   );
 

@@ -1,0 +1,73 @@
+/*
+ * Links styled with design-system tokens only. ButtonLink mirrors Button's anatomy and its
+ * brand tokens (--ds-button-*, --ds-control-*). Focus uses the design system's global
+ * :focus-visible outline.
+ */
+.text {
+  display: inline-flex;
+  gap: var(--ds-space-1);
+  align-items: center;
+  color: var(--ds-color-primary-text);
+  font-weight: var(--ds-font-weight-medium);
+  text-decoration: underline;
+  text-decoration-thickness: var(--ds-border-width);
+  text-underline-offset: var(--ds-space-1);
+  transition: color var(--ds-duration-fast) var(--ds-easing-enter);
+}
+
+.text:hover {
+  color: var(--ds-color-text);
+}
+
+.button {
+  display: inline-flex;
+  gap: var(--ds-space-2);
+  align-items: center;
+  justify-content: center;
+  padding-inline: var(--ds-button-padding-inline);
+  border: var(--ds-border-width) solid transparent;
+  border-radius: var(--ds-button-radius);
+  font-family: var(--ds-font-body);
+  font-size: var(--ds-control-font-size);
+  font-weight: var(--ds-button-font-weight);
+  line-height: var(--ds-control-line-height);
+  letter-spacing: var(--ds-button-letter-spacing);
+  text-decoration: none;
+  text-transform: var(--ds-button-text-transform);
+  white-space: nowrap;
+  transition:
+    background-color var(--ds-duration-fast) var(--ds-easing-enter),
+    border-color var(--ds-duration-fast) var(--ds-easing-enter);
+}
+
+.md {
+  height: var(--ds-control-height-md);
+}
+
+.lg {
+  height: var(--ds-control-height-lg);
+}
+
+.primary {
+  background: var(--ds-color-primary);
+  color: var(--ds-color-on-primary);
+}
+
+.primary:hover {
+  background: var(--ds-color-primary-hover);
+}
+
+.primary:active {
+  background: var(--ds-color-primary-active);
+}
+
+.secondary {
+  border-color: var(--ds-color-border-strong);
+  background: var(--ds-color-background);
+  color: var(--ds-color-text);
+}
+
+.secondary:hover,
+.secondary:active {
+  background: var(--ds-color-surface);
+}

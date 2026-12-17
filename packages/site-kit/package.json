@@ -6,13 +6,17 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./client-config": "./src/client-config.ts",
+    "./features": "./src/features.ts",
+    "./links": "./src/links.tsx",
     "./postcss": "./postcss.mjs"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "stylelint \"src/**/*.css\""
   },
   "peerDependencies": {
-    "@swargo/design-system": "^1.0.0",
+    "@swargo/design-system": "^2.0.0",
     "next": "^16.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
@@ -23,6 +27,7 @@
   },
   "devDependencies": {
     "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0"
+    "@types/react-dom": "^19.3.0",
+    "stylelint": "^17.16.0"
   }
 }

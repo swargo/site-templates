@@ -13,9 +13,8 @@ export interface PricedLine {
 
 /**
  * Hands the order to a payment provider and returns the URL to send the shopper to.
- * The template's demo provider just goes to the success page. To take payments,
- * implement CheckoutProvider for your provider (most offer a hosted checkout page
- * that fits this shape) and export it as `checkoutProvider`.
+ * The demo provider just goes to the success page; phase 2 replaces it with Stripe
+ * Checkout.
  */
 export interface CheckoutProvider {
   createCheckout(order: { lines: PricedLine[]; subtotal: number; shipping: number; total: number }): Promise<{ url: string }>;

@@ -1,5 +1,5 @@
+import { ButtonLink, TextLink } from '@site-templates/site-kit/links';
 import { Card, CardGrid, Container, Heading, Stack, Text } from '@swargo/design-system';
-import Link from 'next/link';
 import { services } from '@/lib/services';
 import { formatPrice } from '@/lib/format';
 import { site } from '@/site.config';
@@ -15,7 +15,9 @@ export default function HomePage() {
           <Text size="xl" tone="muted">
             {site.description}
           </Text>
-          <Link href="/book">Book a session</Link>
+          <ButtonLink href="/book" size="lg">
+            Book a session
+          </ButtonLink>
         </Stack>
       </Container>
 
@@ -31,7 +33,7 @@ export default function HomePage() {
                 headingLevel={3}
                 title={service.name}
                 description={`${service.durationMinutes} min · ${formatPrice(service.price)}`}
-                footer={<Link href={`/book?service=${service.id}`}>Book {service.name.toLowerCase()}</Link>}
+                footer={<TextLink href={`/book?service=${service.id}`}>Book {service.name.toLowerCase()}</TextLink>}
               >
                 <Text>{service.description}</Text>
               </Card>

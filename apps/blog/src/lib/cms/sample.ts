@@ -2,7 +2,11 @@ import type { Author, Category, CmsAdapter, Post } from './types';
 
 /** Built-in sample content, so the template runs before a CMS is connected. */
 
-const author: Author = { name: 'Sam Rivera', role: 'Editor', bio: 'Writes about design, craft and small businesses.' };
+const authors: Author[] = [
+  { slug: 'sam-rivera', name: 'Sam Rivera', role: 'Editor', bio: 'Writes about design, craft and small businesses.' },
+  { slug: 'priya-shah', name: 'Priya Shah', role: 'Contributor', bio: 'Covers marketing, search and growing an audience.' },
+];
+const [sam, priya] = authors as [Author, Author];
 const categories: Category[] = [
   { slug: 'guides', name: 'Guides' },
   { slug: 'news', name: 'News' },
@@ -21,26 +25,28 @@ const paragraphs = (topic: string) =>
 <p>Second- and third-level headings appear in the "On this page" list automatically.</p>`;
 
 const posts: Post[] = [
-  ['welcome', 'Welcome to the journal', 'What to expect here, and how often.', news, '2026-12-01'],
-  ['writing-guide', 'A practical guide to writing for the web', 'Structure, length and tone that work on screens.', guides, '2026-11-20'],
-  ['behind-the-scenes', 'Behind the scenes', 'How a small team ships every week.', stories, '2026-11-08'],
-  ['seo-basics', 'SEO basics without the jargon', 'Titles, descriptions and links: the parts that matter.', guides, '2026-10-30'],
-  ['launch-day', 'Launch day', 'Notes from the day we went live.', stories, '2026-10-12'],
-  ['year-in-review', 'The year in review', 'Highlights and lessons from the past twelve months.', news, '2026-09-28'],
-].map(([slug, title, excerpt, category, publishedAt]) => ({
+  ['welcome', 'Welcome to the journal', 'What to expect here, and how often.', news, '2026-12-01', sam],
+  ['writing-guide', 'A practical guide to writing for the web', 'Structure, length and tone that work on screens.', guides, '2026-11-20', sam],
+  ['behind-the-scenes', 'Behind the scenes', 'How a small team ships every week.', stories, '2026-11-08', sam],
+  ['seo-basics', 'SEO basics without the jargon', 'Titles, descriptions and links: the parts that matter.', guides, '2026-10-30', priya],
+  ['launch-day', 'Launch day', 'Notes from the day we went live.', stories, '2026-10-12', priya],
+  ['year-in-review', 'The year in review', 'Highlights and lessons from the past twelve months.', news, '2026-09-28', sam],
+].map(([slug, title, excerpt, category, publishedAt, author]) => ({
   slug: slug as string,
   title: title as string,
   excerpt: excerpt as string,
   category: category as Category,
   publishedAt: publishedAt as string,
-  author,
+  author: author as Author,
   readingTime: 4,
   html: paragraphs((title as string).toLowerCase()),
 }));
 
 export const sampleAdapter: CmsAdapter = {
-  async listPosts({ page, perPage, category }) {
-    const filtered = category ? posts.filter((p) => p.category?.slug === category) : posts;
+  async listPosts({ page, perPage, category, author }) {
+    const filtered = posts.filter(
+      (p) => (!category || p.category?.slug === category) && (!author || p.author?.slug === author),
+    );
     const start = (page - 1) * perPage;
     const summaries = filtered.slice(start, start + perPage).map((post) => {
       const summary: Partial<Post> = { ...post };
@@ -54,5 +60,11 @@ export const sampleAdapter: CmsAdapter = {
   },
   async listCategories() {
     return categories;
+  },
+  async listAuthors() {
+    return authors;
+  },
+  async getAuthor(slug) {
+    return authors.find((a) => a.slug === slug);
   },
 };

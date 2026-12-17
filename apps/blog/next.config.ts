@@ -1,12 +1,14 @@
+import { loadRootEnv } from '@site-templates/db/load-env';
 import type { NextConfig } from 'next';
+import { basePath } from './src/base-path';
+
+// Shared variables (DATABASE_URL, secrets…) from the repo-root .env.local.
+loadRootEnv();
 
 const nextConfig: NextConfig = {
+  basePath,
   // Shared workspace code is published as TypeScript source, so Next compiles it.
   transpilePackages: ['@site-templates/site-kit'],
-  images: {
-    // Allow images served by the CMS, e.g. CMS_MEDIA_URL=https://media.example-cms.com
-    remotePatterns: process.env.CMS_MEDIA_URL ? [new URL('/**', process.env.CMS_MEDIA_URL)] : [],
-  },
 };
 
 export default nextConfig;

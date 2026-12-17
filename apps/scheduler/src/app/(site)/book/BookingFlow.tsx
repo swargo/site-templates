@@ -8,7 +8,7 @@ import {
   Field,
   Heading,
   Input,
-  OptionPicker,
+  RadioGroup,
   Stack,
   Stepper,
   Text,
@@ -61,15 +61,15 @@ export function BookingFlow({ services, initialServiceId, minDate, maxDate, open
 
       {current === 0 && (
         <Stack gap={6}>
-          <OptionPicker
+          <RadioGroup
             legend="Choose a service"
             name="service"
-            layout="grid"
             value={serviceId}
             onChange={(e) => setServiceId(e.target.value)}
             options={services.map((s) => ({
               value: s.id,
-              label: `${s.name} · ${s.durationMinutes} min · ${formatPrice(s.price)}`,
+              label: s.name,
+              description: `${s.durationMinutes} min · ${formatPrice(s.price)} · ${s.description}`,
             }))}
           />
           <div>

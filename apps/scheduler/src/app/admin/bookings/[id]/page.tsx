@@ -1,3 +1,4 @@
+import { TextLink } from '@site-templates/site-kit/links';
 import { Badge, Breadcrumbs, Button, Card, Container, Heading, Stack, Text } from '@swargo/design-system';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -33,7 +34,9 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
           <Stack gap={2}>
             <Text>{formatDateTime(booking.start)}</Text>
             <Text>
-              <a href={`mailto:${booking.client.email}`}>{booking.client.email}</a>
+              <TextLink href={`mailto:${booking.client.email}`} native>
+                {booking.client.email}
+              </TextLink>
               {booking.client.phone && <> · {booking.client.phone}</>}
             </Text>
             {booking.notes && <Text tone="muted">{booking.notes}</Text>}

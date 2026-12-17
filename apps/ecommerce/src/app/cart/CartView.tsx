@@ -1,6 +1,7 @@
 'use client';
 
-import { Alert, Button, CartLineItem, EmptyState, OrderSummary, Skeleton, Stack } from '@swargo/design-system';
+import { ButtonLink } from '@site-templates/site-kit/links';
+import { Alert, Button, CartLineItem, EmptyState, OrderSummary, Skeleton, Stack, tokens } from '@swargo/design-system';
 import { ShoppingBagIcon } from '@swargo/design-system/icons/ShoppingBagIcon';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -17,7 +18,15 @@ export function CartView() {
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
 
-  if (!ready) return <Skeleton shape="block" height="12rem" />;
+  // Placeholder rows while the saved cart is read from the browser.
+  if (!ready) {
+    return (
+      <Stack gap={4} aria-busy="true">
+        <Skeleton shape="block" height={tokens.space[24]} />
+        <Skeleton shape="block" height={tokens.space[24]} />
+      </Stack>
+    );
+  }
 
   if (lines.length === 0) {
     return (
@@ -25,7 +34,7 @@ export function CartView() {
         icon={ShoppingBagIcon}
         title="Your cart is empty"
         description="Find something you love and it will show up here."
-        action={<Link href="/products">Shop all products</Link>}
+        action={<ButtonLink href="/products">Shop all products</ButtonLink>}
         bordered
       />
     );

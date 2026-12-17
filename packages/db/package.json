@@ -1,0 +1,29 @@
+{
+  "name": "@site-templates/db",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Postgres schema and client (Drizzle) shared by every app",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema/index.ts",
+    "./load-env": "./load-env.mjs"
+  },
+  "scripts": {
+    "dev": "tsx scripts/dev-server.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "db:studio": "drizzle-kit studio",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11",
+    "embedded-postgres": "17.12.0-beta.19",
+    "tsx": "^4.23.16"
+  }
+}

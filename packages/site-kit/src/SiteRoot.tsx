@@ -1,7 +1,7 @@
 import '@swargo/design-system/styles.css';
 import { DSProvider, Toaster } from '@swargo/design-system';
 import type { ReactNode } from 'react';
-import { bodyFont, monoFont } from './fonts';
+import { fontClassNames } from './fonts';
 import type { SiteConfig } from './site-config';
 
 /**
@@ -11,7 +11,7 @@ import type { SiteConfig } from './site-config';
 export function SiteRoot({ site, children }: { site: SiteConfig; children: ReactNode }) {
   return (
     // The font classes must sit on <html>, where the brand's variables are set.
-    <html lang="en" className={`${bodyFont.variable} ${monoFont.variable}`}>
+    <html lang="en" className={fontClassNames(site.brand)}>
       <body>
         <DSProvider brand={site.brand}>
           {children}

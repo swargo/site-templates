@@ -1,7 +1,8 @@
+import { FEATURES } from '@site-templates/site-kit/features';
+
 /**
- * The path this app is served under. On Vercel the site-templates project routes
- * /shop/* to this app (see vercel.json), and the request keeps its prefix, so Next.js
- * needs the same basePath. Link, redirect and router add it for you; raw URLs such as
- * image paths in data must add it themselves.
+ * The path this app is served under: vercel.json routes /shop/* here and keeps the prefix,
+ * so Next.js needs the same basePath. Link, redirect and router add it; raw URLs (e.g.
+ * image paths in data) must add it themselves.
  */
-export const basePath = '/shop';
+export const basePath = FEATURES.shop.path;

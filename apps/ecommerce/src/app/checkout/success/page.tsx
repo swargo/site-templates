@@ -1,7 +1,7 @@
+import { ButtonLink } from '@site-templates/site-kit/links';
 import { Container, EmptyState } from '@swargo/design-system';
 import { CircleCheckIcon } from '@swargo/design-system/icons/CircleCheckIcon';
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { ClearCart } from './ClearCart';
 
 export const metadata: Metadata = { title: 'Order placed', robots: { index: false } };
@@ -20,7 +20,7 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
             ? 'This is the demo checkout: no payment was taken. Connect a payment provider in src/lib/checkout.ts.'
             : 'A receipt is on its way to your inbox.'
         }
-        action={<Link href="/products">Keep shopping</Link>}
+        action={<ButtonLink href="/products">Keep shopping</ButtonLink>}
       />
     </Container>
   );

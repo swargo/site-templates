@@ -1,14 +1,11 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
 /**
- * Protects /admin with HTTP Basic auth, using ADMIN_USER / ADMIN_PASSWORD from the
- * environment. This is a starting point for a template; swap in real auth (Auth.js,
- * Clerk, Supabase Auth…) when a client needs per-user accounts.
- *
- * Without ADMIN_PASSWORD, /admin is open in development and closed in production.
+ * Protects the temporary /admin calendar with HTTP Basic auth: user "admin", password
+ * ADMIN_PASSWORD. Without a password, it's open in development and closed in production.
+ * Phase 4 moves bookings into the main admin and removes this.
  */
 export function proxy(request: NextRequest) {
-  const user = process.env.ADMIN_USER ?? 'admin';
   const password = process.env.ADMIN_PASSWORD;
 
   if (!password) {
@@ -21,7 +18,7 @@ export function proxy(request: NextRequest) {
   const [scheme, encoded] = header.split(' ');
   if (scheme === 'Basic' && encoded) {
     const [u, ...rest] = atob(encoded).split(':');
-    if (u === user && rest.join(':') === password) return NextResponse.next();
+    if (u === 'admin' && rest.join(':') === password) return NextResponse.next();
   }
   return new NextResponse('Authentication required', {
     status: 401,

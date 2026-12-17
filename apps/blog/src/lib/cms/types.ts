@@ -1,4 +1,6 @@
 export interface Author {
+  /** Used in the author page URL: /authors/<slug>. */
+  slug: string;
   name: string;
   avatar?: string;
   role?: string;
@@ -24,16 +26,15 @@ export interface PostSummary {
 }
 
 export interface Post extends PostSummary {
-  /** The body as HTML. Adapters convert the CMS's rich text (blocks, Markdown, Portable Text…) to HTML. */
+  /** The body as HTML. */
   html: string;
 }
 
-/**
- * The only thing the pages know about the CMS. Implement it for the client's CMS in
- * src/lib/cms/<name>.ts and select it in src/lib/cms/index.ts.
- */
+/** The only thing the pages know about where posts come from (selected in index.ts). */
 export interface CmsAdapter {
-  listPosts(options: { page: number; perPage: number; category?: string }): Promise<{ posts: PostSummary[]; total: number }>;
+  listPosts(options: { page: number; perPage: number; category?: string; author?: string }): Promise<{ posts: PostSummary[]; total: number }>;
   getPost(slug: string): Promise<Post | undefined>;
   listCategories(): Promise<Category[]>;
+  listAuthors(): Promise<Author[]>;
+  getAuthor(slug: string): Promise<Author | undefined>;
 }

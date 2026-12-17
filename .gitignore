@@ -12,3 +12,9 @@ next-env.d.ts
 .env
 .env.*
 !.env.example
+
+# Local development database and uploads
+.data
+
+# Personal Claude Code settings
+.claude/settings.local.json

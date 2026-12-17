@@ -1,10 +1,10 @@
 import { defineSite } from '@site-templates/site-kit';
 
 export const site = defineSite({
-  name: 'The Journal',
-  description: 'Notes, guides and stories.',
-  brand: 'basis',
-  nav: [{ label: 'All posts', href: '/' }],
+  nav: [
+    { label: 'All posts', href: '/' },
+    { label: 'Authors', href: '/authors' },
+  ],
 });
 
 export const blog = {

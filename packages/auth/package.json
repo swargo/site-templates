@@ -1,0 +1,25 @@
+{
+  "name": "@site-templates/auth",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Admin sign-in (Better Auth), with users stored in the site's own database",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "create-admin": "tsx scripts/create-admin.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@site-templates/db": "*",
+    "@site-templates/site-kit": "*",
+    "better-auth": "^1.7.30"
+  },
+  "peerDependencies": {
+    "next": "^16.0.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16"
+  }
+}

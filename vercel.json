@@ -1,6 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "services": {
+    "landing": {
+      "root": "apps/landing",
+      "framework": "nextjs"
+    },
     "blog": {
       "root": "apps/blog",
       "framework": "nextjs"
@@ -12,13 +16,66 @@
     "scheduler": {
       "root": "apps/scheduler",
       "framework": "nextjs"
+    },
+    "admin": {
+      "root": "apps/admin",
+      "framework": "nextjs"
     }
   },
   "rewrites": [
-    { "source": "/shop", "destination": { "service": "ecommerce" } },
-    { "source": "/shop/(.*)", "destination": { "service": "ecommerce" } },
-    { "source": "/scheduler", "destination": { "service": "scheduler" } },
-    { "source": "/scheduler/(.*)", "destination": { "service": "scheduler" } },
-    { "source": "/(.*)", "destination": { "service": "blog" } }
+    {
+      "source": "/admin",
+      "destination": {
+        "service": "admin"
+      }
+    },
+    {
+      "source": "/admin/(.*)",
+      "destination": {
+        "service": "admin"
+      }
+    },
+    {
+      "source": "/blog",
+      "destination": {
+        "service": "blog"
+      }
+    },
+    {
+      "source": "/blog/(.*)",
+      "destination": {
+        "service": "blog"
+      }
+    },
+    {
+      "source": "/shop",
+      "destination": {
+        "service": "ecommerce"
+      }
+    },
+    {
+      "source": "/shop/(.*)",
+      "destination": {
+        "service": "ecommerce"
+      }
+    },
+    {
+      "source": "/scheduler",
+      "destination": {
+        "service": "scheduler"
+      }
+    },
+    {
+      "source": "/scheduler/(.*)",
+      "destination": {
+        "service": "scheduler"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "landing"
+      }
+    }
   ]
 }

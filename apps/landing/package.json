@@ -1,0 +1,31 @@
+{
+  "name": "@site-templates/landing",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Landing page at / linking to the templates; proxies them locally",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start --port 3000",
+    "lint": "eslint . && stylelint \"src/**/*.css\" --allow-empty-input",
+    "typecheck": "next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "@site-templates/db": "*",
+    "@site-templates/site-kit": "*",
+    "@swargo/design-system": "^2.0.0",
+    "next": "^16.5.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10.17.0",
+    "eslint-config-next": "^16.5.2",
+    "stylelint": "^17.16.0",
+    "typescript": "~6.0.3"
+  }
+}

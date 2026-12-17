@@ -2,8 +2,8 @@ import { basePath } from '../base-path';
 import type { Product } from './types';
 
 /**
- * Where products come from. The template ships a sample catalog; for a client, implement
- * Catalog against their commerce backend or CMS and export it as `catalog`.
+ * Where products come from. A sample catalog for now; phase 2 reads the products managed
+ * in the admin, from the database.
  */
 export interface Catalog {
   list(): Promise<Product[]>;

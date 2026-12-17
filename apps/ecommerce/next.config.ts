@@ -1,5 +1,9 @@
+import { loadRootEnv } from '@site-templates/db/load-env';
 import type { NextConfig } from 'next';
 import { basePath } from './src/base-path';
+
+// Shared variables (DATABASE_URL, secrets…) from the repo-root .env.local.
+loadRootEnv();
 
 const nextConfig: NextConfig = {
   basePath,

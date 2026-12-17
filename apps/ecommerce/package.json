@@ -2,7 +2,7 @@
   "name": "@site-templates/ecommerce",
   "version": "0.0.0",
   "private": true,
-  "description": "Ecommerce template: catalog, product pages, cart and checkout",
+  "description": "Shop: catalog, product pages, cart and checkout",
   "type": "module",
   "scripts": {
     "dev": "next dev --port 3002",
@@ -12,8 +12,9 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@site-templates/db": "*",
     "@site-templates/site-kit": "*",
-    "@swargo/design-system": "^1.0.0",
+    "@swargo/design-system": "^2.0.0",
     "next": "^16.5.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

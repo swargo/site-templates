@@ -1,0 +1,34 @@
+{
+  "name": "@site-templates/admin",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Admin dashboard for every feature (shop, blog, scheduling), plus media and users",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3004",
+    "build": "npm run db:migrate --workspace @site-templates/db && next build",
+    "start": "next start --port 3004",
+    "lint": "eslint . && stylelint \"src/**/*.css\" --allow-empty-input",
+    "typecheck": "next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "@site-templates/auth": "*",
+    "@site-templates/db": "*",
+    "@site-templates/site-kit": "*",
+    "@swargo/design-system": "^2.0.0",
+    "@vercel/blob": "^2.9.0",
+    "next": "^16.5.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10.17.0",
+    "eslint-config-next": "^16.5.2",
+    "stylelint": "^17.16.0",
+    "typescript": "~6.0.3"
+  }
+}
