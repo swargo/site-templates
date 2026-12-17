@@ -75,8 +75,8 @@ if (env('BETTER_AUTH_URL')) ok(`BETTER_AUTH_URL: ${env('BETTER_AUTH_URL')}`);
 else (production ? fail : warn)('BETTER_AUTH_URL is not set: the site’s public URL, e.g. https://www.client.com');
 
 console.log('\nImages');
-if (env('BLOB_READ_WRITE_TOKEN')) ok('Vercel Blob is connected.');
-else (production ? fail : warn)('BLOB_READ_WRITE_TOKEN is not set: uploads are saved to .data/uploads (local only). In Vercel: Storage → Create → Blob.');
+if (env('BLOB_STORE_ID')) ok('Vercel Blob is connected.');
+else (production ? fail : warn)('BLOB_STORE_ID is not set: uploads are saved to .data/uploads (local only). In Vercel: Storage → Create → Blob.');
 
 console.log('\nInstall');
 if (env('GITHUB_TOKEN')) ok('GITHUB_TOKEN is set (for installing @swargo/design-system).');

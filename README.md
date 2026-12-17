@@ -116,7 +116,7 @@ needs a redeploy.
 | `DATABASE_URL` | live | Postgres connection. Set by Vercel when Neon is connected |
 | `BETTER_AUTH_SECRET` | live | Signs admin sessions. Unique per client |
 | `BETTER_AUTH_URL` | live | The site's public URL |
-| `BLOB_READ_WRITE_TOKEN` | live | Image uploads. Set by Vercel when a Blob store is connected |
+| `BLOB_STORE_ID`, `BLOB_WEBHOOK_PUBLIC_KEY` | live | Image uploads. Set by Vercel when a Blob store is connected; uploads sign in with the deployment's Vercel identity, so there's no token to manage |
 | `GITHUB_TOKEN` | always | Installs the private design system |
 | `ADMIN_PASSWORD` | until phase 4 | The scheduler's temporary admin calendar | <!-- feature:scheduling -->
 

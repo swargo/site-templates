@@ -169,7 +169,7 @@ client's apps under one domain; `vercel.json` tells it which app answers which p
    - After the first preview deploy, check that Neon lists a `preview/...` branch.
 
    Then **Create → Blob** (connect to all environments). Confirm with `npx vercel env ls` that `DATABASE_URL` and
-   `BLOB_READ_WRITE_TOKEN` now exist.
+   `BLOB_STORE_ID` now exist.
 5. Deploy: `npx vercel deploy --prod`. The admin's build creates the database tables. If it
    fails, read the build log (`npx vercel inspect <url> --logs`) and fix.
 

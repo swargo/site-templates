@@ -6,14 +6,15 @@ import { EXTENSIONS, type ImageType } from './media-types';
 export * from './media-types';
 
 /**
- * Where uploads go. "blob": Vercel Blob (BLOB_READ_WRITE_TOKEN is set when a Blob store is
- * connected to the Vercel project; `vercel env pull` copies it locally). "local": files in
- * <repo>/.data/uploads, for development without a Blob store.
+ * Where uploads go. "blob": Vercel Blob. Connecting a Blob store to the Vercel project sets
+ * BLOB_STORE_ID, and the SDK signs in with the deployment's own Vercel identity (OIDC), so
+ * there is no secret token to manage. "local": files in <repo>/.data/uploads, for
+ * development without a Blob store.
  */
 export function storageMode(): 'blob' | 'local' {
-  if (process.env.BLOB_READ_WRITE_TOKEN) return 'blob';
+  if (process.env.BLOB_STORE_ID) return 'blob';
   if (process.env.VERCEL) {
-    throw new Error('BLOB_READ_WRITE_TOKEN is not set: connect a Blob store to this Vercel project (Storage tab).');
+    throw new Error('BLOB_STORE_ID is not set: connect a Blob store to this Vercel project (Storage tab).');
   }
   return 'local';
 }

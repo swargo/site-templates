@@ -133,7 +133,7 @@ asks for the value; or in the dashboard under Settings → Environment Variables
 
 **Images:** **Storage → Create → Blob**, connected to all environments.
 
-Vercel adds `DATABASE_URL` and `BLOB_READ_WRITE_TOKEN` itself.
+Vercel adds `DATABASE_URL`, `BLOB_STORE_ID` and `BLOB_WEBHOOK_PUBLIC_KEY` itself.
 
 **Deploy:** `npx vercel deploy --prod`. The admin's build creates the database tables.
 

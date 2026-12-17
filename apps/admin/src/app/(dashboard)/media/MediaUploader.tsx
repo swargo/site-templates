@@ -1,7 +1,7 @@
 'use client';
 
 import { Alert, Button, Card, Field, Input, Stack, toast } from '@swargo/design-system';
-import { upload } from '@vercel/blob/client';
+import { uploadPresigned } from '@vercel/blob/client';
 import { useRouter } from 'next/navigation';
 import { useRef, useState, useTransition } from 'react';
 import { basePath } from '@/base-path';
@@ -41,7 +41,8 @@ export function MediaUploader({ mode }: { mode: 'blob' | 'local' }) {
       try {
         const { width, height } = await dimensions(file);
         if (mode === 'blob') {
-          const blob = await upload(`media/${file.name}`, file, {
+          // A unique folder per upload, so files never overwrite each other.
+          const blob = await uploadPresigned(`media/${crypto.randomUUID()}/${file.name}`, file, {
             access: 'public',
             handleUploadUrl: `${basePath}/api/media/upload`,
             multipart: file.size > 5 * 1024 * 1024,
