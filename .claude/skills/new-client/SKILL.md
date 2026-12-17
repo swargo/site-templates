@@ -145,11 +145,14 @@ client's apps under one domain; `vercel.json` tells it which app answers which p
 1. `npx vercel project add <slug> --scope <team>` then
    `npx vercel link --yes --project <slug> --scope <team>`.
 2. `npx vercel git connect` so every push to `main` deploys.
-3. Settings, each for `production` and `preview` (repeat the command per environment):
+3. Settings, each for `production` and `preview` unless noted (repeat the command per
+   environment):
    - `BETTER_AUTH_SECRET`: generated, never shown:
      `s=$(openssl rand -base64 32); printf %s "$s" | npx vercel env add BETTER_AUTH_SECRET production`
      and the same `$s` for `preview` in the same shell command.
-   - `BETTER_AUTH_URL`: `https://<slug>.vercel.app` for now (step 7 switches it to the domain).
+   - `BETTER_AUTH_URL`: **production only**, `https://<slug>.vercel.app` for now (step 8
+     switches it to the domain). Leave it unset for preview: each preview has its own
+     address, and without it sign-in uses the address the request came to.
    - `GITHUB_TOKEN`: **the user runs it** (`! npx vercel env add GITHUB_TOKEN production`, then
      `preview`) and pastes a classic token with only `read:packages`. Suggest a separate
      token per client, named after them, so one can be revoked alone.
@@ -161,42 +164,74 @@ client's apps under one domain; `vercel.json` tells it which app answers which p
    - **Region:** next to the project's Vercel functions (default `iad1`, so Neon US East),
      not near the visitors.
    - **Environments:** Production ✅, Preview ✅ (needed before its branch option can be
-     selected), Development ❌. With Development ticked, `vercel env pull` would give local
-     dev the live database.
+     selected), Development ❌. With Development ticked, `vercel link` and `vercel env
+     pull` would give local dev the live database.
    - **Create database branch for deployment:** Preview ✅ only (and **Required** if
      offered), so preview deploys get a copy instead of the live database. Preview builds
      run migrations. Production ❌: it must use the main database.
-   - After the first preview deploy, check that Neon lists a `preview/...` branch.
+   - Step 7 sets up the `preview` branch and checks it gets its own database branch.
 
-   Then **Create → Blob** (connect to all environments). Confirm with `npx vercel env ls` that `DATABASE_URL` and
+   Then **Create → Blob** with **public** access (the admin uploads public images), connected
+   to all environments. Confirm with `npx vercel env ls` that `DATABASE_URL` and
    `BLOB_STORE_ID` now exist.
 5. Deploy: `npx vercel deploy --prod`. The admin's build creates the database tables. If it
    fails, read the build log (`npx vercel inspect <url> --logs`) and fix.
 
 ## 6. First admin login
 
-The user creates it, because they type the password:
+The user creates it, because they type the password. `create-admin` only needs the live
+database's address, and it can't be pulled: `vercel env pull` writes `[SENSITIVE]` in
+place of the values the Neon integration adds. So the user copies it from Neon:
 
-```
-! npx vercel env pull .env.local --environment=production
-! npm run check -- --production
-! npm run create-admin
-```
+1. Vercel → the project → **Storage** → the database → **Open in Neon** → **Connect**,
+   with **Connection pooling** on (the host contains `-pooler`; it's the same address as
+   Vercel's `DATABASE_URL`).
+2. Write `.env.local` at the repo root with a placeholder for them to replace (the file is
+   hidden in most file lists; `code .env.local` opens it):
+   `DATABASE_URL="paste-the-neon-connection-string-here"`
+3. They paste the string over the placeholder and save, then run `npm run create-admin`
+   **in their own terminal**, not with `!`, so the database password stays out of the chat.
 
-Fix anything `check` marks ✗ first. Afterwards, **delete `.env.local`** (`rm .env.local`)
-and explain why: while it's there, everything run locally uses the client's live database.
-Then check `https://<slug>.vercel.app/admin` shows the sign-in page.
+Afterwards, **delete `.env.local`** (`rm .env.local`) and explain why: while it's there,
+everything run locally uses the client's live database. Then check
+`https://<slug>.vercel.app/admin` shows the sign-in page and the login works.
 
-## 7. Domain (if they have one)
+## 7. The preview branch
+
+Explain the workflow: changes go to a long-lived `preview` branch, are checked on its preview
+deploy (a private test copy with its own Neon branch, `preview/preview`, copied from the live
+data at its first deploy), then go live by merging `preview` into `main`.
+
+1. After confirmation (it pushes a branch), in the client folder:
+   `git switch -c preview && git push -u origin preview`. The GitHub connection makes Vercel
+   build it as a preview.
+2. Wait until `npx vercel ls <slug>` shows it **Ready** with environment Preview. If it
+   errors, read the log (`npx vercel inspect <url> --logs`). Give the user the branch's fixed
+   address (listed under **Domains** on the deployment: `<slug>-git-preview-<team>.vercel.app`).
+3. The user checks, in the dashboard:
+   - Vercel → **Storage** → the database → **Open in Neon** → **Branches** lists
+     `preview/preview`. If not, the preview used the live database: fix the Preview branch
+     setting (step 5.4) and redeploy.
+   - The preview opens (it's behind Vercel's login; the deployment's **Share** button makes
+     a link for the client) and `/admin` signs in with the step 6 login.
+   Don't use `vercel curl` to check protected previews yourself: it adds a Protection Bypass
+   secret to the project.
+4. Tell them the day-to-day rules (the guide's step 7 has them): work on `preview`, release
+   by merging into `main`; merge `main` back after any fix made straight on `main`; run
+   `npm run db:generate` only on `preview`, since migration numbers from both branches would
+   collide; the preview's data doesn't refresh on its own (Neon **Reset from parent**, then
+   redeploy); don't delete media on previews, because the Blob store is shared with live.
+## 8. Domain (if they have one)
 
 After confirmation: `npx vercel domains add <domain> <slug>` and `www.<domain>`. Show the DNS
 records Vercel asks for and who has to add them (whoever manages the domain). Then update
-`BETTER_AUTH_URL` to the domain the site will use (`npx vercel env rm` then `add`, both
-environments) and redeploy. Sign-in breaks on the new domain until that's done.
+the production `BETTER_AUTH_URL` to the domain the site will use (`npx vercel env rm` then
+`add`) and redeploy. Sign-in breaks on the new domain until that's done.
 
-## 8. Wrap up
+## 9. Wrap up
 
 1. Add a "Where it lives" section to the client's README: GitHub repo, Vercel team and
-   project, domain, and the date. No secrets. Commit and push.
+   project, domain, and the date. No secrets. Commit it on `preview`, push, then merge
+   `preview` into `main` and push (after confirmation): the first run of their workflow.
 2. Report: the live URL, the admin URL, what's done, and anything left for the user (DNS
    records, sharing the admin login privately, Stripe once phase 2 exists).

@@ -82,7 +82,7 @@ npm run dev:landing     # one app: dev:<folder in apps/>
 npm run build           # production build of every app
 npm run lint            # ESLint + Stylelint (design-system token rules)
 npm run typecheck
-npm run check           # is this site's configuration complete? (--production for live)
+npm run check           # is this site's configuration complete?
 
 npm run create-admin    # add an admin login (asks for name, email, password)
 npm run db:migrate      # apply database changes (the admin's Vercel build does this too)
@@ -107,15 +107,14 @@ design-system brand and features. The brand is type-checked against the installe
 system, so a typo fails `npm run typecheck`.
 
 **Environment variables** hold secrets and service connections. Locally they come from
-**`.env.local` at the repo root** (copy [`.env.example`](.env.example), or `vercel env pull`
-once a Vercel project exists). On Vercel they're set in the project's settings; a change
+**`.env.local` at the repo root** (copy [`.env.example`](.env.example)). On Vercel they're set in the project's settings; a change
 needs a redeploy.
 
 | Variable | Needed | What it does |
 | --- | --- | --- |
 | `DATABASE_URL` | live | Postgres connection. Set by Vercel when Neon is connected |
 | `BETTER_AUTH_SECRET` | live | Signs admin sessions. Unique per client |
-| `BETTER_AUTH_URL` | live | The site's public URL |
+| `BETTER_AUTH_URL` | live (production only) | The site's public URL. Unset on previews, so sign-in uses each preview's own address |
 | `BLOB_STORE_ID`, `BLOB_WEBHOOK_PUBLIC_KEY` | live | Image uploads. Set by Vercel when a Blob store is connected; uploads sign in with the deployment's Vercel identity, so there's no token to manage |
 | `GITHUB_TOKEN` | always | Installs the private design system |
 | `ADMIN_PASSWORD` | until phase 4 | The scheduler's temporary admin calendar | <!-- feature:scheduling -->

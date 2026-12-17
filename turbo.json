@@ -6,6 +6,10 @@
   "globalEnv": [
     "NODE_ENV"
   ],
+  "globalPassThroughEnv": [
+    "BLOB_*",
+    "VERCEL_OIDC_TOKEN"
+  ],
   "tasks": {
     "build": {
       "dependsOn": [
