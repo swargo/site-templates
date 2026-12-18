@@ -1,0 +1,94 @@
+/* Small square product photo in lists. */
+.thumb {
+  flex: none;
+  inline-size: var(--ds-space-12);
+}
+
+/* The editor's photo strip and the photo picker. */
+.photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--ds-space-24) + var(--ds-space-8)), 1fr));
+  gap: var(--ds-space-4);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.pick {
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: var(--ds-border-width-2) solid transparent;
+  border-radius: var(--ds-radius-md);
+}
+
+.pick[aria-pressed='true'] {
+  border-color: var(--ds-color-primary);
+}
+
+.pick:focus-visible {
+  outline: var(--ds-border-width-2) solid var(--ds-color-focus);
+  outline-offset: var(--ds-space-1);
+}
+
+/* Option value rows: label, optional swatch color, remove. */
+.valueRow {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: var(--ds-space-2);
+  align-items: center;
+}
+
+/* The variant grid scrolls sideways on narrow screens. */
+.variants {
+  overflow-x: auto;
+}
+
+.variants table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+.variants th,
+.variants td {
+  padding: var(--ds-space-2);
+  text-align: start;
+  vertical-align: top;
+  border-block-end: var(--ds-border-width) solid var(--ds-color-border);
+}
+
+.variants th {
+  font-weight: var(--ds-font-weight-medium);
+  color: var(--ds-color-text-muted);
+  white-space: nowrap;
+}
+
+.variants input:not([type='checkbox']) {
+  min-inline-size: calc(var(--ds-space-24) + var(--ds-space-4));
+}
+
+.error {
+  color: var(--ds-color-danger-text);
+}
+
+/* Search, status and button on one row; stacked on narrow screens. */
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: var(--ds-space-3);
+}
+
+@media (--smui) {
+  .filters {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Each option is a fieldset, drawn as a quiet panel. */
+.option {
+  min-inline-size: 0;
+  padding: var(--ds-space-4);
+  margin: 0;
+  border: var(--ds-border-width) solid var(--ds-color-border);
+  border-radius: var(--ds-radius-md);
+}
