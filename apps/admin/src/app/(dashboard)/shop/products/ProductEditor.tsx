@@ -7,8 +7,6 @@ import {
   Button,
   Card,
   Checkbox,
-  Dialog,
-  DialogClose,
   Field,
   IconButton,
   Input,
@@ -25,7 +23,8 @@ import { Trash2Icon } from '@swargo/design-system/icons/Trash2Icon';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition, type ReactNode } from 'react';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
-import { deleteProductAction, listPhotosAction, saveProductAction } from './actions';
+import { PhotoPicker } from '@/components/PhotoPicker';
+import { deleteProductAction, saveProductAction } from './actions';
 import { StockAdjuster } from './StockAdjuster';
 import styles from './products.module.css';
 
@@ -254,6 +253,8 @@ export function ProductEditor({ id, initial, images, stock = {} }: Props) {
             <div>
               <PhotoPicker
                 selected={product.imageIds}
+                max={MAX_IMAGES}
+                triggerLabel={product.imageIds.length ? 'Change photos' : 'Choose photos'}
                 onChange={(imageIds, library) => {
                   setKnownImages((known) => [...known, ...library.filter((img) => !known.some((k) => k.id === img.id))]);
                   set({ imageIds });
@@ -453,53 +454,5 @@ export function ProductEditor({ id, initial, images, stock = {} }: Props) {
         </Stack>
       </Stack>
     </div>
-  );
-}
-
-/** Choose photos from the media library, loaded when the picker opens. */
-function PhotoPicker({ selected, onChange }: { selected: string[]; onChange: (imageIds: string[], library: Image[]) => void }) {
-  const [library, setLibrary] = useState<Image[]>();
-  const [picked, setPicked] = useState(selected);
-  const toggle = (imageId: string) => setPicked((p) => (p.includes(imageId) ? p.filter((x) => x !== imageId) : [...p, imageId]));
-  const open = async () => {
-    setPicked(selected);
-    setLibrary(await listPhotosAction());
-  };
-  return (
-    <Dialog
-      title="Choose photos"
-      description={
-        !library ? 'Loading photos…' : library.length ? `Pick up to ${MAX_IMAGES}, in the order they should show.` : 'Upload photos on the Media page first.'
-      }
-      size="lg"
-      onOpenChange={(isOpen) => isOpen && open()}
-      trigger={<Button variant="secondary">{selected.length ? 'Change photos' : 'Choose photos'}</Button>}
-      footer={
-        <Stack direction="row" gap={3} justify="end">
-          <DialogClose>
-            <Button variant="secondary">Cancel</Button>
-          </DialogClose>
-          <DialogClose>
-            <Button
-              disabled={!library}
-              // Photos already on the product stay picked even if they're older than the loaded library.
-              onClick={() => onChange(picked.slice(0, MAX_IMAGES), library ?? [])}
-            >
-              Use {picked.length === 1 ? '1 photo' : `${picked.length} photos`}
-            </Button>
-          </DialogClose>
-        </Stack>
-      }
-    >
-      <ul className={styles.photos}>
-        {library?.map((img) => (
-          <li key={img.id}>
-            <button type="button" className={styles.pick} aria-pressed={picked.includes(img.id)} aria-label={img.alt || 'Untitled photo'} onClick={() => toggle(img.id)}>
-              <Media src={img.url} alt="" ratio="1:1" rounded />
-            </button>
-          </li>
-        ))}
-      </ul>
-    </Dialog>
   );
 }

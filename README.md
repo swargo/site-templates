@@ -20,12 +20,13 @@ creates the copy, the GitHub repo and the Vercel project. To do it by hand, foll
 | [`apps/landing`](apps/landing) | localhost:3000 | `/` | Home page linking to the site's features. Locally it also serves every other app under its path, so localhost:3000 works like the live site |
 | [`apps/admin`](apps/admin) | localhost:3004/admin | `/admin` | The admin dashboard: sign-in, users, media library, and a section per feature |
 | [`apps/ecommerce`](apps/ecommerce) | localhost:3002/shop | `/shop` | Storefront: products, product pages with options, cart, checkout | <!-- feature:shop -->
-| [`apps/blog`](apps/blog) | localhost:3003/blog | `/blog` | Blog: posts, categories, authors, table of contents | <!-- feature:blog -->
+| [`apps/blog`](apps/blog) | localhost:3003/blog | `/blog` | Blog: posts, categories, authors, table of contents, previews | <!-- feature:blog -->
 | [`apps/scheduler`](apps/scheduler) | localhost:3001/scheduler | `/scheduler` | Booking: service → date & time → details | <!-- feature:scheduling -->
 | [`packages/site-kit`](packages/site-kit) | | | Shared front-end wiring: root layout (brand, fonts, toasts), header/footer, `TextLink`/`ButtonLink`, client config |
 | [`packages/db`](packages/db) | | | The database: tables (Drizzle), connection, migrations, and the local development database |
 | [`packages/auth`](packages/auth) | | | Admin sign-in (Better Auth): users and sessions live in the client's own database |
 | [`packages/shop`](packages/shop) | | | The shop's server code, shared by the storefront and admin: catalog, cart pricing, stock, orders, Stripe checkout and webhook. `./schema` holds the admin's form rules | <!-- feature:shop -->
+| [`packages/blog-cms`](packages/blog-cms) | | | The blog's server code, shared by the blog and admin: posts, authors, categories, cleaning post HTML, preview links. `./schema` holds the admin's form rules | <!-- feature:blog -->
 | [`packages/shared`](packages/shared) | | | Code every app can use, one folder per topic. `validation`: form rules, field checks and formatting (phone, ZIP code), and the hook that shows errors as people fill in forms |
 | [`client.config.ts`](client.config.ts) | | | The client's name, description, design-system brand and features |
 
@@ -72,13 +73,13 @@ Built so far:
 
 - **Phase 1:** database, admin sign-in, users, media library.
 - **Shop** (phase 2): products, variants and stock in our database, managed in the admin; Stripe Checkout for payment, with a webhook that records orders and reduces stock. <!-- feature:shop -->
+- **Blog** (phase 3): our own CMS: write, schedule, preview and publish posts in the admin, with authors and categories. <!-- feature:blog -->
 
 Next:
 
-- **Blog** (phase 3): our own CMS: write, schedule and publish posts in the admin. <!-- feature:blog -->
 - **Scheduling** (phase 4): services, hours and bookings in the database, managed in the admin (replacing the scheduler's temporary `/scheduler/admin` calendar and its password). <!-- feature:scheduling -->
 
-Until their phase is built, the blog and booking run on built-in sample data.
+Until phase 4, booking runs on built-in sample data. <!-- feature:scheduling -->
 
 <!-- template-only -->
 Smaller follow-ups noted along the way are in [TODO.md](TODO.md).
@@ -155,7 +156,7 @@ npm run typecheck
 npm run check           # is this site's configuration complete?
 
 npm run create-admin    # add an admin login (asks for name, email, password)
-npm run db:seed         # sample products and shipping rates (local database only) <!-- feature:shop -->
+npm run db:seed         # sample products, shipping rates and posts (local database only)
 npm run db:migrate      # apply database changes (the admin's Vercel build does this too)
 npm run db:generate     # after changing tables in packages/db/src/schema: write a migration
 npm run db:studio       # browse the database in your browser (Drizzle Studio)
@@ -238,8 +239,8 @@ no public sign-up. Every image needs alt text. Deleting an image also deletes th
 **Ecommerce**: products come from the database; product pages refresh at most a minute
 after an admin edit. The cart is kept in the browser (variant ids and quantities only);
 checkout re-prices every line from the database, so prices in the browser are never
-trusted. An order is saved as *pending* when checkout starts, and only Stripe's webhook
-marks it paid and reduces stock. If two people buy the last one at once, the second order
+trusted. An order is saved as *pending* when checkout starts, and is marked paid (reducing stock)
+by Stripe's webhook, or by the thank-you page when the customer returns, whichever is first. If two people buy the last one at once, the second order
 is still paid but flagged **Needs attention** in the admin, to restock or refund. Prices
 are stored in cents. Sales tax is Stripe Tax; shipping rates are set in the admin.
 
@@ -251,7 +252,17 @@ that's been ordered can't be deleted: archive it.
 <!-- /feature:shop -->
 
 <!-- feature:blog -->
-**Blog**: pages are static and refresh every 5 minutes.
+**Blog**: posts are written in the admin under **Blog**, in a rich text editor (headings,
+links, lists, quotes, code and photos from the media library) that looks like the blog.
+Before a body is saved it's cleaned down to the HTML the editor makes, so pasted scripts
+or styles never reach the site. A post is a draft, or published with a publish date: a
+future date schedules it, with nothing to run at that time. **Preview** opens a draft or
+scheduled post on the real blog through a signed link that shows only that post, for an
+hour. Blog pages cache the database for a minute, so edits and
+scheduled posts show up within that minute. Authors (optionally linked to an admin login,
+so their new posts start with them as the author) and categories are managed there too;
+ones with posts can't be deleted. `npm run db:seed` adds sample authors, categories and
+posts locally.
 <!-- /feature:blog -->
 
 <!-- feature:scheduling -->

@@ -5,9 +5,18 @@ client sites. Tick items off (or delete them) as they're done.
 
 ## Next up
 
-- [ ] **Phase 3: Blog CMS.** Write, schedule and publish posts in the admin.
 - [ ] **Phase 4: Scheduling in the database.** Services, hours and bookings managed in
       the admin, replacing `/scheduler/admin` and `ADMIN_PASSWORD`.
+      - **Flexible scheduling** (an on/off setting). Keeps a business's day packed instead
+        of scattered, like a hairdresser's:
+        - A day with no bookings is fully open, within business hours.
+        - Once a day has a booking, the only times offered are right before or right after
+          existing bookings, so they stay back to back. A booking at 3 PM leaves the rest of
+          the day closed except for appointments that end at 3 PM or start when it ends.
+        - Each customer's options depend on the service they pick: a 2-hour service can
+          start 2 hours before a booking, a 1-hour service 1 hour before.
+        - Allow a small gap between appointments (like 30 minutes, set in the admin), so
+          times don't have to touch exactly.
 
 ## Images
 
@@ -52,6 +61,19 @@ client sites. Tick items off (or delete them) as they're done.
       added back by hand (Adjust stock).
 - [ ] **Clear out old pending orders** whose `checkout.session.expired` event never
       arrived (only matters if webhooks were down).
+
+## Blog (after phase 3)
+
+- [ ] **Autosave and revisions.** The editor saves only when Save or Preview is clicked;
+      closing the tab loses unsaved changes, and there's no history to go back to.
+- [ ] **Warn before leaving with unsaved changes** in the post and product editors.
+- [ ] **Tags**, if a client needs more than one category per post (one category was
+      chosen for phase 3).
+- [ ] **RSS feed and sitemap** for the blog (`/blog/feed.xml`, `sitemap.ts`).
+- [ ] **Upload photos from inside the editor.** Photos come from the media library, so a
+      new one is uploaded on the Media page first.
+- [ ] **Image sizes in post bodies.** Images inserted in the editor have no width and height,
+      so the page can shift as they load. Store them on media rows and add them when inserting.
 
 ## Admin accounts
 

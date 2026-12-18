@@ -1,13 +1,13 @@
 import { listOrders, type OrderFilter } from '@site-templates/shop';
 import { TextLink } from '@site-templates/site-kit/links';
-import { Button, Chip, Input, Pagination, Stack, Table, type TableColumn } from '@swargo/design-system';
+import { Pagination, Stack, Table, type TableColumn } from '@swargo/design-system';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { ListFilters } from '@/components/ListFilters';
 import { formatDate } from '@/lib/format';
 import { listHref } from '@/lib/list-href';
 import { requireUser } from '@/lib/session';
 import { Money } from '../Money';
-import styles from '../products/products.module.css';
 import { OrderStatus } from './status';
 
 export const metadata: Metadata = { title: 'Orders' };
@@ -29,8 +29,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   const page = Math.max(1, Number(params.page) || 1);
   const { rows, total, pageCount } = await listOrders({ q, filter, page });
 
-  const href = ({ filter: f = filter, page: p = 1 }: { filter?: OrderFilter; page?: number }) =>
-    listHref('/shop/orders', { q, filter: f === 'open' ? undefined : f, page: p > 1 ? p : undefined });
+  const pageHref = (p: number) => listHref('/shop/orders', { q, filter: filter === 'open' ? undefined : filter, page: p > 1 ? p : undefined });
 
   const columns: TableColumn<Row>[] = [
     { key: 'number', header: 'Order', cell: (o) => <TextLink href={`/shop/orders/${o.id}`}>#{o.number}</TextLink> },
@@ -43,24 +42,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
 
   return (
     <Stack gap={6}>
-      <form method="get">
-        {filter !== 'open' && <input type="hidden" name="filter" value={filter} />}
-        <div className={styles.filters}>
-          <Input name="q" type="search" defaultValue={q} placeholder="Order number, name or email" aria-label="Search orders" />
-          <Button type="submit" variant="secondary">
-            Search
-          </Button>
-        </div>
-      </form>
-      <Stack as="ul" direction="row" gap={2} wrap aria-label="Show">
-        {FILTERS.map((f) => (
-          <li key={f.value}>
-            <Chip href={href({ filter: f.value })} linkAs={Link} current={f.value === filter}>
-              {f.label}
-            </Chip>
-          </li>
-        ))}
-      </Stack>
+      <ListFilters path="/shop/orders" q={q} filters={FILTERS} filter={filter} defaultFilter="open" placeholder="Order number, name or email" searchLabel="Search orders" />
       <Table
         title="Orders"
         description={`${total.toLocaleString('en-US')} ${total === 1 ? 'order' : 'orders'}`}
@@ -69,7 +51,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         getRowKey={(o) => o.id}
         empty={q ? 'No orders match.' : 'No orders here yet. Paid orders from the shop appear here.'}
       />
-      {pageCount > 1 && <Pagination page={page} pageCount={pageCount} getHref={(p) => href({ page: p })} linkAs={Link} label="Order pages" />}
+      {pageCount > 1 && <Pagination page={page} pageCount={pageCount} getHref={pageHref} linkAs={Link} label="Order pages" />}
     </Stack>
   );
 }

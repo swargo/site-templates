@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { listHref } from '@/lib/list-href';
 import { requireUser } from '@/lib/session';
 import { Money } from '../Money';
+import list from '@/components/list.module.css';
 import styles from './products.module.css';
 
 export const metadata: Metadata = { title: 'Products' };
@@ -24,7 +25,6 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   const status = isStatus(params.status) ? params.status : undefined;
   const page = Math.max(1, Number(params.page) || 1);
   const { rows, total, pageCount } = await listAdminProducts({ q, status, page });
-
 
   const columns: TableColumn<Row>[] = [
     {
@@ -65,7 +65,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   return (
     <Stack gap={6}>
       <form method="get">
-        <div className={styles.filters}>
+        <div className={list.filters}>
           <Input name="q" type="search" defaultValue={q} placeholder="Search by name or SKU" aria-label="Search products" />
           <NativeSelect
             name="status"

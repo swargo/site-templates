@@ -3,21 +3,15 @@
 import { Stack } from '@swargo/design-system';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import styles from './ShopNav.module.css';
+import styles from './SectionNav.module.css';
 
-const LINKS = [
-  { href: '/shop/products', label: 'Products' },
-  { href: '/shop/orders', label: 'Orders' },
-  { href: '/shop/settings', label: 'Settings' },
-];
-
-/** The shop section's pages. */
-export function ShopNav() {
+/** Tabs for a section's pages (Shop: Products, Orders…), marking the one being shown. */
+export function SectionNav({ label, links }: { label: string; links: { href: string; label: string }[] }) {
   const pathname = usePathname();
   return (
-    <nav aria-label="Shop" className={styles.nav}>
+    <nav aria-label={label} className={styles.nav}>
       <Stack as="ul" direction="row" gap={6}>
-        {LINKS.map((link) => (
+        {links.map((link) => (
           <li key={link.href}>
             <Link href={link.href} aria-current={pathname.startsWith(link.href) ? 'page' : undefined}>
               {link.label}

@@ -1,4 +1,4 @@
-import { and, count, eq, getDb, schema, type SQL } from '@site-templates/db';
+import { and, count, eq, getDb, pageCount, pageOffset, schema, type SQL } from '@site-templates/db';
 import type { CatalogProduct, CatalogVariant } from './product';
 
 /*
@@ -69,10 +69,10 @@ const active = eq(schema.products.status, 'active');
 /** Active products, newest first, a page at a time (page from 1), with how many pages there are. */
 export async function listProducts({ page = 1, pageSize = 24 } = {}) {
   const [rows, [total]] = await Promise.all([
-    findProducts(active, { limit: pageSize, offset: (Math.max(1, page) - 1) * pageSize }),
+    findProducts(active, { limit: pageSize, offset: pageOffset(page, pageSize) }),
     getDb().select({ n: count() }).from(schema.products).where(active),
   ]);
-  return { products: rows.map(toCatalogProduct), pageCount: Math.max(1, Math.ceil((total?.n ?? 0) / pageSize)) };
+  return { products: rows.map(toCatalogProduct), pageCount: pageCount(total?.n ?? 0, pageSize) };
 }
 
 /** An active product by its URL name, or undefined. */

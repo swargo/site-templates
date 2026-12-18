@@ -6,23 +6,11 @@ import { rules, validateOrThrow, type z } from '@site-templates/shared/validatio
 import { ADMIN } from '@site-templates/site-kit/features';
 import client from '../../../client.config';
 import { newUserSchema } from './schema';
+import { appSecret } from './secret';
 
 /** Where the admin app serves Better Auth's endpoints (its basePath is /admin). */
 const AUTH_BASE_PATH = `${ADMIN.path}/api/auth`;
 
-const DEV_SECRET = 'dev-only-secret-change-me-in-production-0000';
-
-function secret() {
-  const value = process.env.BETTER_AUTH_SECRET;
-  if (value) return value;
-  if (process.env.VERCEL) {
-    throw new Error(
-      'BETTER_AUTH_SECRET is not set. Generate one with `openssl rand -base64 32` and add it in Vercel → ' +
-        'Settings → Environment Variables (Production and Preview), then redeploy.',
-    );
-  }
-  return DEV_SECRET;
-}
 
 /**
  * Admin accounts: email and password, no public sign-up. The first account is created
@@ -33,7 +21,7 @@ export const auth = betterAuth({
   // The site's public URL, e.g. https://www.client.com. Locally, the landing app's address.
   baseURL: process.env.BETTER_AUTH_URL ?? (process.env.VERCEL ? undefined : 'http://localhost:3000'),
   basePath: AUTH_BASE_PATH,
-  secret: secret(),
+  secret: appSecret(),
   database: drizzleAdapter(getDb(), { provider: 'pg', schema }),
   emailAndPassword: {
     enabled: true,

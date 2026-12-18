@@ -1,6 +1,6 @@
 'use server';
 
-import { adjustStock, deleteProduct, listPickableImages, saveProduct, type SaveProductResult } from '@site-templates/shop';
+import { adjustStock, deleteProduct, saveProduct, type SaveProductResult } from '@site-templates/shop';
 import type { ProductInput } from '@site-templates/shop/schema';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
@@ -12,12 +12,6 @@ export async function saveProductAction(input: ProductInput, id?: string): Promi
   const result = await saveProduct(input, { id, userId: user.id });
   if (result.ok) revalidatePath('/shop/products', 'layout');
   return result;
-}
-
-/** The media library, for the product editor's photo picker. */
-export async function listPhotosAction() {
-  await requireUser();
-  return listPickableImages();
 }
 
 export async function deleteProductAction(id: string) {

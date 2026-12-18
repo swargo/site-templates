@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: 'Add product' };
 
 export default async function NewProductPage() {
   await requireUser();
-    return (
+  return (
     <Stack gap={6}>
       <Heading level={1}>Add product</Heading>
       <ProductEditor initial={emptyProduct} images={[]} />

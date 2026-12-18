@@ -6,7 +6,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./schema": "./src/schema.ts"
+    "./schema": "./src/schema.ts",
+    "./secret": "./src/secret.ts"
   },
   "scripts": {
     "create-admin": "tsx scripts/create-admin.ts",

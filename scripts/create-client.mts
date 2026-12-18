@@ -9,7 +9,7 @@
  * It only copies and edits files: it doesn't install, commit or create anything online.
  * Everything else that depends on the feature list (landing's links and local proxy, the
  * admin's sections) reads client.config.ts, so only these need editing here:
- *   - the dropped apps and admin sections are deleted (and packages/shop without a shop),
+ *   - the dropped apps and admin sections are deleted, with their packages (packages/shop, packages/blog-cms),
  *     and their vercel.json routes removed;
  *   - text marked `feature:<name>` in README.md and .env.example is removed for dropped
  *     features, and text marked `template-only` always.
@@ -64,8 +64,10 @@ const brands = readdirSync(join(TEMPLATE, 'node_modules/@swargo/design-system/di
 
 // ── Copy every file git tracks or would track (no node_modules, .env.local, .data…) ────
 const droppedApps = drop.map((f) => `apps/${FEATURES[f].app}/`);
-// packages/shop is only for the shop. (Its database tables stay: unused and empty.)
-const droppedPackages = drop.includes('shop') ? ['packages/shop/'] : [];
+/** Packages only one feature uses, removed with it. (Their database tables stay: unused and empty.) */
+const FEATURE_PACKAGES: Partial<Record<Feature, string>> = { shop: 'shop', blog: 'blog-cms' };
+const droppedPackageNames = drop.flatMap((f) => FEATURE_PACKAGES[f] ?? []);
+const droppedPackages = droppedPackageNames.map((name) => `packages/${name}/`);
 const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: TEMPLATE })
   .toString()
   .split('\0')
@@ -107,10 +109,10 @@ for (const [service, { root }] of Object.entries<{ root: string }>(vercel.servic
   vercel.rewrites = vercel.rewrites.filter((r: { destination?: { service?: string } }) => r.destination?.service !== service);
 }
 write('vercel.json', JSON.stringify(vercel, null, 2) + '\n');
-if (drop.includes('shop')) {
-  // The admin's next.config compiles the @site-templates packages listed here.
+if (droppedPackageNames.length) {
+  // Each app's next.config compiles the @site-templates packages found through package.json.
   const admin = JSON.parse(read('apps/admin/package.json'));
-  delete admin.dependencies['@site-templates/shop'];
+  for (const name of droppedPackageNames) delete admin.dependencies[`@site-templates/${name}`];
   write('apps/admin/package.json', JSON.stringify(admin, null, 2) + '\n');
 }
 write('.env.example', stripMarked(read('.env.example'), removeTags));

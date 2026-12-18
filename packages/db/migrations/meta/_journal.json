@@ -22,6 +22,13 @@
       "when": 1797547957636,
       "tag": "0002_shop_payment_index",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797616756599,
+      "tag": "0003_blog",
+      "breakpoints": true
     }
   ]
 }

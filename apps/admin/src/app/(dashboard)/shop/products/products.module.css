@@ -14,23 +14,6 @@
   list-style: none;
 }
 
-.pick {
-  padding: 0;
-  cursor: pointer;
-  background: none;
-  border: var(--ds-border-width-2) solid transparent;
-  border-radius: var(--ds-radius-md);
-}
-
-.pick[aria-pressed='true'] {
-  border-color: var(--ds-color-primary);
-}
-
-.pick:focus-visible {
-  outline: var(--ds-border-width-2) solid var(--ds-color-focus);
-  outline-offset: var(--ds-space-1);
-}
-
 /* Option value rows: label, optional swatch color, remove. */
 .valueRow {
   display: grid;
@@ -69,19 +52,6 @@
 
 .error {
   color: var(--ds-color-danger-text);
-}
-
-/* Search, status and button on one row; stacked on narrow screens. */
-.filters {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: var(--ds-space-3);
-}
-
-@media (--smui) {
-  .filters {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* Each option is a fieldset, drawn as a quiet panel. */

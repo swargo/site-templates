@@ -1,4 +1,4 @@
-import { and, asc, containsPattern, count, desc, eq, exists, getDb, ilike, inArray, or, schema, sql, type PgColumn } from '@site-templates/db';
+import { and, asc, containsPattern, count, desc, eq, exists, getDb, ilike, inArray, or, pageCount, pageOffset, schema, sql, uniqueViolation, type PgColumn } from '@site-templates/db';
 import { centsToInput, validate, type FieldErrors } from '@site-templates/shared/validation';
 import { changeStock, type Executor } from './inventory';
 import { productSchema, stockAdjustmentSchema, variantKey, type ProductInput } from './schema';
@@ -48,10 +48,10 @@ export async function listAdminProducts({ q = '', status, page = 1 }: { q?: stri
       .groupBy(products.id)
       .orderBy(desc(products.updatedAt))
       .limit(PAGE_SIZE)
-      .offset((Math.max(1, page) - 1) * PAGE_SIZE),
+      .offset(pageOffset(page, PAGE_SIZE)),
     db.select({ n: count() }).from(products).where(where),
   ]);
-  return { rows, total: total?.n ?? 0, pageCount: Math.max(1, Math.ceil((total?.n ?? 0) / PAGE_SIZE)) };
+  return { rows, total: total?.n ?? 0, pageCount: pageCount(total?.n ?? 0, PAGE_SIZE) };
 }
 
 /** A product as the edit form needs it (prices as typed text), plus its current stock. */
@@ -105,12 +105,6 @@ export async function getProductForEdit(id: string) {
 
 type ProductErrors = FieldErrors<typeof productSchema>;
 export type SaveProductResult = { ok: true; id: string } | { ok: false; errors: ProductErrors };
-
-/** Postgres's unique-violation error, with the constraint it hit. */
-function uniqueViolation(error: unknown) {
-  const e = (error as { cause?: { code?: string; constraint?: string } }).cause ?? (error as { code?: string; constraint?: string });
-  return e?.code === '23505' ? (e.constraint ?? '') : undefined;
-}
 
 /** Deletes a parent's rows whose ids aren't in `incoming`, and returns the ids that stay. */
 async function keepOnly(
@@ -261,14 +255,5 @@ export function listStockMovements(productId: string, limit = 20) {
     .leftJoin(schema.orders, eq(schema.orders.id, m.orderId))
     .where(eq(variants.productId, productId))
     .orderBy(desc(m.createdAt))
-    .limit(limit);
-}
-
-/** Media library images for the photo picker, newest first. */
-export function listPickableImages(limit = 200) {
-  return getDb()
-    .select({ id: schema.media.id, url: schema.media.url, alt: schema.media.alt })
-    .from(schema.media)
-    .orderBy(desc(schema.media.createdAt), asc(schema.media.id))
     .limit(limit);
 }

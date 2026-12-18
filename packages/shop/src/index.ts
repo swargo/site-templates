@@ -8,7 +8,6 @@ export {
   deleteProduct,
   getProductForEdit,
   listAdminProducts,
-  listPickableImages,
   listStockMovements,
   saveProduct,
   type SaveProductResult,

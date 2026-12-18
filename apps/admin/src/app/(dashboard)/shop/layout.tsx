@@ -1,14 +1,16 @@
-import { Container, Stack } from '@swargo/design-system';
 import type { ReactNode } from 'react';
-import { ShopNav } from './ShopNav';
+import { SectionLayout } from '@/components/SectionLayout';
+
+const LINKS = [
+  { href: '/shop/products', label: 'Products' },
+  { href: '/shop/orders', label: 'Orders' },
+  { href: '/shop/settings', label: 'Settings' },
+];
 
 export default function ShopLayout({ children }: { children: ReactNode }) {
   return (
-    <Container paddingBlock={{ smui: 8, lgui: 12 }}>
-      <Stack gap={8}>
-        <ShopNav />
-        {children}
-      </Stack>
-    </Container>
+    <SectionLayout label="Shop" links={LINKS}>
+      {children}
+    </SectionLayout>
   );
 }

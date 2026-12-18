@@ -1,4 +1,4 @@
-import { and, containsPattern, count, desc, eq, getDb, ilike, inArray, isNotNull, or, schema, sql, type SQL } from '@site-templates/db';
+import { and, containsPattern, count, desc, eq, getDb, ilike, inArray, isNotNull, or, pageCount, pageOffset, schema, sql, type SQL } from '@site-templates/db';
 import type Stripe from 'stripe';
 import { changeStock, type Executor } from './inventory';
 import { formatMoney } from './money';
@@ -176,10 +176,10 @@ export async function listOrders({ q = '', filter = 'open', page = 1 }: { q?: st
       .where(where)
       .orderBy(desc(orders.createdAt))
       .limit(PAGE_SIZE)
-      .offset((Math.max(1, page) - 1) * PAGE_SIZE),
+      .offset(pageOffset(page, PAGE_SIZE)),
     db.select({ n: count() }).from(orders).where(where),
   ]);
-  return { rows, total: total?.n ?? 0, pageCount: Math.max(1, Math.ceil((total?.n ?? 0) / PAGE_SIZE)) };
+  return { rows, total: total?.n ?? 0, pageCount: pageCount(total?.n ?? 0, PAGE_SIZE) };
 }
 
 /** One order with its lines, for the admin, plus a link to its payment in Stripe. */

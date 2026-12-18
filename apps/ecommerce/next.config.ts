@@ -1,4 +1,4 @@
-import { loadRootEnv } from '@site-templates/db/load-env';
+import { loadRootEnv, workspacePackages } from '@site-templates/db/load-env';
 import type { NextConfig } from 'next';
 import { basePath } from './src/base-path';
 
@@ -7,8 +7,9 @@ loadRootEnv();
 
 const nextConfig: NextConfig = {
   basePath,
-  // Shared workspace code is published as TypeScript source, so Next compiles it.
-  transpilePackages: ['@site-templates/site-kit', '@site-templates/shop', '@site-templates/shared', '@site-templates/db'],
+  // The repo's packages are TypeScript source, so Next compiles them: all it uses, found
+  // through package.json (create-client removes unused ones there).
+  transpilePackages: workspacePackages(),
 };
 
 export default nextConfig;

@@ -1,4 +1,4 @@
-import { loadRootEnv } from '@site-templates/db/load-env';
+import { loadRootEnv, workspacePackages } from '@site-templates/db/load-env';
 import type { NextConfig } from 'next';
 import { basePath } from './src/base-path';
 
@@ -7,8 +7,12 @@ loadRootEnv();
 
 const nextConfig: NextConfig = {
   basePath,
-  // Shared workspace code is published as TypeScript source, so Next compiles it.
-  transpilePackages: ['@site-templates/site-kit'],
+  // The repo's packages are TypeScript source, so Next compiles them: all it uses, found
+  // through package.json (create-client removes unused ones there).
+  transpilePackages: workspacePackages(),
+  // Covers and author photos load the original file. Vercel's image resizer isn't served
+  // under a service's path (/blog/_next/image is a 404 on Vercel), so resizing is left off.
+  images: { unoptimized: true },
 };
 
 export default nextConfig;
