@@ -19,5 +19,8 @@ export const inputProps = {
       : { autoCapitalize: 'characters', maxLength: 10, autoComplete: 'postal-code' },
   altText: { maxLength: rules.shortText.maxLength },
   longText: { maxLength: rules.longText.maxLength },
+  slug: { maxLength: rules.slug.maxLength, autoCapitalize: 'none', spellCheck: false },
+  price: { inputMode: 'decimal' },
+  stock: { inputMode: 'numeric' },
   // One entry per kind of field in fields.ts: a new field there fails typecheck until added here.
 } as const satisfies Record<keyof typeof field, object>;

@@ -43,6 +43,7 @@ else ok(`Features: ${client.features.join(', ')}`);
 console.log('\nDatabase');
 const url = databaseUrl();
 const pool = new Pool({ connectionString: url, connectionTimeoutMillis: 5000 });
+let shippingRates: number | undefined;
 try {
   const { rows } = await pool.query<{ n: number }>(
     "select count(*)::int as n from information_schema.tables where table_schema = 'public' and table_name in ('user','media')",
@@ -53,6 +54,10 @@ try {
     const { rows: users } = await pool.query<{ n: number }>('select count(*)::int as n from "user"');
     if (users[0]?.n) ok(`${users[0].n} admin user(s).`);
     else fail('No admin users yet: run npm run create-admin.');
+    if (client.features.includes('shop')) {
+      const { rows: rates } = await pool.query<{ n: number }>('select count(*)::int as n from shop.shipping_rates where active');
+      shippingRates = rates[0]?.n ?? 0;
+    }
   }
 } catch (error) {
   fail(`Could not connect: ${error instanceof Error ? error.message : error}.${url === LOCAL_DATABASE_URL ? ' Start it with npm run db:dev (or npm run dev).' : ''}`);
@@ -70,6 +75,18 @@ else ok('BETTER_AUTH_URL is not set (http://localhost:3000 is used locally).');
 console.log('\nImages');
 if (env('BLOB_STORE_ID')) ok('Vercel Blob is connected.');
 else warn('BLOB_STORE_ID is not set: uploads are saved to .data/uploads (local only). In Vercel: Storage → Create → Blob.');
+
+if (client.features.includes('shop')) {
+  console.log('\nShop payments (Stripe)');
+  const key = env('STRIPE_SECRET_KEY');
+  if (!key) warn('STRIPE_SECRET_KEY is not set: checkout is a demo (no payment). Add a test key (sk_test_…) to try real checkout.');
+  else if (key.startsWith('sk_live_') || key.startsWith('rk_live_')) warn('STRIPE_SECRET_KEY is a live key: use a test key (sk_test_…) locally.');
+  else ok('STRIPE_SECRET_KEY is a test key.');
+  if (env('STRIPE_WEBHOOK_SECRET')) ok('STRIPE_WEBHOOK_SECRET is set.');
+  else if (key) warn('STRIPE_WEBHOOK_SECRET is not set: paid orders won’t be recorded. Run stripe listen (see the README).');
+  if (shippingRates === 0) warn('No active shipping rates: add one in the admin under Shop → Settings.');
+  else if (shippingRates) ok(`${shippingRates} active shipping rate(s).`);
+}
 
 console.log('\nInstall');
 if (env('GITHUB_TOKEN')) ok('GITHUB_TOKEN is set (for installing @swargo/design-system).');

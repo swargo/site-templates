@@ -34,15 +34,26 @@ export async function updateAlt(id: string, alt: string) {
   revalidatePath('/media');
 }
 
-/** Deletes the file as well as the record, so storage isn't paid for unused images. */
-export async function deleteMedia(id: string) {
+/**
+ * Deletes the file as well as the record, so storage isn't paid for unused images.
+ * Returns an error instead if a product still shows the image.
+ */
+export async function deleteMedia(id: string): Promise<{ error?: string }> {
   await requireUser();
+  const [used] = await getDb()
+    .select({ title: schema.products.title })
+    .from(schema.productImages)
+    .innerJoin(schema.products, eq(schema.products.id, schema.productImages.productId))
+    .where(eq(schema.productImages.mediaId, id))
+    .limit(1);
+  if (used) return { error: `${used.title} uses this image. Remove it from the product first.` };
   const [item] = await getDb()
     .delete(schema.media)
     .where(eq(schema.media.id, id))
     .returning({ url: schema.media.url, pathname: schema.media.pathname });
-  if (!item) return;
+  if (!item) return {};
   if (item.url.startsWith('https://')) await del(item.url);
   else if (isLocalFileName(item.pathname)) await deleteLocalFile(item.pathname);
   revalidatePath('/media');
+  return {};
 }

@@ -1,7 +1,10 @@
 import { z } from 'zod';
 
-/** First error message per field. */
-export type FieldErrors<S extends z.ZodObject> = Partial<Record<keyof z.input<S> & string, string>>;
+/**
+ * First error message per field. Nested fields use their path: `variants.2.price`. An
+ * error about a whole list or group sits on its own path (`variants`).
+ */
+export type FieldErrors<S extends z.ZodObject> = Partial<Record<(keyof z.input<S> & string) | `${string}.${string}`, string>>;
 
 export type Validation<S extends z.ZodObject> =
   | { ok: true; data: z.output<S> }
@@ -18,7 +21,7 @@ export function validate<S extends z.ZodObject>(schema: S, input: FormData | Rec
   if (result.success) return { ok: true, data: result.data };
   const errors: Record<string, string> = {};
   for (const issue of result.error.issues) {
-    const key = String(issue.path[0] ?? '');
+    const key = issue.path.map(String).join('.');
     errors[key] ??= issue.message;
   }
   return { ok: false, errors: errors as FieldErrors<S> };

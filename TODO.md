@@ -5,9 +5,6 @@ client sites. Tick items off (or delete them) as they're done.
 
 ## Next up
 
-- [ ] **Phase 2: Shop.** Products, variants and stock in the database, an admin Shop
-      section, the storefront reading from the database, Stripe Checkout, and a webhook
-      that records orders and reduces stock.
 - [ ] **Phase 3: Blog CMS.** Write, schedule and publish posts in the admin.
 - [ ] **Phase 4: Scheduling in the database.** Services, hours and bookings managed in
       the admin, replacing `/scheduler/admin` and `ADMIN_PASSWORD`.
@@ -16,8 +13,9 @@ client sites. Tick items off (or delete them) as they're done.
 
 - [ ] **Resized images under an app's path on Vercel.** `/admin/_next/image` is a 404 on
       the live site (Vercel serves several apps from one project), so the admin uses
-      `images: { unoptimized: true }`. The shop needs resized product images: solve it in
-      phase 2 (a custom loader or Vercel image settings) and test it on a preview deploy.
+      `images: { unoptimized: true }`. The storefront shows product photos with plain
+      `<img>` at full size too. Resize them (a custom loader, Vercel image settings, or
+      copies made at upload) and test on a preview deploy.
 - [ ] **Admin thumbnails load the full-size original** (up to 10 MB each). Make a small
       copy at upload time, or use the fix above.
 - [ ] **Previews share the live site's Blob store.** Deleting an image on a preview deletes
@@ -33,7 +31,33 @@ client sites. Tick items off (or delete them) as they're done.
 - [ ] **One table for fields and their input attributes** (`fields.ts` + `input-props.ts`).
       A typecheck already keeps them in step; merge only if they start to drift.
 
+## Shop (after phase 2)
+
+- [ ] **Collections** (e.g. "Mugs", "Summer sale"): `collections` + `product_collections`
+      tables, an admin page, and collection pages on the storefront.
+- [ ] **Product reviews and ratings** (the sample ratings were removed in phase 2).
+- [ ] **Instant storefront refresh after admin edits.** Product pages refresh every 60
+      seconds; the admin and shop are separate apps, so an instant refresh needs the admin
+      to call a revalidate endpoint on the shop.
+- [ ] **A photo per variant** (e.g. the Sage shirt's photo when Sage is picked). The
+      tables support it (`product_images.variant_id`) and the storefront uses it; the
+      admin editor can't set it yet.
+- [ ] **Reorder photos by dragging** in the product editor (arrow buttons today).
+- [ ] **Webhooks on preview deploys.** Stripe can't reach private previews, so preview
+      orders stay pending. Option: Vercel's "Protection Bypass for Automation" secret in
+      a test-mode webhook URL. Test locally with `stripe listen` until then.
+- [ ] **New-order email to the shop owner.** Needs an email service (same as password
+      reset). Stripe already emails the customer's receipt.
+- [ ] **Restock on refund.** Refunds only mark the order refunded; returned items are
+      added back by hand (Adjust stock).
+- [ ] **Clear out old pending orders** whose `checkout.session.expired` event never
+      arrived (only matters if webhooks were down).
+
 ## Admin accounts
+
+- [ ] **Dates in the admin use the server's time zone** (UTC on Vercel), so order times
+      show in UTC. Add the business's time zone to `client.config.ts` and use it in
+      `apps/admin/src/lib/format.ts` (the scheduler has its own in `schedule.config.ts`).
 
 - [ ] **Forgot password / password reset.** Needs an email service; until then resets go
       through you (remove the user and add them again).

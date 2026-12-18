@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { examples, formatPhone, formatPostalCode, isPhone, isPostalCode } from './format';
+import { examples, formatPhone, formatPostalCode, isPhone, isPostalCode, parseMoney } from './format';
 import { rules } from './rules';
 
 const tooLong = (max: number) => `Use ${max.toLocaleString('en-US')} characters or fewer.`;
@@ -7,6 +7,46 @@ const tooLong = (max: number) => `Use ${max.toLocaleString('en-US')} characters 
 /** Required one-line text, trimmed. */
 export function requiredText(message: string, maxLength = rules.shortText.maxLength) {
   return z.string().trim().min(1, message).max(maxLength, tooLong(maxLength));
+}
+
+/** Numbers from code count too: 12 is read as "12". For z.preprocess. */
+export const asText = (value: unknown) => (typeof value === 'number' ? String(value) : value);
+
+/** A price typed in the shop's currency, stored as cents: "38.50" → 3850. */
+export function money(message = 'Enter a price, like 38 or 38.50.') {
+  const max = rules.price.max;
+  return z.preprocess(
+    asText,
+    z
+      .string()
+      .trim()
+      .min(1, message)
+      .transform((value, ctx) => {
+        const cents = parseMoney(value);
+        if (cents === undefined) ctx.addIssue({ code: 'custom', message });
+        else if (cents > max * 100) ctx.addIssue({ code: 'custom', message: `Use ${max.toLocaleString('en-US')} or less.` });
+        return cents ?? 0;
+      }),
+  );
+}
+
+/** A whole number from min to max, e.g. stock. */
+export function wholeNumber({ min = 0, max = rules.stock.max, message = 'Enter a whole number.' } = {}) {
+  return z.preprocess(
+    asText,
+    z
+      .string()
+      .trim()
+      .min(1, message)
+      .regex(/^-?\d+$/, message)
+      .transform(Number)
+      .pipe(
+        z
+          .number()
+          .min(min, `Use ${min.toLocaleString('en-US')} or more.`)
+          .max(max, `Use ${max.toLocaleString('en-US')} or less.`),
+      ),
+  );
 }
 
 /** Text that may be left blank: an empty field becomes undefined. */
@@ -79,4 +119,19 @@ export const field = {
 
   /** Messages and notes. Wrap in optional() if it may be blank. */
   longText: requiredText('Enter a message.', rules.longText.maxLength),
+
+  /** The name in a page's address, e.g. linen-shirt. Lowercase letters, numbers, hyphens. */
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .min(1, 'Enter a URL name.')
+    .max(rules.slug.maxLength, tooLong(rules.slug.maxLength))
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and hyphens, like linen-shirt.'),
+
+  /** A price, stored in cents. For an optional one: optional(money()). */
+  price: money(),
+
+  /** How many are in stock. */
+  stock: wholeNumber({ message: 'Enter how many are in stock, like 12.' }),
 };

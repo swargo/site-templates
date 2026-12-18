@@ -21,7 +21,8 @@ page is the same process by hand, and explains what each step is for.
 - [ ] Brand: colors (hex), fonts, logo, and the look: corners (sharp / soft / round), buttons
       (regular / bold uppercase / pill), cards (outlined / shadow)
 - [ ] Their domain, and who manages its DNS
-- [ ] *(shop, phase 2)* Their Stripe account, with you invited as a developer
+- [ ] *(shop)* Their Stripe account, with you invited as an Administrator or Developer,
+      and their business address (it's where sales tax is worked out from)
 
 **Vercel team:** the free Hobby plan doesn't allow commercial sites, so use your Pro team
 (billed to the client) or the client's own team with you invited.
@@ -140,6 +141,33 @@ public images), connected to all environments.
 
 Vercel adds `DATABASE_URL`, `BLOB_STORE_ID` and `BLOB_WEBHOOK_PUBLIC_KEY` itself.
 
+**Stripe** (shop only). In the client's Stripe dashboard:
+
+1. **Tax:** **Settings → Tax**: add the business's head office address and a default
+   product tax code (usually *General – Tangible Goods*). Then, under **Registrations**,
+   add each state or country where they collect sales tax; Stripe adds tax only where
+   they're registered. Checkout fails until the head office address is saved. Do this
+   in test mode too (toggle at the top right), since test and live settings are separate.
+2. **Keys:** **Developers → API keys**. Add `STRIPE_SECRET_KEY` to Vercel: the
+   **live** secret key (`sk_live_…`) for `production`, the **test** one (`sk_test_…`) for
+   `preview`. Paste them straight into Vercel; don't send them in chat or email.
+3. **Webhook** (so paid orders are recorded and stock goes down): **Developers →
+   Webhooks → Add endpoint**, in live mode:
+   - URL: `https://acme-ceramics.vercel.app/shop/api/stripe/webhook` (step 8 changes it
+     to the real domain)
+   - Events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
+     `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded`
+
+   Copy its **Signing secret** (`whsec_…`) into Vercel as `STRIPE_WEBHOOK_SECRET` for
+   `production`. Preview deploys are private, so Stripe can't reach them; test webhooks
+   locally with the Stripe CLI instead (see the README).
+4. **Receipts:** **Settings → Customer emails**: turn on **Successful payments**, so
+   customers get a receipt. Refunds are made in Stripe (the order shows a link to its
+   payment); the webhook marks the order refunded.
+
+In the admin, **Shop → Settings** sets the shipping rates and the countries the shop
+ships to; checkout needs at least one rate.
+
 **Deploy:** `npx vercel deploy --prod`. The admin's build creates the database tables.
 
 ## 5. First admin login
@@ -172,6 +200,10 @@ client's live database. Send the password to the client privately.
 - [ ] Each feature looks right, including in a phone-sized window
 - [ ] `/admin` asks you to sign in, and the login works
 - [ ] **Media**: upload an image with alt text, then delete it
+- [ ] *(shop)* **Shop → Settings** has the client's shipping rates. Add a product, set it
+      to Active, and check it shows in the shop. Test a full purchase locally with the
+      client's test key (README: "Checkout locally"); a preview's checkout works too, but
+      its orders stay pending because Stripe's webhook can't reach private previews.
 
 ## 7. The preview branch
 
@@ -238,7 +270,8 @@ npx vercel domains add www.acmeceramics.com acme-ceramics
 
 Vercel shows the DNS records to add at the domain's registrar. Then change the production
 `BETTER_AUTH_URL` to the address the site uses (e.g. `https://www.acmeceramics.com`) and
-redeploy; sign-in doesn't work on the new domain until you do.
+redeploy; sign-in doesn't work on the new domain until you do. With a shop, change the
+Stripe webhook endpoint's URL to the new domain too.
 
 ## 9. Hand over
 

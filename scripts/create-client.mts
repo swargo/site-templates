@@ -9,7 +9,8 @@
  * It only copies and edits files: it doesn't install, commit or create anything online.
  * Everything else that depends on the feature list (landing's links and local proxy, the
  * admin's sections) reads client.config.ts, so only these need editing here:
- *   - the dropped apps and admin sections are deleted, and their vercel.json routes removed;
+ *   - the dropped apps and admin sections are deleted (and packages/shop without a shop),
+ *     and their vercel.json routes removed;
  *   - text marked `feature:<name>` in README.md and .env.example is removed for dropped
  *     features, and text marked `template-only` always.
  */
@@ -63,11 +64,13 @@ const brands = readdirSync(join(TEMPLATE, 'node_modules/@swargo/design-system/di
 
 // ── Copy every file git tracks or would track (no node_modules, .env.local, .data…) ────
 const droppedApps = drop.map((f) => `apps/${FEATURES[f].app}/`);
+// packages/shop is only for the shop. (Its database tables stay: unused and empty.)
+const droppedPackages = drop.includes('shop') ? ['packages/shop/'] : [];
 const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: TEMPLATE })
   .toString()
   .split('\0')
   .filter((f) => f && existsSync(join(TEMPLATE, f)))
-  .filter((f) => ![...TEMPLATE_ONLY, ...droppedApps].some((prefix) => f === prefix || f.startsWith(prefix)));
+  .filter((f) => ![...TEMPLATE_ONLY, ...droppedApps, ...droppedPackages].some((prefix) => f === prefix || f.startsWith(prefix)));
 for (const file of files) {
   mkdirSync(dirname(join(dir, file)), { recursive: true });
   cpSync(join(TEMPLATE, file), join(dir, file));
@@ -104,6 +107,12 @@ for (const [service, { root }] of Object.entries<{ root: string }>(vercel.servic
   vercel.rewrites = vercel.rewrites.filter((r: { destination?: { service?: string } }) => r.destination?.service !== service);
 }
 write('vercel.json', JSON.stringify(vercel, null, 2) + '\n');
+if (drop.includes('shop')) {
+  // The admin's next.config compiles the @site-templates packages listed here.
+  const admin = JSON.parse(read('apps/admin/package.json'));
+  delete admin.dependencies['@site-templates/shop'];
+  write('apps/admin/package.json', JSON.stringify(admin, null, 2) + '\n');
+}
 write('.env.example', stripMarked(read('.env.example'), removeTags));
 
 // ── The client's details ─────────────────────────────────────────────────────────────

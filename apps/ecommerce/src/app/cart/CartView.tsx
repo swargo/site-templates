@@ -1,20 +1,18 @@
 'use client';
 
+import { shopConfig } from '@site-templates/shop/config';
+import { fromCents } from '@site-templates/shop/money';
 import { ButtonLink } from '@site-templates/site-kit/links';
 import { Alert, Button, CartLineItem, EmptyState, OrderSummary, Skeleton, Stack, tokens } from '@swargo/design-system';
 import { ShoppingBagIcon } from '@swargo/design-system/icons/ShoppingBagIcon';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { useCart } from '@/components/CartProvider';
-import { orderTotals } from '@/lib/pricing';
-import { store } from '@/store.config';
 import { startCheckout } from './actions';
 import styles from './CartView.module.css';
 
 export function CartView() {
   const { lines, ready, subtotal, setQuantity, remove } = useCart();
-  const router = useRouter();
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
 
@@ -40,13 +38,12 @@ export function CartView() {
     );
   }
 
-  const { shipping, total } = orderTotals(subtotal);
   const checkout = () =>
     startTransition(async () => {
       setError(undefined);
-      const result = await startCheckout(lines.map(({ productId, options, quantity }) => ({ productId, options, quantity })));
-      if ('url' in result && result.url) router.push(result.url);
-      else setError(result.error);
+      // On success the action redirects (to Stripe); it only returns when there's an error.
+      const { error } = await startCheckout(lines.map(({ variantId, quantity }) => ({ variantId, quantity })));
+      setError(error);
     });
 
   return (
@@ -54,17 +51,17 @@ export function CartView() {
       <Stack as="ul" gap={4}>
         {lines.map((line) => (
           <CartLineItem
-            key={line.key}
+            key={line.variantId}
             as="li"
             title={line.title}
             href={`/products/${line.slug}`}
             image={line.image}
             options={line.options}
-            price={{ amount: line.price * line.quantity }}
+            price={{ amount: fromCents(line.price * line.quantity), currency: shopConfig.currency }}
             quantity={line.quantity}
-            maxQuantity={99}
-            onQuantityChange={(q) => setQuantity(line.key, q)}
-            onRemove={() => remove(line.key)}
+            maxQuantity={shopConfig.maxQuantity}
+            onQuantityChange={(q) => setQuantity(line.variantId, q)}
+            onRemove={() => remove(line.variantId)}
             linkAs={Link}
           />
         ))}
@@ -72,14 +69,11 @@ export function CartView() {
       <OrderSummary
         headingLevel={2}
         lines={[
-          { label: 'Subtotal', amount: subtotal },
-          {
-            label: shipping ? `Shipping (free over $${store.freeShippingThreshold})` : 'Shipping',
-            amount: shipping || 'Free',
-          },
+          { label: 'Subtotal', amount: fromCents(subtotal) },
+          { label: 'Shipping and tax', amount: 'At checkout' },
         ]}
-        total={total}
-        currency={store.currency}
+        total={fromCents(subtotal)}
+        currency={shopConfig.currency}
       >
         <Stack gap={3}>
           {error && <Alert tone="danger">{error}</Alert>}

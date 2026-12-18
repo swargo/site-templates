@@ -8,5 +8,7 @@ export default defineConfig({
   dialect: 'postgresql',
   schema: './src/schema/index.ts',
   out: './migrations',
+  // Postgres schemas the migrations manage: public (auth, media), then one per feature.
+  schemaFilter: ['public', 'shop'],
   dbCredentials: { url: databaseUrl() },
 });

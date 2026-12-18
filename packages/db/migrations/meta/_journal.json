@@ -8,6 +8,20 @@
       "when": 1797458933745,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797532708287,
+      "tag": "0001_shop",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797547957636,
+      "tag": "0002_shop_payment_index",
+      "breakpoints": true
     }
   ]
 }

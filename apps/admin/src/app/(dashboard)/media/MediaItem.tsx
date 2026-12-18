@@ -6,6 +6,7 @@ import { Button, Card, Field, Input, Media, Stack, Text, toast } from '@swargo/d
 import Image from 'next/image';
 import { useState, useTransition } from 'react';
 import { altSchema } from '@/lib/media-types';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { deleteMedia, updateAlt } from './actions';
 
 interface MediaItemProps {
@@ -44,21 +45,21 @@ export function MediaItem({ item }: MediaItemProps) {
               <Button type="submit" size="sm" variant="secondary" disabled={pending || alt === item.alt}>
                 Save
               </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="danger"
-                disabled={pending}
-                onClick={() => {
-                  if (!window.confirm('Delete this image? Pages using it will lose it.')) return;
-                  startTransition(async () => {
-                    await deleteMedia(item.id);
-                    toast({ title: 'Image deleted' });
-                  });
+              <ConfirmDialog
+                title="Delete this image?"
+                description="The file is deleted too. Pages using it will lose it."
+                confirmLabel="Delete"
+                onConfirm={async () => {
+                  const { error } = await deleteMedia(item.id);
+                  if (error) return error;
+                  toast({ title: 'Image deleted' });
                 }}
-              >
-                Delete
-              </Button>
+                trigger={
+                  <Button type="button" size="sm" variant="danger" disabled={pending}>
+                    Delete
+                  </Button>
+                }
+              />
             </Stack>
           </Stack>
         </form>

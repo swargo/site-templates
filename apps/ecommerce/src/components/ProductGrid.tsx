@@ -1,8 +1,10 @@
+import { shopConfig } from '@site-templates/shop/config';
+import { fromCents } from '@site-templates/shop/money';
+import type { CatalogProduct } from '@site-templates/shop/product';
 import { CardGrid, ProductCard } from '@swargo/design-system';
 import Link from 'next/link';
-import type { Product } from '@/lib/types';
 
-export function ProductGrid({ products, label, priorityRow = false }: { products: Product[]; label: string; priorityRow?: boolean }) {
+export function ProductGrid({ products, label, priorityRow = false }: { products: CatalogProduct[]; label: string; priorityRow?: boolean }) {
   return (
     <CardGrid size="md" label={label}>
       {products.map((product, i) => (
@@ -14,13 +16,17 @@ export function ProductGrid({ products, label, priorityRow = false }: { products
           image={product.images[0]}
           hoverImage={product.images[1]}
           imageRatio="1:1"
-          price={{ amount: product.price, compareAt: product.compareAt }}
-          rating={product.rating}
-          badge={product.badge}
+          price={{
+            amount: fromCents(product.price),
+            compareAt: product.compareAtPrice && fromCents(product.compareAtPrice),
+            currency: shopConfig.currency,
+            prefix: product.priceVaries ? 'From' : undefined,
+          }}
+          badge={product.badge ? { label: product.badge, tone: 'primary' } : undefined}
           soldOut={product.soldOut}
           swatches={product.options
-            .find((o) => o.name === 'Color')
-            ?.values.flatMap((v) => (v.color ? [{ color: v.color, label: v.label }] : []))}
+            .flatMap((o) => o.values)
+            .flatMap((v) => (v.swatch ? [{ color: v.swatch, label: v.label }] : []))}
           headingLevel={3}
           linkAs={Link}
           imagePriority={priorityRow && i < 3}

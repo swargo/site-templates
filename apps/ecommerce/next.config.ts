@@ -8,7 +8,7 @@ loadRootEnv();
 const nextConfig: NextConfig = {
   basePath,
   // Shared workspace code is published as TypeScript source, so Next compiles it.
-  transpilePackages: ['@site-templates/site-kit'],
+  transpilePackages: ['@site-templates/site-kit', '@site-templates/shop', '@site-templates/shared', '@site-templates/db'],
 };
 
 export default nextConfig;

@@ -1,69 +1,26 @@
-import { basePath } from '../base-path';
-import type { Product } from './types';
+import 'server-only';
+import { getProduct, listProducts } from '@site-templates/shop';
+import { unstable_cache } from 'next/cache';
+import { connection } from 'next/server';
 
-/**
- * Where products come from. A sample catalog for now; phase 2 reads the products managed
- * in the admin, from the database.
+/*
+ * Products from the database, cached for a minute so pages don't query on every visit.
+ * Admin edits show up within that minute; stock is always re-checked at checkout.
+ *
+ * Pages using these render on request (connection()), never at build time: a deploy's
+ * database changes are applied by the admin's build, which may finish after this app's,
+ * so the shop's build must not depend on the database.
  */
-export interface Catalog {
-  list(): Promise<Product[]>;
-  getBySlug(slug: string): Promise<Product | undefined>;
-  getById(id: string): Promise<Product | undefined>;
+const options = { revalidate: 60, tags: ['catalog'] };
+const cachedList = unstable_cache(listProducts, ['shop:list-products'], options);
+const cachedProduct = unstable_cache(getProduct, ['shop:get-product'], options);
+
+export async function getProducts(...args: Parameters<typeof listProducts>) {
+  await connection();
+  return cachedList(...args);
 }
 
-const img = (slug: string, title: string) => [
-  { src: `${basePath}/products/${slug}.svg`, alt: title },
-  { src: `${basePath}/products/${slug}-alt.svg`, alt: `${title}, another view` },
-];
-
-const sizes = { name: 'Size', values: ['S', 'M', 'L', 'XL'].map((v) => ({ value: v, label: v })) };
-
-const sample: Product[] = [
-  {
-    id: 'p1', slug: 'canvas-tote', title: 'Canvas Tote', vendor: 'Goods & Co.', price: 38,
-    description: 'Heavyweight cotton canvas with an inside pocket. Carries a week of groceries.',
-    images: img('canvas-tote', 'Canvas Tote'), options: [], rating: { value: 4.7, count: 128 },
-    badge: { label: 'Bestseller', tone: 'primary' },
-  },
-  {
-    id: 'p2', slug: 'linen-shirt', title: 'Linen Shirt', vendor: 'Goods & Co.', price: 89, compareAt: 110,
-    description: 'Breathable washed linen, relaxed fit.',
-    images: img('linen-shirt', 'Linen Shirt'), rating: { value: 4.5, count: 42 },
-    options: [
-      { name: 'Color', values: [{ value: 'sage', label: 'Sage', color: '#a8b8a0' }, { value: 'sand', label: 'Sand', color: '#d9c6a5' }] },
-      { ...sizes, values: sizes.values.map((v) => (v.value === 'XL' ? { ...v, soldOut: true } : v)) },
-    ],
-  },
-  {
-    id: 'p3', slug: 'wool-beanie', title: 'Wool Beanie', vendor: 'Goods & Co.', price: 32,
-    description: 'Merino wool rib knit. Warm, never itchy.',
-    images: img('wool-beanie', 'Wool Beanie'), options: [], rating: { value: 4.8, count: 77 },
-  },
-  {
-    id: 'p4', slug: 'ceramic-mug', title: 'Ceramic Mug', vendor: 'Goods & Co.', price: 24,
-    description: 'Hand-glazed stoneware, 12 oz. Dishwasher safe.',
-    images: img('ceramic-mug', 'Ceramic Mug'), options: [], badge: { label: 'New', tone: 'success' },
-  },
-  {
-    id: 'p5', slug: 'leather-wallet', title: 'Leather Wallet', vendor: 'Goods & Co.', price: 65,
-    description: 'Vegetable-tanned leather that darkens with use.',
-    images: img('leather-wallet', 'Leather Wallet'), options: [], soldOut: true,
-  },
-  {
-    id: 'p6', slug: 'cotton-socks', title: 'Cotton Socks (3 pack)', vendor: 'Goods & Co.', price: 18,
-    description: 'Organic cotton, reinforced heel and toe.',
-    images: img('cotton-socks', 'Cotton Socks'), options: [sizes],
-  },
-];
-
-export const catalog: Catalog = {
-  async list() {
-    return sample;
-  },
-  async getBySlug(slug) {
-    return sample.find((p) => p.slug === slug);
-  },
-  async getById(id) {
-    return sample.find((p) => p.id === id);
-  },
-};
+export async function getProductBySlug(slug: string) {
+  await connection();
+  return cachedProduct(slug);
+}

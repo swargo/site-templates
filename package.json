@@ -22,6 +22,7 @@
     "db:migrate": "npm run db:migrate --workspace @site-templates/db",
     "db:generate": "npm run db:generate --workspace @site-templates/db",
     "db:studio": "npm run db:studio --workspace @site-templates/db",
+    "db:seed": "npm run seed --workspaces --if-present",
     "create-admin": "npm run create-admin --workspace @site-templates/auth",
     "build": "turbo run build",
     "lint": "turbo run lint",

@@ -37,8 +37,37 @@ export function formatPostalCode(value: string) {
 
 export const isPostalCode = (value: string) => POSTAL[rules.country].pattern.test(value.trim().toUpperCase());
 
+/**
+ * A typed amount in cents: "38", "38.5", "$1,234.56" → 3800, 3850, 123456. Exact (no
+ * floating point), so prices never pick up rounding errors. Undefined if it isn't a price.
+ */
+export function parseMoney(value: string) {
+  const match = /^\$?\s*(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?$/.exec(value.trim());
+  if (!match) return undefined;
+  const whole = Number(match[1]!.replaceAll(',', ''));
+  return whole * 100 + Number((match[2] ?? '0').padEnd(2, '0'));
+}
+
+/** Cents as a plain amount for an input field: 3850 → "38.50", 3800 → "38". */
+export const centsToInput = (cents: number) => (cents % 100 === 0 ? String(cents / 100) : (cents / 100).toFixed(2));
+
+/** A URL name from a title: "Linen Shirt (Sage)" → "linen-shirt-sage". */
+export const slugify = (text: string) =>
+  text
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, rules.slug.maxLength);
+
 /** Examples used in error messages, matching the site's country. */
 export const examples = {
   phone: rules.country === 'other' ? '+44 20 7946 0958' : '(555) 123-4567',
   postalCode: POSTAL[rules.country].example,
 };
+
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** Whether text is a database id (a UUID), e.g. before looking up a page's [id]. */
+export const isUuid = (text: string) => uuidPattern.test(text);

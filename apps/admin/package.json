@@ -15,6 +15,7 @@
     "@site-templates/auth": "*",
     "@site-templates/db": "*",
     "@site-templates/shared": "*",
+    "@site-templates/shop": "*",
     "@site-templates/site-kit": "*",
     "@swargo/design-system": "^2.1.0",
     "@vercel/analytics": "^2.0.1",

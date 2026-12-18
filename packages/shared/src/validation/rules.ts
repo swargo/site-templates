@@ -21,6 +21,12 @@ export const rules: Rules = {
   shortText: { maxLength: 250 },
   /** Messages and notes. */
   longText: { maxLength: 2000 },
+  /** URL names, e.g. linen-shirt. */
+  slug: { maxLength: 100 },
+  /** The highest price that can be entered, in the shop's currency (not cents). */
+  price: { max: 100_000 },
+  /** The most of one thing that can be in stock. */
+  stock: { max: 1_000_000 },
 };
 
 /** US and Canada get their own phone and postal formats; anything else is checked loosely. */
@@ -40,4 +46,7 @@ export interface Rules {
   phone: { minDigits: number; maxDigits: number };
   shortText: { maxLength: number };
   longText: { maxLength: number };
+  slug: { maxLength: number };
+  price: { max: number };
+  stock: { max: number };
 }

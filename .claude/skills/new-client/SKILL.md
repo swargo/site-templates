@@ -177,7 +177,21 @@ client's apps under one domain; `vercel.json` tells it which app answers which p
    Then **Create → Blob** with **public** access (the admin uploads public images), connected
    to all environments. Confirm with `npx vercel env ls` that `DATABASE_URL` and
    `BLOB_STORE_ID` now exist.
-5. Deploy: `npx vercel deploy --prod`. The admin's build creates the database tables. If it
+5. **Stripe** (only with the shop). The user does these in the client's Stripe dashboard;
+   give them the steps from the guide's step 4 ("Stripe") and wait:
+   - **Settings → Tax**: head office address and default tax code, in live **and** test
+     mode; registrations where the client collects sales tax. Checkout fails without the
+     address.
+   - `STRIPE_SECRET_KEY`: **the user adds it** (`! npx vercel env add STRIPE_SECRET_KEY
+     production` with the live `sk_live_…` key, then `preview` with the test `sk_test_…`
+     key). Never ask for keys in chat.
+   - **Webhook** endpoint in live mode: `https://<slug>.vercel.app/shop/api/stripe/webhook`,
+     events `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
+     `checkout.session.async_payment_failed`, `checkout.session.expired`,
+     `charge.refunded`. The user adds its signing secret as `STRIPE_WEBHOOK_SECRET` for
+     `production` the same way.
+   - **Settings → Customer emails → Successful payments** on, for receipts.
+6. Deploy: `npx vercel deploy --prod`. The admin's build creates the database tables. If it
    fails, read the build log (`npx vercel inspect <url> --logs`) and fix.
 
 ## 6. First admin login
@@ -198,6 +212,9 @@ place of the values the Neon integration adds. So the user copies it from Neon:
 Afterwards, **delete `.env.local`** (`rm .env.local`) and explain why: while it's there,
 everything run locally uses the client's live database. Then check
 `https://<slug>.vercel.app/admin` shows the sign-in page and the login works.
+With the shop: ask them to add the client's shipping rates in **Shop → Settings** (checkout
+needs at least one), and to test a purchase locally with the test key (README: "Checkout
+locally"). On previews, orders stay pending: Stripe's webhook can't reach private previews.
 
 ## 7. The preview branch
 
@@ -229,7 +246,8 @@ data at its first deploy), then go live by merging `preview` into `main`.
 After confirmation: `npx vercel domains add <domain> <slug>` and `www.<domain>`. Show the DNS
 records Vercel asks for and who has to add them (whoever manages the domain). Then update
 the production `BETTER_AUTH_URL` to the domain the site will use (`npx vercel env rm` then
-`add`) and redeploy. Sign-in breaks on the new domain until that's done.
+`add`) and redeploy. Sign-in breaks on the new domain until that's done. With the shop, the
+user also changes the Stripe webhook endpoint's URL to the domain.
 
 ## 9. Wrap up
 
@@ -237,4 +255,4 @@ the production `BETTER_AUTH_URL` to the domain the site will use (`npx vercel en
    project, domain, and the date. No secrets. Commit it on `preview`, push, then merge
    `preview` into `main` and push (after confirmation): the first run of their workflow.
 2. Report: the live URL, the admin URL, what's done, and anything left for the user (DNS
-   records, sharing the admin login privately, Stripe once phase 2 exists).
+   records, sharing the admin login privately, Stripe steps they haven't finished).

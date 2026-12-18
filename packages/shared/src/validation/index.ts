@@ -1,5 +1,5 @@
-export { field, optional, passwordHint, requiredText } from './fields';
-export { formatPhone, formatPostalCode } from './format';
+export { asText, field, money, optional, passwordHint, requiredText, wholeNumber } from './fields';
+export { centsToInput, formatPhone, formatPostalCode, isUuid, slugify } from './format';
 export { inputProps } from './input-props';
 export { rules } from './rules';
 export { validate, validateOrThrow, type FieldErrors } from './validate';

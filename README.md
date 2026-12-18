@@ -25,6 +25,7 @@ creates the copy, the GitHub repo and the Vercel project. To do it by hand, foll
 | [`packages/site-kit`](packages/site-kit) | | | Shared front-end wiring: root layout (brand, fonts, toasts), header/footer, `TextLink`/`ButtonLink`, client config |
 | [`packages/db`](packages/db) | | | The database: tables (Drizzle), connection, migrations, and the local development database |
 | [`packages/auth`](packages/auth) | | | Admin sign-in (Better Auth): users and sessions live in the client's own database |
+| [`packages/shop`](packages/shop) | | | The shop's server code, shared by the storefront and admin: catalog, cart pricing, stock, orders, Stripe checkout and webhook. `./schema` holds the admin's form rules | <!-- feature:shop -->
 | [`packages/shared`](packages/shared) | | | Code every app can use, one folder per topic. `validation`: form rules, field checks and formatting (phone, ZIP code), and the hook that shows errors as people fill in forms |
 | [`client.config.ts`](client.config.ts) | | | The client's name, description, design-system brand and features |
 
@@ -67,13 +68,17 @@ its input attributes in `input-props.ts` (typecheck fails until both have it).
 
 ### Where things are going
 
-Built so far is **phase 1**: database, admin sign-in, users, media library. Next:
+Built so far:
 
+- **Phase 1:** database, admin sign-in, users, media library.
 - **Shop** (phase 2): products, variants and stock in our database, managed in the admin; Stripe Checkout for payment, with a webhook that records orders and reduces stock. <!-- feature:shop -->
+
+Next:
+
 - **Blog** (phase 3): our own CMS: write, schedule and publish posts in the admin. <!-- feature:blog -->
 - **Scheduling** (phase 4): services, hours and bookings in the database, managed in the admin (replacing the scheduler's temporary `/scheduler/admin` calendar and its password). <!-- feature:scheduling -->
 
-Until then those parts run on built-in sample data.
+Until their phase is built, the blog and booking run on built-in sample data.
 
 <!-- template-only -->
 Smaller follow-ups noted along the way are in [TODO.md](TODO.md).
@@ -105,6 +110,31 @@ You need Node 22 or later and a GitHub token for the private design system packa
 
 Open **http://localhost:3000**. The admin is at http://localhost:3000/admin.
 
+<!-- feature:shop -->
+**Sample products:** `npm run db:seed` adds a few products and shipping rates to the
+local database (only the local one, and only while it has no products).
+
+**Checkout locally:** without a Stripe key, checkout goes straight to a demo "thank you"
+page. To try real (test) payments:
+
+1. Install the Stripe CLI once (with Homebrew: `brew install stripe/stripe-cli/stripe`; without:
+   download `stripe_<version>_mac-os_arm64.tar.gz` from
+   [its releases](https://github.com/stripe/stripe-cli/releases/latest), unpack it and move
+   `stripe` into a folder on your PATH, such as `~/.local/bin`), then `stripe login`.
+2. Put the **test** secret key in `.env.local`: `STRIPE_SECRET_KEY=sk_test_…`.
+3. While `npm run dev` runs, in another terminal (one line):
+
+   ```sh
+   stripe listen --events checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,checkout.session.expired,charge.refunded --forward-to localhost:3002/shop/api/stripe/webhook
+   ```
+
+   It prints a
+   `whsec_…` secret: add it to `.env.local` as `STRIPE_WEBHOOK_SECRET`, then restart
+   `npm run dev`. Keep `stripe listen` running while you test.
+4. Pay with the test card `4242 4242 4242 4242` (any future date, any CVC). The order shows
+   in the admin under **Shop → Orders**.
+<!-- /feature:shop -->
+
 **The local database** is real Postgres, downloaded by npm (no Docker or installs). `npm run
 dev` starts it; its data lives in `.data/` (git-ignored) and survives restarts. Delete
 `.data/` to start over. To work against a client's real database instead, put their
@@ -125,6 +155,7 @@ npm run typecheck
 npm run check           # is this site's configuration complete?
 
 npm run create-admin    # add an admin login (asks for name, email, password)
+npm run db:seed         # sample products and shipping rates (local database only) <!-- feature:shop -->
 npm run db:migrate      # apply database changes (the admin's Vercel build does this too)
 npm run db:generate     # after changing tables in packages/db/src/schema: write a migration
 npm run db:studio       # browse the database in your browser (Drizzle Studio)
@@ -204,8 +235,19 @@ run on `npm run dev` locally and before each admin build on Vercel.
 no public sign-up. Every image needs alt text. Deleting an image also deletes the file.
 
 <!-- feature:shop -->
-**Ecommerce**: the cart is kept in the browser. Checkout re-prices every line on the
-server, so prices in the browser are never trusted.
+**Ecommerce**: products come from the database; product pages refresh at most a minute
+after an admin edit. The cart is kept in the browser (variant ids and quantities only);
+checkout re-prices every line from the database, so prices in the browser are never
+trusted. An order is saved as *pending* when checkout starts, and only Stripe's webhook
+marks it paid and reduces stock. If two people buy the last one at once, the second order
+is still paid but flagged **Needs attention** in the admin, to restock or refund. Prices
+are stored in cents. Sales tax is Stripe Tax; shipping rates are set in the admin.
+
+**Shop admin**: Products (options like Size and Color make the variants, each with its own
+price, SKU and stock; stock changes after creation go through **Adjust**, with a reason,
+and show in the product's stock history), Orders (mark shipped with a tracking number;
+refunds are made in Stripe) and Settings (shipping rates, countries shipped to). A product
+that's been ordered can't be deleted: archive it.
 <!-- /feature:shop -->
 
 <!-- feature:blog -->

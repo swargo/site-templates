@@ -1,6 +1,7 @@
 import { asc, getDb, schema } from '@site-templates/db';
 import { Badge, Container, Stack, Table, type TableColumn } from '@swargo/design-system';
 import type { Metadata } from 'next';
+import { formatDate } from '@/lib/format';
 import { requireUser } from '@/lib/session';
 import { AddUserForm } from './AddUserForm';
 import { RemoveUserButton } from './RemoveUserButton';
@@ -8,8 +9,6 @@ import { RemoveUserButton } from './RemoveUserButton';
 export const metadata: Metadata = { title: 'Users' };
 
 type Row = { id: string; name: string; email: string; createdAt: Date };
-
-const joined = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
 
 export default async function UsersPage() {
   const me = await requireUser();
@@ -32,7 +31,7 @@ export default async function UsersPage() {
         ),
     },
     { key: 'email', header: 'Email', cell: (u) => u.email },
-    { key: 'joined', header: 'Added', cell: (u) => joined.format(u.createdAt) },
+    { key: 'joined', header: 'Added', cell: (u) => formatDate(u.createdAt) },
     { key: 'actions', header: <span className="ds-visually-hidden">Actions</span>, align: 'end', cell: (u) => (u.id === me.id ? null : <RemoveUserButton id={u.id} name={u.name} />) },
   ];
 
