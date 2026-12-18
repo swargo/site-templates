@@ -55,7 +55,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
       <Stack as="ul" direction="row" gap={2} wrap aria-label="Show">
         {FILTERS.map((f) => (
           <li key={f.value}>
-            <Chip href={href({ filter: f.value })} linkAs={Link} aria-current={f.value === filter ? 'page' : undefined}>
+            <Chip href={href({ filter: f.value })} linkAs={Link} current={f.value === filter}>
               {f.label}
             </Chip>
           </li>

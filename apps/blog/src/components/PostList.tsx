@@ -48,7 +48,7 @@ export async function PostList({ title, description, page, category, author, int
           {!author && (
             <Stack as="nav" direction="row" gap={2} wrap aria-label="Categories">
               {categories.map((c) => (
-                <Chip key={c.slug} href={`/categories/${c.slug}`} linkAs={Link}>
+                <Chip key={c.slug} href={`/categories/${c.slug}`} linkAs={Link} current={c.slug === category}>
                   {c.name}
                 </Chip>
               ))}
