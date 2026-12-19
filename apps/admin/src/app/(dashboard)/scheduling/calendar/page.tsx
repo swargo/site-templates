@@ -5,7 +5,7 @@ import { Chip, Stack, type CalendarEvent, type EventTone } from '@swargo/design-
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { listHref } from '@/lib/list-href';
-import { requireUser } from '@/lib/session';
+import { requireScheduling } from '@/lib/session';
 import { BookingCalendar } from './BookingCalendar';
 
 export const metadata: Metadata = { title: 'Booking calendar' };
@@ -14,11 +14,12 @@ export const metadata: Metadata = { title: 'Booking calendar' };
 const TONES: EventTone[] = ['primary', 'info', 'success', 'warning', 'danger'];
 
 export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ date?: string; staff?: string }> }) {
-  await requireUser();
+  const { staffId: own } = await requireScheduling();
   const [params, settings, team] = await Promise.all([searchParams, getSettings(), listStaffOptions()]);
   const tz = settings.timeZone;
   const date = /^\d{4}-\d{2}-\d{2}$/.test(params.date ?? '') ? params.date! : todayIn(tz);
-  const staffId = team.some((s) => s.id === params.staff) ? params.staff : undefined;
+  // Staff linked to a staff profile see their own calendar only.
+  const staffId = own ?? (team.some((s) => s.id === params.staff) ? params.staff : undefined);
   // The week around the date, with a day to spare on each side.
   const [from, to] = [addDays(date, -8), addDays(date, 9)];
   const { bookings, timeOff } = await listCalendar(from, to, staffId);
@@ -48,7 +49,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   return (
     <Stack gap={6}>
       <Stack direction="row" gap={4} justify="between" align="center" wrap>
-        {team.length > 1 ? (
+        {team.length > 1 && !own ? (
           <Stack as="ul" direction="row" gap={2} wrap aria-label="Show">
             <li>
               <Chip href={href()} linkAs={Link} current={!staffId}>

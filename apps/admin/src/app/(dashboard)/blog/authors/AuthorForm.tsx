@@ -16,8 +16,8 @@ export interface AuthorValues extends AuthorInput {
 
 const EMPTY: AuthorInput = { name: '', slug: '', role: '', bio: '', avatarMediaId: '', userId: '' };
 
-/** Add an author (no author) or edit one, in a dialog. */
-export function AuthorForm({ author, users }: { author?: AuthorValues; users: { id: string; name: string; email: string }[] }) {
+/** Add an author (no author) or edit one, in a dialog. Without `users` (for staff), the linked login isn't shown. */
+export function AuthorForm({ author, users }: { author?: AuthorValues; users?: { id: string; name: string; email: string }[] }) {
   const form = useDialogForm(authorSchema, author ?? EMPTY, (values) => saveAuthorAction(values, author?.id), author ? 'Author saved' : 'Author added');
   const initialPhoto: LibraryImage | undefined = author?.avatarMediaId ? { id: author.avatarMediaId, url: author.avatarUrl ?? '', alt: '' } : undefined;
   const [photo, setPhoto] = useState(initialPhoto);
@@ -69,14 +69,16 @@ export function AuthorForm({ author, users }: { author?: AuthorValues; users: { 
               />
             </Stack>
           </Field>
-          <Field label="Admin login" hint="Optional. New posts by this person start with them as the author." error={errors.userId}>
-            <NativeSelect
-              name="userId"
-              value={values.userId ?? ''}
-              options={[{ value: '', label: 'None (a guest writer)' }, ...users.map((u) => ({ value: u.id, label: `${u.name} (${u.email})` }))]}
-              onChange={(e) => set({ userId: e.target.value })}
-            />
-          </Field>
+          {users && (
+            <Field label="Admin login" hint="Optional. Their new posts start with this author. Staff linked here work on this author’s posts only." error={errors.userId}>
+              <NativeSelect
+                name="userId"
+                value={values.userId ?? ''}
+                options={[{ value: '', label: 'None (a guest writer)' }, ...users.map((u) => ({ value: u.id, label: `${u.name} (${u.email})` }))]}
+                onChange={(e) => set({ userId: e.target.value })}
+              />
+            </Field>
+          )}
           <Stack direction="row" gap={3} justify="end">
             <DialogClose>
               <Button variant="secondary">Cancel</Button>

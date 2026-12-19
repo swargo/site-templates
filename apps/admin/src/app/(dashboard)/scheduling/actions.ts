@@ -8,6 +8,7 @@ import {
   deleteService,
   deleteStaff,
   deleteTimeOff,
+  getBooking,
   getTimeSlots,
   rescheduleBooking,
   saveService,
@@ -22,53 +23,87 @@ import { isUuid, validate, type FieldErrors } from '@site-templates/shared/valid
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { after } from 'next/server';
-import { requireUser } from '@/lib/session';
+import { allowOnly, requireAdmin, requireScheduling, requireWholeTeam } from '@/lib/session';
 
 const refresh = () => revalidatePath('/scheduling', 'layout');
 
-/** Signed in, then the change; the Booking pages refresh when it worked. */
+/*
+ * Every action checks access first (see lib/session). Staff linked to a staff profile
+ * (`own`) work with their own bookings, hours and time off only.
+ */
+
+/** The change, then the Booking pages refresh when it worked. */
 async function change<R extends { ok: boolean }>(run: () => Promise<R>): Promise<R> {
-  await requireUser();
   const result = await run();
   if (result.ok) refresh();
   return result;
 }
 
+/** A booking this user may change. */
+async function requireBooking(id: string) {
+  const { staffId: own } = await requireScheduling();
+  if (own) allowOnly(own, isUuid(id) ? (await getBooking(id))?.staffId : undefined);
+  return own;
+}
+
 // ── Services, staff, time off, settings ─────────────────────────────────────────
 
-export const saveServiceAction = async (input: ServiceInput, id?: string) => change(() => saveService(input, id));
-export const saveStaffAction = async (input: StaffInput, id?: string) => change(() => saveStaff(input, id));
-export const addTimeOffAction = async (staffId: string, input: TimeOffInput) => change(() => addTimeOff(staffId, input));
-export const saveSettingsAction = async (input: SettingsInput) => change(() => saveSettings(input));
+export async function saveServiceAction(input: ServiceInput, id?: string) {
+  await requireWholeTeam();
+  return change(() => saveService(input, id));
+}
+
+/**
+ * Only admins change which login a staff member is linked to. Staff editing their own
+ * profile change their details and hours, not their services or whether they take bookings.
+ */
+export async function saveStaffAction(input: StaffInput, id?: string) {
+  const { user, staffId: own } = await requireScheduling();
+  allowOnly(own, id);
+  return change(() => saveStaff(input, id, { linkLogin: user.isAdmin, teamFields: !own }));
+}
+
+export async function addTimeOffAction(staffId: string, input: TimeOffInput) {
+  allowOnly((await requireScheduling()).staffId, staffId);
+  return change(() => addTimeOff(staffId, input));
+}
+
+export async function saveSettingsAction(input: SettingsInput) {
+  await requireAdmin();
+  return change(() => saveSettings(input));
+}
 
 /** Returns the reason when it can't be deleted (it has bookings). */
 export async function deleteServiceAction(id: string) {
+  await requireWholeTeam();
   const result = await change(() => deleteService(id));
   if (!result.ok) return result.error;
 }
 
 export async function deleteStaffAction(id: string) {
+  await requireWholeTeam();
   const result = await change(() => deleteStaff(id));
   if (!result.ok) return result.error;
   redirect('/scheduling/staff');
 }
 
 export async function deleteTimeOffAction(id: string) {
-  await change(() => deleteTimeOff(id));
+  const { staffId: own } = await requireScheduling();
+  await change(() => deleteTimeOff(id, own));
 }
 
 // ── Bookings ─────────────────────────────────────────────────────────────────────
 
 /** The calendar's limits for a service and staff member (the business can book any day). */
 export async function calendarAction(serviceId: string, staffId: string) {
-  await requireUser();
+  allowOnly((await requireScheduling()).staffId, staffId);
   if (!isUuid(serviceId) || !isUuid(staffId)) return undefined;
   return bookingCalendar(serviceId, staffId);
 }
 
 /** Free times for the business: from now, with no flexible-scheduling or notice limits. */
 export async function slotsAction(serviceId: string, staffId: string, date: string, ignoreBookingId?: string): Promise<TimeSlot[]> {
-  await requireUser();
+  allowOnly((await requireScheduling()).staffId, staffId);
   if (!isUuid(serviceId) || !isUuid(staffId)) return [];
   return getTimeSlots(serviceId, date, { staffId, ignoreBookingId, asBusiness: true });
 }
@@ -76,10 +111,11 @@ export async function slotsAction(serviceId: string, staffId: string, date: stri
 export type NewBookingResult = { ok: true } | { ok: false; error?: string; errors?: FieldErrors<typeof adminBookingSchema> };
 
 export async function createBookingAction(input: Record<string, unknown>): Promise<NewBookingResult> {
-  await requireUser();
+  const { staffId: own } = await requireScheduling();
   const checked = validate(adminBookingSchema, input);
   if (!checked.ok) return { ok: false, errors: checked.errors };
   const { serviceId, staffId, start, notifyCustomer, ...details } = checked.data;
+  allowOnly(own, staffId);
   const result = await createBooking({ serviceId, staffId, start, details, source: 'admin' });
   if (!result.ok) return { ok: false, error: result.error };
   const origin = await siteOrigin();
@@ -89,6 +125,7 @@ export async function createBookingAction(input: Record<string, unknown>): Promi
 }
 
 export async function rescheduleAction(id: string, to: { start: string; staffId: string }, notifyCustomer: boolean): Promise<string | void> {
+  allowOnly(await requireBooking(id), to.staffId);
   const result = await change(() => rescheduleBooking(id, to, 'business'));
   if (!result.ok) return result.error;
   const origin = await siteOrigin();
@@ -96,6 +133,7 @@ export async function rescheduleAction(id: string, to: { start: string; staffId:
 }
 
 export async function cancelAction(id: string, notifyCustomer: boolean): Promise<string | void> {
+  await requireBooking(id);
   const result = await change(() => cancelBooking(id, 'business'));
   if (!result.ok) return result.error;
   const origin = await siteOrigin();

@@ -289,7 +289,9 @@ after it's set up. Until then they're only printed in the deploy's logs.
 
 - Add a "Where it lives" section to the client's README (repo, Vercel team and project,
   domain, date; no secrets), commit it on `preview`, and merge it into `main`.
-- Add the client's staff under **Users** in the admin. Each can change their own password
-  there once signed in.
+- Add the client's staff under **Users** in the admin: **Admin** for the owners, **Staff**
+  with just the areas each person needs. To limit a blog writer or a service provider to
+  their own posts or bookings, link their login on their author or staff profile. Each
+  person changes their own password under **Account** once signed in.
 - There's no "forgot password" yet, so a forgotten password goes through you: remove the
   user and add them again.

@@ -6,7 +6,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ListFilters } from '@/components/ListFilters';
 import { listHref } from '@/lib/list-href';
-import { requireUser } from '@/lib/session';
+import { requireScheduling } from '@/lib/session';
 import { BookingStatus } from '../BookingStatus';
 
 export const metadata: Metadata = { title: 'Bookings' };
@@ -16,12 +16,12 @@ const LABELS: Record<BookingFilter, string> = { upcoming: 'Upcoming', past: 'Pas
 const FILTERS = BOOKING_FILTERS.map((value) => ({ value, label: LABELS[value] }));
 
 export default async function BookingsPage({ searchParams }: { searchParams: Promise<{ q?: string; filter?: string; page?: string }> }) {
-  await requireUser();
+  const { staffId } = await requireScheduling();
   const params = await searchParams;
   const q = params.q ?? '';
   const filter = FILTERS.find((f) => f.value === params.filter)?.value ?? 'upcoming';
   const page = Math.max(1, Number(params.page) || 1);
-  const [{ rows, total, pageCount }, { timeZone }] = await Promise.all([listAdminBookings({ q, filter, page }), getSettings()]);
+  const [{ rows, total, pageCount }, { timeZone }] = await Promise.all([listAdminBookings({ q, filter, page, staffId }), getSettings()]);
   const pageHref = (p: number) => listHref('/scheduling/bookings', { q, filter: filter === 'upcoming' ? undefined : filter, page: p > 1 ? p : undefined });
 
   const columns: TableColumn<Row>[] = [

@@ -230,8 +230,15 @@ run on `npm run dev` locally and before each admin build on Vercel.
 
 ## Per-app notes
 
-**Admin**: users are added by other admins (Users page) or `npm run create-admin`; there's
-no public sign-up. Every image needs alt text. Deleting an image also deletes the file.
+**Admin**: users are added by other admins (Users page) or `npm run create-admin` (an
+admin); there's no public sign-up. Each user is an **admin** (everything) or **staff**: only
+the areas ticked for them (Blog, Shop, Booking) plus Media, never Users or the settings
+pages. Staff linked to a blog author or booking staff profile (the "Admin login" field on
+those) see only that author's posts or that person's bookings, hours and time off; they
+don't manage categories, services, or which services they offer.
+`apps/admin/src/lib/session.ts` has the checks every page and action calls. Everyone changes
+their own password under Account. Every image needs alt text. Deleting an image also
+deletes the file.
 
 <!-- feature:shop -->
 **Ecommerce**: products come from the database; product pages refresh at most a minute

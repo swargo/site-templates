@@ -6,7 +6,7 @@ import type { Metadata } from 'next';
 import { isUuid } from '@site-templates/shared/validation';
 import { notFound } from 'next/navigation';
 import { formatDateTime } from '@/lib/format';
-import { requireUser } from '@/lib/session';
+import { requireArea } from '@/lib/session';
 import { ProductEditor } from '../ProductEditor';
 
 export const metadata: Metadata = { title: 'Edit product' };
@@ -15,7 +15,7 @@ type Movement = Awaited<ReturnType<typeof listStockMovements>>[number];
 const REASON: Record<Movement['reason'], string> = { order: 'Order', restock: 'Restock', correction: 'Correction', refund: 'Refund' };
 
 export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireUser();
+  await requireArea('shop');
   const { id } = await params;
   if (!isUuid(id)) notFound();
   const [product, movements] = await Promise.all([getProductForEdit(id), listStockMovements(id)]);

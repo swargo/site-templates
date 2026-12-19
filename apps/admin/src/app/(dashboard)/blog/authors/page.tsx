@@ -1,8 +1,7 @@
 import { listAdminAuthors } from '@site-templates/blog-cms';
-import { listUsers } from '@site-templates/db';
 import { Avatar, Stack, Table, Text, type TableColumn } from '@swargo/design-system';
 import type { Metadata } from 'next';
-import { requireUser } from '@/lib/session';
+import { linkableUsers, onlyOwn, requireBlog } from '@/lib/session';
 import { DeleteButton } from '@/components/DeleteButton';
 import { deleteAuthorAction } from '../actions';
 import { AuthorForm } from './AuthorForm';
@@ -12,8 +11,10 @@ export const metadata: Metadata = { title: 'Authors' };
 type Row = Awaited<ReturnType<typeof listAdminAuthors>>[number];
 
 export default async function AuthorsPage() {
-  await requireUser();
-  const [authors, users] = await Promise.all([listAdminAuthors(), listUsers()]);
+  const { user, authorId } = await requireBlog();
+  const [all, users] = await Promise.all([listAdminAuthors(), linkableUsers(user)]);
+  // Staff linked to an author see only that author, to edit their own profile.
+  const authors = onlyOwn(all, authorId);
 
   const columns: TableColumn<Row>[] = [
     {
@@ -45,11 +46,13 @@ export default async function AuthorsPage() {
             author={{ id: a.id, name: a.name, slug: a.slug, role: a.role ?? '', bio: a.bio ?? '', avatarMediaId: a.avatarMediaId ?? '', avatarUrl: a.avatarUrl ?? undefined, userId: a.userId ?? '' }}
             users={users}
           />
-          <DeleteButton
-            name={a.name}
-            description="Their author page goes away. Authors with posts can’t be deleted."
-            onDelete={deleteAuthorAction.bind(null, a.id)}
-          />
+          {!authorId && (
+            <DeleteButton
+              name={a.name}
+              description="Their author page goes away. Authors with posts can’t be deleted."
+              onDelete={deleteAuthorAction.bind(null, a.id)}
+            />
+          )}
         </Stack>
       ),
     },
@@ -59,7 +62,7 @@ export default async function AuthorsPage() {
     <Table
       title="Authors"
       description="Who writes the posts. Each has a page on the blog listing their posts."
-      actions={<AuthorForm users={users} />}
+      actions={authorId ? undefined : <AuthorForm users={users} />}
       columns={columns}
       rows={authors}
       getRowKey={(a) => a.id}

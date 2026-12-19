@@ -85,6 +85,17 @@ Nothing planned yet: pick from the list below.
 - [ ] **Forgot password / password reset.** Needs an email service; until then resets go
       through you (remove the user and add them again).
 
+- [ ] **Media for staff is all or nothing.** Every staff user can use the whole media
+      library, including deleting images someone else uploaded (images in use can't be
+      deleted). Limit deleting to admins and whoever uploaded it, if clients need that.
+
+- [ ] **Shop staff aren't limited to their own records.** Blog authors and booking staff
+      can be (by linking their login); the shop has no per-person records, so shop staff
+      see every product and order. Fine for one shop manager; revisit for marketplaces.
+
+- [ ] **Link a login to an author or staff profile from the Users page.** Today it's the
+      "Admin login" field on the author or staff profile; the Users page only shows it.
+
 ## Housekeeping
 
 - [ ] **Design system components the admin made for itself:** a `CheckboxGroup` (like

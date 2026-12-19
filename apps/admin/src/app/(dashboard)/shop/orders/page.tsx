@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { ListFilters } from '@/components/ListFilters';
 import { formatDate } from '@/lib/format';
 import { listHref } from '@/lib/list-href';
-import { requireUser } from '@/lib/session';
+import { requireArea } from '@/lib/session';
 import { Money } from '../Money';
 import { OrderStatus } from './status';
 
@@ -22,7 +22,7 @@ const FILTERS: { value: OrderFilter; label: string }[] = [
 ];
 
 export default async function OrdersPage({ searchParams }: { searchParams: Promise<{ q?: string; filter?: string; page?: string }> }) {
-  await requireUser();
+  await requireArea('shop');
   const params = await searchParams;
   const q = params.q ?? '';
   const filter = FILTERS.find((f) => f.value === params.filter)?.value ?? 'open';

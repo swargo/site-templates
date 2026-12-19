@@ -11,10 +11,12 @@ interface Props {
   onChange: (value: string[]) => void;
   /** Shown instead when there are no options. */
   empty?: string;
+  /** Also submits the checked values under this name, for forms read as FormData. */
+  name?: string;
 }
 
 /** Several checkboxes under one label (a fieldset), like "Offered by". */
-export function CheckboxGroup({ legend, options, value, onChange, empty }: Props) {
+export function CheckboxGroup({ legend, options, value, onChange, empty, name }: Props) {
   return (
     <fieldset className={styles.group}>
       <legend className={styles.legend}>
@@ -28,6 +30,8 @@ export function CheckboxGroup({ legend, options, value, onChange, empty }: Props
             <Checkbox
               key={o.value}
               label={o.label}
+              name={name}
+              value={o.value}
               checked={value.includes(o.value)}
               onChange={(e) => onChange(e.target.checked ? [...value, o.value] : value.filter((v) => v !== o.value))}
             />

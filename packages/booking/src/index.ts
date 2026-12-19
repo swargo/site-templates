@@ -33,6 +33,7 @@ export {
   listAdminStaff,
   listCalendar,
   listServiceOptions,
+  listStaffLogins,
   listStaffOptions,
   saveService,
   saveSettings,

@@ -1,13 +1,20 @@
 'use client';
 
-import { newUserSchema } from '@site-templates/auth/schema';
+import { newUserSchema, type UserAccess } from '@site-templates/auth/schema';
 import { inputProps, passwordHint } from '@site-templates/shared/validation';
 import { useFormValidation } from '@site-templates/shared/validation/react';
 import { Alert, Button, Card, Field, Input, PasswordInput, Stack } from '@swargo/design-system';
-import { useActionState } from 'react';
+import { useActionState, useState } from 'react';
+import { AccessFields, type AreaOption } from './AccessFields';
 import { addUser, type AddUserState } from './actions';
 
-export function AddUserForm() {
+/** Role and areas, starting as staff with none. Inside the keyed form, so each add starts it over. */
+function NewUserAccess({ areas }: { areas: AreaOption[] }) {
+  const [access, setAccess] = useState<UserAccess>({ role: 'staff', areas: [] });
+  return <AccessFields value={access} onChange={setAccess} areas={areas} />;
+}
+
+export function AddUserForm({ areas }: { areas: AreaOption[] }) {
   const [state, action, pending] = useActionState<AddUserState, FormData>(addUser, { status: 'idle' });
   const typed = state.status === 'error' ? state : undefined;
   const { errors, formProps } = useFormValidation(newUserSchema, { serverErrors: typed?.errors });
@@ -29,6 +36,7 @@ export function AddUserForm() {
           <Field label="Password" hint={passwordHint} required error={errors.password}>
             <PasswordInput name="password" {...inputProps.newPassword} />
           </Field>
+          <NewUserAccess areas={areas} />
           <div>
             <Button type="submit" disabled={pending}>
               {pending ? 'Adding…' : 'Add user'}

@@ -3,7 +3,7 @@ import { MAX_ACTIVE_SHIPPING_RATES } from '@site-templates/shop/schema';
 import { centsToInput } from '@site-templates/shared/validation';
 import { Badge, Stack, Table, Text, type TableColumn } from '@swargo/design-system';
 import type { Metadata } from 'next';
-import { requireUser } from '@/lib/session';
+import { requireAdmin } from '@/lib/session';
 import { Money } from '../Money';
 import { DeleteRateButton } from './DeleteRateButton';
 import { ShippingRateForm } from './ShippingRateForm';
@@ -20,7 +20,7 @@ function delivery({ minDays: min, maxDays: max }: Rate) {
 }
 
 export default async function ShopSettingsPage() {
-  await requireUser();
+  await requireAdmin();
   const [rates, settings] = await Promise.all([listShippingRates({ activeOnly: false }), getShopSettings()]);
 
   const columns: TableColumn<Rate>[] = [

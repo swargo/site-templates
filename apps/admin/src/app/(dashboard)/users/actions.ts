@@ -1,12 +1,13 @@
 'use server';
 
-import { auth, createUserWithPassword } from '@site-templates/auth';
-import { changePasswordSchema, newUserSchema } from '@site-templates/auth/schema';
+import { createUserWithPassword } from '@site-templates/auth';
+import { newUserSchema, userAccessSchema, type UserAccess } from '@site-templates/auth/schema';
 import { eq, getDb, schema } from '@site-templates/db';
 import { typedValues, validate, type FieldErrors } from '@site-templates/shared/validation';
 import { revalidatePath } from 'next/cache';
-import { headers } from 'next/headers';
-import { requireUser } from '@/lib/session';
+import { requireAdmin } from '@/lib/session';
+
+/* Users: admins only. Everyone changes their own password on the Account page. */
 
 export type AddUserState =
   | { status: 'idle' }
@@ -15,17 +16,19 @@ export type AddUserState =
   | { status: 'added'; email: string };
 
 /**
- * Adds someone who can sign in to the admin. Share the password with them privately; they
- * can change it on this page once they're signed in.
+ * Adds someone who can sign in to the admin, as an admin or as staff with chosen areas.
+ * Share the password with them privately; they can change it on their Account page.
  */
 export async function addUser(_prev: AddUserState, form: FormData): Promise<AddUserState> {
-  await requireUser();
+  await requireAdmin();
   const typed = typedValues(form, ['name', 'email']);
   // The browser checked already; this repeats it, because requests can skip the browser.
   const checked = validate(newUserSchema, form);
   if (!checked.ok) return { status: 'error', errors: checked.errors, ...typed };
+  const access = validate(userAccessSchema, { role: form.get('role'), areas: form.getAll('areas') });
+  if (!access.ok) return { status: 'error', message: Object.values(access.errors)[0], ...typed };
   try {
-    await createUserWithPassword(checked.data);
+    await createUserWithPassword(checked.data, access.data);
   } catch (e) {
     return { status: 'error', message: e instanceof Error ? e.message : 'Could not add that user.', ...typed };
   }
@@ -33,43 +36,42 @@ export async function addUser(_prev: AddUserState, form: FormData): Promise<AddU
   return { status: 'added', email: checked.data.email };
 }
 
-export async function removeUser(id: string) {
-  const me = await requireUser();
-  if (id === me.id) throw new Error('You can’t remove your own account.');
-  // Sessions and the password account are deleted with the user (ON DELETE CASCADE).
-  await getDb().delete(schema.user).where(eq(schema.user.id, id));
-  revalidatePath('/users');
-}
-
-export type ChangePasswordState =
-  | { status: 'idle' }
-  | { status: 'error'; message?: string; errors?: FieldErrors<typeof changePasswordSchema> }
-  | { status: 'changed'; othersSignedOut: boolean };
+type Tx = Parameters<Parameters<ReturnType<typeof getDb>['transaction']>[0]>[0];
 
 /**
- * Changes the signed-in admin's own password. Their other sessions (other browsers and
- * devices) are signed out; this one stays signed in.
+ * Runs a change to user `id` only if another admin remains, so there's always one. The
+ * admin rows stay locked until it's done: two admins demoting each other at once take
+ * turns, and the second is refused.
  */
-export async function changePassword(_prev: ChangePasswordState, form: FormData): Promise<ChangePasswordState> {
-  await requireUser();
-  const checked = validate(changePasswordSchema, form);
-  if (!checked.ok) return { status: 'error', errors: checked.errors };
-  const requestHeaders = await headers();
-  try {
-    await auth.api.changePassword({ body: checked.data, headers: requestHeaders });
-  } catch (e) {
-    const code = (e as { body?: { code?: string } }).body?.code;
-    if (code === 'INVALID_PASSWORD') return { status: 'error', errors: { currentPassword: 'That isn’t your current password.' } };
-    return { status: 'error', message: 'Could not change your password. Try again.' };
-  }
-  // Better Auth's own revokeOtherSessions option replaces this session too, and the page
-  // then re-renders with the old cookie. Signing out the others separately keeps this one.
-  // The password is changed either way, so a problem here doesn't report a failure.
-  try {
-    await auth.api.revokeOtherSessions({ headers: requestHeaders });
-  } catch (e) {
-    console.error('Could not sign out other sessions after a password change', e);
-    return { status: 'changed', othersSignedOut: false };
-  }
-  return { status: 'changed', othersSignedOut: true };
+async function keepingAnAdmin(id: string, change: (tx: Tx) => Promise<unknown>) {
+  return getDb().transaction(async (tx) => {
+    const admins = await tx.select({ id: schema.user.id }).from(schema.user).where(eq(schema.user.role, 'admin')).for('update');
+    if (!admins.some((a) => a.id !== id)) return false;
+    await change(tx);
+    return true;
+  });
+}
+
+export type SaveAccessResult = { ok: true } | { ok: false; errors: FieldErrors<typeof userAccessSchema> };
+
+/** Changes a user's role and areas. Not your own role, so there's always an admin. */
+export async function saveAccessAction(id: string, input: UserAccess): Promise<SaveAccessResult> {
+  const me = await requireAdmin();
+  const checked = validate(userAccessSchema, input);
+  if (!checked.ok) return { ok: false, errors: checked.errors };
+  if (id === me.id && checked.data.role !== 'admin') return { ok: false, errors: { role: 'You can’t change your own role.' } };
+  const save = (tx: Tx | ReturnType<typeof getDb>) => tx.update(schema.user).set(checked.data).where(eq(schema.user.id, id));
+  if (checked.data.role === 'admin') await save(getDb());
+  else if (!(await keepingAnAdmin(id, save))) return { ok: false, errors: { role: 'There must always be an admin.' } };
+  revalidatePath('/users');
+  return { ok: true };
+}
+
+export async function removeUser(id: string) {
+  const me = await requireAdmin();
+  if (id === me.id) throw new Error('You can’t remove your own account.');
+  // Sessions and the password account are deleted with the user (ON DELETE CASCADE); linked
+  // author and staff profiles stay, unlinked.
+  if (!(await keepingAnAdmin(id, (tx) => tx.delete(schema.user).where(eq(schema.user.id, id))))) throw new Error('There must always be an admin.');
+  revalidatePath('/users');
 }

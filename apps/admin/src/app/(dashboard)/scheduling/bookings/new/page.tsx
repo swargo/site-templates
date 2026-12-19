@@ -1,14 +1,17 @@
-import { getStaffIdForUser, listAdminServices, listStaffOptions } from '@site-templates/booking';
+import { listAdminServices, listStaffOptions } from '@site-templates/booking';
 import { Heading, Stack } from '@swargo/design-system';
 import type { Metadata } from 'next';
-import { requireUser } from '@/lib/session';
+import { requireScheduling } from '@/lib/session';
 import { NewBookingForm } from './NewBookingForm';
 
 export const metadata: Metadata = { title: 'Add booking' };
 
 export default async function NewBookingPage() {
-  const user = await requireUser();
-  const [services, staff, myStaffId] = await Promise.all([listAdminServices(), listStaffOptions(), getStaffIdForUser(user.id)]);
+  const { myStaffId, staffId: own } = await requireScheduling();
+  const [allServices, allStaff] = await Promise.all([listAdminServices(), listStaffOptions()]);
+  // Staff linked to a staff profile add bookings with themselves, for the services they offer.
+  const staff = allStaff.filter((s) => s.active && (!own || s.id === own));
+  const services = own ? allServices.filter((s) => s.staffIds.includes(own)) : allServices;
   return (
     <Stack gap={6}>
       <Heading level={1} size="3xl">
@@ -16,7 +19,7 @@ export default async function NewBookingPage() {
       </Heading>
       <NewBookingForm
         services={services.map((s) => ({ id: s.id, name: s.name, staffIds: s.staffIds }))}
-        staff={staff.filter((s) => s.active)}
+        staff={staff}
         myStaffId={myStaffId}
       />
     </Stack>

@@ -6,7 +6,7 @@ import { Card, Heading, Stack } from '@swargo/design-system';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { formatDate } from '@/lib/format';
-import { requireUser } from '@/lib/session';
+import { allowOnly, requireScheduling } from '@/lib/session';
 import { BookingStatus } from '../../BookingStatus';
 import { BookingActions } from './BookingActions';
 import styles from './booking.module.css';
@@ -16,16 +16,18 @@ export const metadata: Metadata = { title: 'Booking' };
 type Row = [label: string, value: React.ReactNode];
 
 export default async function BookingPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireUser();
+  const { staffId: own } = await requireScheduling();
   const { id } = await params;
   if (!isUuid(id)) notFound();
   const [booking, settings] = await Promise.all([getBooking(id), getSettings()]);
   if (!booking) notFound();
+  allowOnly(own, booking.staffId);
   const tz = settings.timeZone;
   const upcoming = isUpcoming(booking);
   // Who it can move to: whoever offers the service now, and always its current person (even
   // if they've stopped taking bookings, so the booking can still be cancelled).
-  const staff = upcoming ? await listStaffFor(booking.serviceId) : [];
+  // Staff linked to a staff profile keep their bookings: they can move the time, not the person.
+  const staff = upcoming && !own ? await listStaffFor(booking.serviceId) : [];
   if (upcoming && !staff.some((s) => s.id === booking.staffId)) staff.unshift({ ...booking.staff, bio: '' });
 
   const details: (Row | null | '')[] = [

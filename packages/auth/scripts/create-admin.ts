@@ -26,7 +26,7 @@ const password = await ask(`Password (${passwordHint.replace(/\.$/, '')}): `);
 rl.close();
 
 try {
-  const user = await createUserWithPassword({ name, email, password });
+  const user = await createUserWithPassword({ name, email, password }, { role: 'admin', areas: [] });
   console.log(`Created ${user.email}. Sign in at /admin/login.`);
   process.exit(0);
 } catch (error) {

@@ -4,7 +4,7 @@ import { Badge, Button, Input, Media, NativeSelect, Pagination, Stack, Table, Te
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { listHref } from '@/lib/list-href';
-import { requireUser } from '@/lib/session';
+import { requireArea } from '@/lib/session';
 import { Money } from '../Money';
 import list from '@/components/list.module.css';
 import styles from './products.module.css';
@@ -19,7 +19,7 @@ const STATUS_LABEL: Record<Status, string> = { active: 'Active', draft: 'Draft',
 const isStatus = (s: string | undefined): s is Status => s === 'active' || s === 'draft' || s === 'archived';
 
 export default async function ProductsPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; page?: string }> }) {
-  await requireUser();
+  await requireArea('shop');
   const params = await searchParams;
   const q = params.q ?? '';
   const status = isStatus(params.status) ? params.status : undefined;
