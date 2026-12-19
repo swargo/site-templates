@@ -159,8 +159,6 @@ client's apps under one domain; `vercel.json` tells it which app answers which p
    - `GITHUB_TOKEN`: **the user runs it** (`! npx vercel env add GITHUB_TOKEN production`, then
      `preview`) and pastes a classic token with only `read:packages`. Suggest a separate
      token per client, named after them, so one can be revoked alone.
-   - `ADMIN_PASSWORD` (only with booking, until phase 4): generate like the auth secret, and
-     tell the user it's in Vercel's settings if they need it.
 4. **Database and image storage**: the user does these in the dashboard (they're
    marketplace setups with terms to accept). Give them the steps and wait:
    Vercel → the project → **Storage** → **Create Database → Neon**:
@@ -248,6 +246,12 @@ records Vercel asks for and who has to add them (whoever manages the domain). Th
 the production `BETTER_AUTH_URL` to the domain the site will use (`npx vercel env rm` then
 `add`) and redeploy. Sign-in breaks on the new domain until that's done. With the shop, the
 user also changes the Stripe webhook endpoint's URL to the domain.
+
+With booking, emails come next (the guide's step 8, "Booking emails"). The user does it:
+Resend → add and verify the domain (DNS records), create a **Sending access** key for it,
+then `! npx vercel env add RESEND_API_KEY production` and `EMAIL_FROM` (e.g.
+`Acme Ceramics <bookings@acmeceramics.com>`), **production only**, so previews never email
+real customers. Redeploy. Without a domain, say emails are only logged until there is one.
 
 ## 9. Wrap up
 

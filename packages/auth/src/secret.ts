@@ -1,7 +1,9 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
+
 const DEV_SECRET = 'dev-only-secret-change-me-in-production-0000';
 
 /**
- * The secret that signs admin sessions and blog preview links. Required on Vercel; local
+ * The secret that signs admin sessions, blog preview links and booking links. Required on Vercel; local
  * development falls back to a fixed one.
  */
 export function appSecret() {
@@ -15,3 +17,23 @@ export function appSecret() {
   }
   return DEV_SECRET;
 }
+
+/**
+ * `payload` with a signature, as "<payload>.<signature>": anyone can read the payload, but
+ * not change it or make one. `purpose` keeps one feature's tokens from working in another.
+ */
+export function signToken(purpose: string, payload: string) {
+  return `${payload}.${signature(purpose, payload)}`;
+}
+
+/** The payload of a token signToken made for `purpose`, or undefined if it's forged or mangled. */
+export function readToken(purpose: string, token: string): string | undefined {
+  const dot = token.lastIndexOf('.');
+  if (dot < 1) return undefined;
+  const payload = token.slice(0, dot);
+  const expected = Buffer.from(signature(purpose, payload));
+  const given = Buffer.from(token.slice(dot + 1));
+  return given.length === expected.length && timingSafeEqual(given, expected) ? payload : undefined;
+}
+
+const signature = (purpose: string, payload: string) => createHmac('sha256', appSecret()).update(`${purpose}:${payload}`).digest('base64url');

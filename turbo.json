@@ -23,8 +23,7 @@
         "NEXT_PUBLIC_*",
         "DATABASE_URL",
         "BETTER_AUTH_*",
-        "STRIPE_*",
-        "ADMIN_*"
+        "STRIPE_*"
       ]
     },
     "dev": {
@@ -32,6 +31,7 @@
       "persistent": true
     },
     "lint": {},
+    "test": {},
     "typecheck": {
       "dependsOn": [
         "^typecheck"

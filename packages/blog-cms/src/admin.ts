@@ -174,11 +174,6 @@ export function listAdminAuthors() {
     .orderBy(authors.name);
 }
 
-/** Admin logins, for linking an author to one. */
-export function listUsers() {
-  return getDb().select({ id: user.id, name: user.name, email: user.email }).from(user).orderBy(user.name);
-}
-
 export type SaveAuthorResult = Result<typeof authorSchema>;
 
 export async function saveAuthor(input: AuthorInput, { id }: { id?: string } = {}): Promise<SaveAuthorResult> {

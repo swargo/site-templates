@@ -114,7 +114,6 @@ Settings → Environment Variables):
 | `BETTER_AUTH_SECRET` | `openssl rand -base64 32`. New one per client; never reuse |
 | `BETTER_AUTH_URL` | **Production only.** `https://acme-ceramics.vercel.app` for now (step 8 changes it). Previews leave it unset so sign-in works at each preview's own address |
 | `GITHUB_TOKEN` | A classic token with only `read:packages`. One per client, named after them, so you can revoke one alone |
-| `ADMIN_PASSWORD` | Only with booking, until phase 4: a long password for the temporary booking calendar |
 
 **Database** (dashboard): the project → **Storage** → **Create Database → Neon**.
 
@@ -272,6 +271,19 @@ Vercel shows the DNS records to add at the domain's registrar. Then change the p
 `BETTER_AUTH_URL` to the address the site uses (e.g. `https://www.acmeceramics.com`) and
 redeploy; sign-in doesn't work on the new domain until you do. With a shop, change the
 Stripe webhook endpoint's URL to the new domain too.
+
+**Booking emails** (with booking). Emails need a domain the client owns, so this comes
+after it's set up. Until then they're only printed in the deploy's logs.
+
+1. Sign up at [resend.com](https://resend.com) (an account for the client, or yours with a
+   team per client) → **Domains → Add domain**: the client's domain, e.g. `acmeceramics.com`.
+   Add the DNS records it shows at the domain's registrar and wait for **Verified**.
+2. **API Keys → Create**: permission **Sending access**, limited to that domain.
+3. Add to Vercel for **production only**: `RESEND_API_KEY` (paste the key straight in), and
+   `EMAIL_FROM`, e.g. `Acme Ceramics <bookings@acmeceramics.com>`. Previews leave them unset,
+   so testing a preview (which has a copy of the real bookings) never emails customers.
+4. Redeploy, then in the admin under **Booking › Settings**, set where booking notices go.
+   Make a test booking on the live site with your own email.
 
 ## 9. Hand over
 

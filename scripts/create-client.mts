@@ -65,7 +65,7 @@ const brands = readdirSync(join(TEMPLATE, 'node_modules/@swargo/design-system/di
 // ── Copy every file git tracks or would track (no node_modules, .env.local, .data…) ────
 const droppedApps = drop.map((f) => `apps/${FEATURES[f].app}/`);
 /** Packages only one feature uses, removed with it. (Their database tables stay: unused and empty.) */
-const FEATURE_PACKAGES: Partial<Record<Feature, string>> = { shop: 'shop', blog: 'blog-cms' };
+const FEATURE_PACKAGES: Partial<Record<Feature, string>> = { shop: 'shop', blog: 'blog-cms', scheduling: 'booking' };
 const droppedPackageNames = drop.flatMap((f) => FEATURE_PACKAGES[f] ?? []);
 const droppedPackages = droppedPackageNames.map((name) => `packages/${name}/`);
 const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: TEMPLATE })

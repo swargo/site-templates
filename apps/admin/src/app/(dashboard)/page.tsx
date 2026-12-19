@@ -7,7 +7,7 @@ import { requireUser } from '@/lib/session';
 const FEATURE_SUMMARY: Record<Feature, string> = {
   shop: 'Products, stock levels and orders.',
   blog: 'Posts, categories and authors.',
-  scheduling: 'Services, opening hours and bookings.',
+  scheduling: 'Bookings, services, staff and their hours.',
 };
 
 const plural = (n: number, one: string, many: string) => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;

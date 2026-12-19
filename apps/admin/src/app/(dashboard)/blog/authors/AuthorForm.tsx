@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { PhotoChoice } from '@/components/PhotoChoice';
 import type { LibraryImage } from '@/components/PhotoPicker';
 import { saveAuthorAction } from '../actions';
-import { useDialogForm } from '../useDialogForm';
+import { useDialogForm } from '@/components/useDialogForm';
 
 export interface AuthorValues extends AuthorInput {
   id: string;

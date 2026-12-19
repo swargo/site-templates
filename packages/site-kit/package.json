@@ -9,7 +9,8 @@
     "./client-config": "./src/client-config.ts",
     "./features": "./src/features.ts",
     "./links": "./src/links.tsx",
-    "./postcss": "./postcss.mjs"
+    "./postcss": "./postcss.mjs",
+    "./request": "./src/request.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

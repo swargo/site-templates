@@ -44,6 +44,8 @@ console.log('\nDatabase');
 const url = databaseUrl();
 const pool = new Pool({ connectionString: url, connectionTimeoutMillis: 5000 });
 let shippingRates: number | undefined;
+/** Services someone active offers: what the booking page shows. */
+let bookable: number | undefined;
 try {
   const { rows } = await pool.query<{ n: number }>(
     "select count(*)::int as n from information_schema.tables where table_schema = 'public' and table_name in ('user','media')",
@@ -57,6 +59,15 @@ try {
     if (client.features.includes('shop')) {
       const { rows: rates } = await pool.query<{ n: number }>('select count(*)::int as n from shop.shipping_rates where active');
       shippingRates = rates[0]?.n ?? 0;
+    }
+    if (client.features.includes('scheduling')) {
+      const { rows: offered } = await pool.query<{ n: number }>(
+        `select count(distinct s.id)::int as n from booking.services s
+         join booking.staff_services ss on ss.service_id = s.id
+         join booking.staff p on p.id = ss.staff_id and p.active
+         where s.active`,
+      );
+      bookable = offered[0]?.n ?? 0;
     }
   }
 } catch (error) {
@@ -86,6 +97,17 @@ if (client.features.includes('shop')) {
   else if (key) warn('STRIPE_WEBHOOK_SECRET is not set: paid orders won’t be recorded. Run stripe listen (see the README).');
   if (shippingRates === 0) warn('No active shipping rates: add one in the admin under Shop → Settings.');
   else if (shippingRates) ok(`${shippingRates} active shipping rate(s).`);
+}
+
+if (client.features.includes('scheduling')) {
+  console.log('\nBookings');
+  if (bookable === 0) warn('Nothing can be booked yet: in the admin, add a service under Booking › Services and someone who offers it (with hours) under Staff.');
+  else if (bookable) ok(`${bookable} bookable service(s).`);
+  const resend = env('RESEND_API_KEY');
+  const from = env('EMAIL_FROM');
+  if (resend && from) ok(`Emails are sent from ${from}.`);
+  else if (resend || from) warn(`${resend ? 'EMAIL_FROM' : 'RESEND_API_KEY'} is not set: emails are printed in the terminal instead of sent. Set both (see .env.example).`);
+  else ok('RESEND_API_KEY is not set: booking emails are printed in the terminal (fine locally).');
 }
 
 console.log('\nInstall');

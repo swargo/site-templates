@@ -2,7 +2,7 @@ import { listAdminCategories } from '@site-templates/blog-cms';
 import { Stack, Table, type TableColumn } from '@swargo/design-system';
 import type { Metadata } from 'next';
 import { requireUser } from '@/lib/session';
-import { DeleteButton } from '../DeleteButton';
+import { DeleteButton } from '@/components/DeleteButton';
 import { deleteCategoryAction } from '../actions';
 import { CategoryForm } from './CategoryForm';
 

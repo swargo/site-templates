@@ -4,7 +4,7 @@ import { categorySchema, LIMITS, type CategoryInput } from '@site-templates/blog
 import { inputProps, slugify } from '@site-templates/shared/validation';
 import { Button, Dialog, DialogClose, Field, Input, Stack, Textarea } from '@swargo/design-system';
 import { saveCategoryAction } from '../actions';
-import { useDialogForm } from '../useDialogForm';
+import { useDialogForm } from '@/components/useDialogForm';
 
 const EMPTY: CategoryInput = { name: '', slug: '', description: '' };
 

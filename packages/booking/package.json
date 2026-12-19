@@ -1,0 +1,33 @@
+{
+  "name": "@site-templates/booking",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Booking's server logic, shared by the scheduler and the admin: services, staff, hours, availability (with flexible scheduling), bookings and their emails",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./availability": "./src/availability.ts",
+    "./format": "./src/format.ts",
+    "./schema": "./src/schema.ts",
+    "./time": "./src/time.ts",
+    "./slot-picker": "./src/SlotPicker.tsx"
+  },
+  "scripts": {
+    "seed": "tsx scripts/seed.ts",
+    "test": "tsx --test src/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@site-templates/auth": "*",
+    "@site-templates/db": "*",
+    "@site-templates/email": "*",
+    "@site-templates/shared": "*",
+    "@site-templates/site-kit": "*",
+    "@swargo/design-system": "^2.3.1",
+    "react": "^19.3.1",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16"
+  }
+}

@@ -5,18 +5,21 @@ client sites. Tick items off (or delete them) as they're done.
 
 ## Next up
 
-- [ ] **Phase 4: Scheduling in the database.** Services, hours and bookings managed in
-      the admin, replacing `/scheduler/admin` and `ADMIN_PASSWORD`.
-      - **Flexible scheduling** (an on/off setting). Keeps a business's day packed instead
-        of scattered, like a hairdresser's:
-        - A day with no bookings is fully open, within business hours.
-        - Once a day has a booking, the only times offered are right before or right after
-          existing bookings, so they stay back to back. A booking at 3 PM leaves the rest of
-          the day closed except for appointments that end at 3 PM or start when it ends.
-        - Each customer's options depend on the service they pick: a 2-hour service can
-          start 2 hours before a booking, a 1-hour service 1 hour before.
-        - Allow a small gap between appointments (like 30 minutes, set in the admin), so
-          times don't have to touch exactly.
+Nothing planned yet: pick from the list below.
+
+## Booking
+
+- [ ] **Reminder emails** the day before an appointment (needs a scheduled job: Vercel Cron).
+- [ ] **Payments or deposits** when booking (Stripe, like the shop).
+- [ ] **Text message reminders** (needs an SMS service such as Twilio).
+- [ ] **Buffer time** after a service (cleanup), per service.
+- [ ] **Business-wide closures** (holidays) in one place, instead of time off per person.
+- [ ] **Calendar files and sync**: an "Add to calendar" (.ics) link in emails, and a feed
+      staff can subscribe to.
+- [ ] **Email the customer when a person's time off overlaps their booking.** Adding time
+      off leaves existing bookings in place today; the admin has to move them.
+- [ ] **Admin calendar hydration warning** goes away once the design system's plain-space
+      date fix (the `plain-date-spaces` changeset) is released and installed.
 
 ## Images
 
@@ -78,14 +81,27 @@ client sites. Tick items off (or delete them) as they're done.
 ## Admin accounts
 
 - [ ] **Dates in the admin use the server's time zone** (UTC on Vercel), so order times
-      show in UTC. Add the business's time zone to `client.config.ts` and use it in
-      `apps/admin/src/lib/format.ts` (the scheduler has its own in `schedule.config.ts`).
+      show in UTC. Use the business's time zone (Booking › Settings has one; the shop and
+      blog need it too, so maybe move it to a general settings table) in
+      `apps/admin/src/lib/format.ts`.
 
 - [ ] **Forgot password / password reset.** Needs an email service; until then resets go
       through you (remove the user and add them again).
 - [ ] **Users can change their own password.**
 
 ## Housekeeping
+
+- [ ] **Design system components the admin made for itself:** a `CheckboxGroup` (like
+      `RadioGroup`, with hint and error; now `apps/admin/src/components/CheckboxGroup.tsx`)
+      and a label/value `DescriptionList` (the booking page's `booking.module.css`).
+- [ ] **Export `dateFormatter` from the design system** and build `packages/booking/src/format.ts`
+      and `apps/admin/src/lib/format.ts` on it, so all dates share its locale and plain spaces.
+- [ ] **One hook for full-page admin forms** (validate, save, toast, error alert): the
+      product, post, staff, settings and new-booking forms each write it out.
+- [ ] **Small shared pieces:** the `id`/`createdAt`/`updatedAt` columns (written in each
+      schema file), the `Result` types (booking and blog-cms admin), `listUsers` (in `db`;
+      it may belong in `auth`), and a site-kit entry for `client.config` without the design
+      system, so packages stop importing it by relative path.
 
 - [ ] **Brand plumbing after the design system's brand changes settle.** These read the
       design system's brands their own way: the brand list in `scripts/create-client.mts`

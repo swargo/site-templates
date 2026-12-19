@@ -1,0 +1,57 @@
+import { customerStage, getBooking, getSettings, readManageToken } from '@site-templates/booking';
+import { formatDuration, formatPrice, formatWhen } from '@site-templates/booking/format';
+import { ButtonLink } from '@site-templates/site-kit/links';
+import { Alert, Card, Container, Heading, Stack, Text } from '@swargo/design-system';
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { connection } from 'next/server';
+import { ManageBooking } from './ManageBooking';
+
+// A private page: only reachable from the customer's link.
+export const metadata: Metadata = { title: 'Your booking', robots: { index: false, follow: false } };
+
+export default async function ManagePage({ params }: { params: Promise<{ token: string }> }) {
+  await connection();
+  const { token } = await params;
+  const id = readManageToken(decodeURIComponent(token));
+  const [booking, settings] = await Promise.all([id ? getBooking(id) : undefined, getSettings()]);
+  if (!booking) notFound();
+
+  const stage = customerStage(booking, settings);
+
+  return (
+    <Container as="section" width="narrow" paddingBlock={{ smui: 10, lgui: 16 }}>
+      <Stack gap={8}>
+        <Heading level={1} size="4xl">
+          Your booking
+        </Heading>
+        <Card variant="filled">
+          <Stack gap={2}>
+            <Heading level={2} size="xl">
+              {booking.service.name} with {booking.staff.name}
+            </Heading>
+            <Text>{formatWhen(booking.startsAt, settings.timeZone)}</Text>
+            <Text tone="muted">
+              {formatDuration(booking.service.durationMinutes)} · {formatPrice(booking.price)} · Booked for {booking.customerName}
+            </Text>
+          </Stack>
+        </Card>
+
+        {stage === 'cancelled' ? (
+          <Stack gap={4} align="start">
+            <Alert tone="info" title="This booking is cancelled" />
+            <ButtonLink href="/book">Book again</ButtonLink>
+          </Stack>
+        ) : stage === 'past' ? (
+          <Alert tone="info" title="This appointment has passed" />
+        ) : stage === 'changeable' ? (
+          <ManageBooking token={decodeURIComponent(token)} cutoffHours={settings.cancelCutoffHours} />
+        ) : (
+          <Alert tone="info" title="It’s too close to the appointment to change it online">
+            Please contact us if you need to change or cancel it.
+          </Alert>
+        )}
+      </Stack>
+    </Container>
+  );
+}

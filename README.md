@@ -21,12 +21,14 @@ creates the copy, the GitHub repo and the Vercel project. To do it by hand, foll
 | [`apps/admin`](apps/admin) | localhost:3004/admin | `/admin` | The admin dashboard: sign-in, users, media library, and a section per feature |
 | [`apps/ecommerce`](apps/ecommerce) | localhost:3002/shop | `/shop` | Storefront: products, product pages with options, cart, checkout | <!-- feature:shop -->
 | [`apps/blog`](apps/blog) | localhost:3003/blog | `/blog` | Blog: posts, categories, authors, table of contents, previews | <!-- feature:blog -->
-| [`apps/scheduler`](apps/scheduler) | localhost:3001/scheduler | `/scheduler` | Booking: service → date & time → details | <!-- feature:scheduling -->
-| [`packages/site-kit`](packages/site-kit) | | | Shared front-end wiring: root layout (brand, fonts, toasts), header/footer, `TextLink`/`ButtonLink`, client config |
+| [`apps/scheduler`](apps/scheduler) | localhost:3001/scheduler | `/scheduler` | Booking: service → who → date & time → details, and each customer's private link to reschedule or cancel | <!-- feature:scheduling -->
+| [`packages/site-kit`](packages/site-kit) | | | Shared front-end wiring: root layout (brand, fonts, toasts), header/footer, `TextLink`/`ButtonLink`, client config, the request's origin (`./request`) |
 | [`packages/db`](packages/db) | | | The database: tables (Drizzle), connection, migrations, and the local development database |
 | [`packages/auth`](packages/auth) | | | Admin sign-in (Better Auth): users and sessions live in the client's own database |
 | [`packages/shop`](packages/shop) | | | The shop's server code, shared by the storefront and admin: catalog, cart pricing, stock, orders, Stripe checkout and webhook. `./schema` holds the admin's form rules | <!-- feature:shop -->
 | [`packages/blog-cms`](packages/blog-cms) | | | The blog's server code, shared by the blog and admin: posts, authors, categories, cleaning post HTML, preview links. `./schema` holds the admin's form rules | <!-- feature:blog -->
+| [`packages/booking`](packages/booking) | | | Booking's server code, shared by the scheduler and admin: services, staff and their hours, free times (`./availability`, with tests), bookings, the customer's manage link, booking emails. `./schema` holds the admin's form rules | <!-- feature:scheduling -->
+| [`packages/email`](packages/email) | | | Sends email through Resend (or prints it in the terminal when Resend isn't set up), with a simple branded layout |
 | [`packages/shared`](packages/shared) | | | Code every app can use, one folder per topic. `validation`: form rules, field checks and formatting (phone, ZIP code), and the hook that shows errors as people fill in forms |
 | [`client.config.ts`](client.config.ts) | | | The client's name, description, design-system brand and features |
 
@@ -74,12 +76,7 @@ Built so far:
 - **Phase 1:** database, admin sign-in, users, media library.
 - **Shop** (phase 2): products, variants and stock in our database, managed in the admin; Stripe Checkout for payment, with a webhook that records orders and reduces stock. <!-- feature:shop -->
 - **Blog** (phase 3): our own CMS: write, schedule, preview and publish posts in the admin, with authors and categories. <!-- feature:blog -->
-
-Next:
-
-- **Scheduling** (phase 4): services, hours and bookings in the database, managed in the admin (replacing the scheduler's temporary `/scheduler/admin` calendar and its password). <!-- feature:scheduling -->
-
-Until phase 4, booking runs on built-in sample data. <!-- feature:scheduling -->
+- **Scheduling** (phase 4): services, staff, their hours and time off, and bookings in the database, managed in the admin; confirmation emails with a private link to reschedule or cancel; optional flexible scheduling. <!-- feature:scheduling -->
 
 <!-- template-only -->
 Smaller follow-ups noted along the way are in [TODO.md](TODO.md).
@@ -156,7 +153,8 @@ npm run typecheck
 npm run check           # is this site's configuration complete?
 
 npm run create-admin    # add an admin login (asks for name, email, password)
-npm run db:seed         # sample products, shipping rates and posts (local database only)
+npm run db:seed         # sample products, posts, services, staff and bookings (local database only)
+npm test                # unit tests (booking's free-time rules)
 npm run db:migrate      # apply database changes (the admin's Vercel build does this too)
 npm run db:generate     # after changing tables in packages/db/src/schema: write a migration
 npm run db:studio       # browse the database in your browser (Drizzle Studio)
@@ -189,7 +187,7 @@ needs a redeploy.
 | `BETTER_AUTH_URL` | live (production only) | The site's public URL. Unset on previews, so sign-in uses each preview's own address |
 | `BLOB_STORE_ID`, `BLOB_WEBHOOK_PUBLIC_KEY` | live | Image uploads. Set by Vercel when a Blob store is connected; uploads sign in with the deployment's Vercel identity, so there's no token to manage |
 | `GITHUB_TOKEN` | always | Installs the private design system |
-| `ADMIN_PASSWORD` | until phase 4 | The scheduler's temporary admin calendar | <!-- feature:scheduling -->
+| `RESEND_API_KEY`, `EMAIL_FROM` | live (production) | Booking emails, through Resend. Unset: emails are printed in the terminal (or the deploy's logs) instead | <!-- feature:scheduling -->
 
 ## How it fits together
 
@@ -266,6 +264,22 @@ posts locally.
 <!-- /feature:blog -->
 
 <!-- feature:scheduling -->
-**Scheduler**: booking times are re-checked on the server before a booking is saved.
-Bookings are kept in memory until phase 4 (they reset when the server restarts).
+**Booking**: set up in the admin under **Booking**: **Services** (length, price, who
+offers them), **Staff** (each person's weekly hours, breaks and time off; a one-person
+business has one), and **Settings** (time zone, how far apart start times are, notice,
+how far ahead, the cancellation cut-off). Customers pick a service, then a person or
+"anyone available", then a free time. Times are worked out in
+[`packages/booking/src/availability.ts`](packages/booking/src/availability.ts) and checked
+again when the booking is saved; the database itself refuses two bookings for one person at
+the same time, so two customers can't take the same slot.
+
+**Flexible scheduling** (a setting) keeps each person's day packed: an empty day is open,
+but once it has a booking only times right before or after existing bookings are offered,
+within an allowed gap (e.g. 30 minutes). Bookings added in the admin can go anywhere.
+
+Customers get an email with a private link to reschedule or cancel, until the cut-off
+(e.g. 24 hours before). The staff member and the notice address in Settings get an email
+for each new booking, change and cancellation. Staff can add bookings by hand (phone
+calls), move them and cancel them in the admin, optionally emailing the customer.
+`npm run db:seed` adds sample services, staff and bookings locally.
 <!-- /feature:scheduling -->

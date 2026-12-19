@@ -1,51 +1,66 @@
 'use server';
 
-import { validate, type FieldErrors } from '@site-templates/shared/validation';
-import type { TimeSlot } from '@swargo/design-system';
-import { bookingRange, slotsFor } from '@/lib/availability';
-import { bookingDetailsSchema } from '@/lib/booking-schema';
-import { getService } from '@/lib/services';
-import { bookings } from '@/lib/store';
-import { addMinutes, dateIn } from '@/lib/time';
-import type { Booking } from '@/lib/types';
-import { schedule } from '@/schedule.config';
+import {
+  bookingCalendar,
+  createBooking,
+  createManageToken,
+  getBooking,
+  getSettings,
+  getTimeSlots,
+  listStaffFor,
+  sendBookingEmails,
+  type PublicStaff,
+  type TimeSlot,
+} from '@site-templates/booking';
+import { formatWhen } from '@site-templates/booking/format';
+import { bookingDetailsSchema } from '@site-templates/booking/schema';
+import { siteOrigin } from '@site-templates/site-kit/request';
+import { isUuid, validate, type FieldErrors } from '@site-templates/shared/validation';
+import { after } from 'next/server';
 
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** Who offers a service. */
+export async function staffFor(serviceId: string): Promise<PublicStaff[]> {
+  return isUuid(serviceId) ? listStaffFor(serviceId) : [];
+}
 
-export async function getSlots(serviceId: string, date: string): Promise<TimeSlot[]> {
-  const service = getService(serviceId);
-  const { min, max } = bookingRange();
-  if (!service || !DATE.test(date) || date < min || date > max) return [];
-  return slotsFor(date, service, await bookings.list());
+/** The calendar's limits for a service (and staff member, if one was chosen). */
+export async function calendarFor(serviceId: string, staffId?: string) {
+  if (!isUuid(serviceId) || (staffId && !isUuid(staffId))) return undefined;
+  return bookingCalendar(serviceId, staffId || undefined);
+}
+
+/** Open times on a date. No staffId: anyone's. */
+export async function slotsFor(serviceId: string, staffId: string | undefined, date: string): Promise<TimeSlot[]> {
+  if (!isUuid(serviceId) || (staffId && !isUuid(staffId))) return [];
+  return getTimeSlots(serviceId, date, { staffId: staffId || undefined });
 }
 
 export type BookingState =
   | { status: 'idle' }
   | { status: 'error'; message: string; fieldErrors?: FieldErrors<typeof bookingDetailsSchema> }
-  | { status: 'booked'; booking: Booking };
+  | { status: 'booked'; service: string; staff: string; when: string; email: string; manageHref: string };
 
-export async function createBooking(_prev: BookingState, form: FormData): Promise<BookingState> {
-  const service = getService(String(form.get('serviceId')));
+export async function book(_prev: BookingState, form: FormData): Promise<BookingState> {
+  const serviceId = String(form.get('serviceId') ?? '');
+  const staffId = String(form.get('staffId') ?? '');
   const start = String(form.get('start') ?? '');
   const details = validate(bookingDetailsSchema, form);
   if (!details.ok) return { status: 'error', message: 'Check the highlighted fields.', fieldErrors: details.errors };
-  const { name, email, phone, notes } = details.data;
-  if (!service) return { status: 'error', message: 'Choose a service.' };
+  if (!isUuid(serviceId) || (staffId && !isUuid(staffId)) || Number.isNaN(Date.parse(start))) return { status: 'error', message: 'Choose a service and a time.' };
 
-  // Re-check the slot on the server: it may have been taken since the page loaded.
-  const date = dateIn(new Date(start), schedule.timeZone);
-  const slot = (await getSlots(service.id, date)).find((s) => s.value === start);
-  if (!slot || slot.disabled) {
-    return { status: 'error', message: 'That time was just taken. Please pick another.' };
-  }
+  const result = await createBooking({ serviceId, staffId: staffId || undefined, start, details: details.data, source: 'online' });
+  if (!result.ok) return { status: 'error', message: result.error };
 
-  const booking = await bookings.create({
-    serviceId: service.id,
-    start,
-    end: addMinutes(start, service.durationMinutes),
-    client: { name, email, phone },
-    notes,
-  });
-  // Hook point: send confirmation emails / calendar invites here.
-  return { status: 'booked', booking };
+  const origin = await siteOrigin();
+  // Sent after the response, so the customer isn't kept waiting on the email service.
+  after(() => sendBookingEmails('booked', result.id, { origin }));
+  const [booking, settings] = await Promise.all([getBooking(result.id), getSettings()]);
+  return {
+    status: 'booked',
+    service: booking!.service.name,
+    staff: booking!.staff.name,
+    when: formatWhen(booking!.startsAt, settings.timeZone),
+    email: booking!.customerEmail,
+    manageHref: `/manage/${createManageToken(result.id)}`,
+  };
 }

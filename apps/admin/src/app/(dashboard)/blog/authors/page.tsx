@@ -1,8 +1,9 @@
-import { listAdminAuthors, listUsers } from '@site-templates/blog-cms';
+import { listAdminAuthors } from '@site-templates/blog-cms';
+import { listUsers } from '@site-templates/db';
 import { Avatar, Stack, Table, Text, type TableColumn } from '@swargo/design-system';
 import type { Metadata } from 'next';
 import { requireUser } from '@/lib/session';
-import { DeleteButton } from '../DeleteButton';
+import { DeleteButton } from '@/components/DeleteButton';
 import { deleteAuthorAction } from '../actions';
 import { AuthorForm } from './AuthorForm';
 
