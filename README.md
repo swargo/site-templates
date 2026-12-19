@@ -236,7 +236,12 @@ the areas ticked for them (Blog, Shop, Booking) plus Media, never Users or the s
 pages. Staff linked to a blog author or booking staff profile (the "Admin login" field on
 those) see only that author's posts or that person's bookings, hours and time off; they
 don't manage categories, services, or which services they offer.
-`apps/admin/src/lib/session.ts` has the checks every page and action calls. Everyone changes
+`apps/admin/src/lib/session.ts` has the checks every page and action calls. Sign-in is
+limited per account (5 failures, then a 15-minute pause) and per IP address, with counts
+in the `rate_limits` table; the booking form and checkout have per-IP (and per-email)
+limits too. Better Auth's HTTP endpoints aren't served: the admin signs in through its own
+server action, so those limits can't be bypassed. Every app sends security headers
+(`site-kit/security-headers`: no framing, nosniff, HSTS, referrer policy). Everyone changes
 their own password under Account. Every image needs alt text. Deleting an image also
 deletes the file.
 

@@ -169,6 +169,13 @@ export function BookingFlow({ services, initialServiceId }: BookingFlowProps) {
 
       {current === 3 && service && (
         <form action={submit} {...formProps}>
+          {/* A trap for spam bots, which fill in every field: hidden from people and screen readers. */}
+          <div className="ds-visually-hidden" aria-hidden="true">
+            <label>
+              Leave this empty
+              <input name="website" tabIndex={-1} autoComplete="off" />
+            </label>
+          </div>
           <Stack gap={6}>
             <Text>
               <strong>{service.name}</strong>

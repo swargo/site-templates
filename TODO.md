@@ -85,6 +85,21 @@ Nothing planned yet: pick from the list below.
 - [ ] **Forgot password / password reset.** Needs an email service; until then resets go
       through you (remove the user and add them again).
 
+- [ ] **Two-factor sign-in** for admins (Better Auth's twoFactor plugin), the strongest
+      protection against stolen or reused passwords. Sign-in attempts are already limited.
+
+- [ ] **A bot check on public forms** (Cloudflare Turnstile or Vercel BotID) on booking and
+      checkout, on top of their per-IP and per-email limits and the booking form's hidden
+      trap field. Needs a key or Vercel setup per client.
+
+- [ ] **A strict Content-Security-Policy** (script-src with nonces). Today's policy blocks
+      framing, `<base>` and plugins, but not inline scripts: nonces need every page rendered
+      per request, which turns off static pages and caching. Worth it if a client's shop
+      falls under PCI's script rules for payment pages.
+
+- [ ] **A separate `BETTER_AUTH_SECRET` for Preview** in each client's Vercel project, so
+      sessions and booking links from the preview database copy don't work on the live site.
+
 - [ ] **Media for staff is all or nothing.** Every staff user can use the whole media
       library, including deleting images someone else uploaded (images in use can't be
       deleted). Limit deleting to admins and whoever uploaded it, if clients need that.

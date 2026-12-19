@@ -43,6 +43,13 @@
       "when": 1797651373666,
       "tag": "0005_user_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797666629533,
+      "tag": "0006_rate_limits",
+      "breakpoints": true
     }
   ]
 }

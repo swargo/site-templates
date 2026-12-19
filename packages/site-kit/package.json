@@ -11,7 +11,8 @@
     "./features": "./src/features.ts",
     "./links": "./src/links.tsx",
     "./postcss": "./postcss.mjs",
-    "./request": "./src/request.ts"
+    "./request": "./src/request.ts",
+    "./security-headers": "./src/security-headers.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -7,7 +7,7 @@ import { NextResponse, type NextRequest } from 'next/server';
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (pathname === '/login' || pathname.startsWith('/api/auth')) return NextResponse.next();
+  if (pathname === '/login') return NextResponse.next();
   if (getSessionCookie(request)) return NextResponse.next();
   if (pathname.startsWith('/api/')) return NextResponse.json({ error: 'Not signed in' }, { status: 401 });
   const url = request.nextUrl.clone();

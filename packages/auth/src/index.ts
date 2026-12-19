@@ -8,7 +8,11 @@ import { clientConfig as client } from '@site-templates/site-kit/config';
 import { newUserSchema, userAccessSchema, type UserAccess } from './schema';
 import { appSecret } from './secret';
 
-/** Where the admin app serves Better Auth's endpoints (its basePath is /admin). */
+/**
+ * Better Auth's base path. The admin doesn't serve Better Auth's HTTP endpoints: it signs in,
+ * out and changes passwords through server actions that call auth.api directly, so the only
+ * way to sign in is the login form, with its attempt limits.
+ */
 const AUTH_BASE_PATH = `${ADMIN.path}/api/auth`;
 
 
