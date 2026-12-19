@@ -6,6 +6,7 @@ import {
   eq,
   getDb,
   ilike,
+  isNotNull,
   isStillReferenced,
   or,
   pageCount,
@@ -15,7 +16,7 @@ import {
   uniqueViolation,
   type SQL,
 } from '@site-templates/db';
-import { validate, type FieldErrors } from '@site-templates/shared/validation';
+import { validate, type DeleteResult, type SaveResult as Result } from '@site-templates/shared/validation';
 import { live, scheduled } from './conditions';
 import { cleanBody, readingTime } from './html';
 import { authorSchema, categorySchema, postSchema, type AuthorInput, type CategoryInput, type PostInput } from './schema';
@@ -24,10 +25,6 @@ import { authorSchema, categorySchema, postSchema, type AuthorInput, type Catego
 
 const { posts, authors, categories, media, user } = schema;
 const PAGE_SIZE = 25;
-
-type Result<S extends Parameters<typeof validate>[0]> = { ok: true; id: string } | { ok: false; errors: FieldErrors<S> };
-/** A delete that can be refused (the thing is still in use), with the reason. */
-export type DeleteResult = { ok: true } | { ok: false; error: string };
 
 // ── Posts ─────────────────────────────────────────────────────────────────────────
 
@@ -40,11 +37,15 @@ const POST_FILTERS = {
 } satisfies Record<string, SQL | undefined>;
 export type PostFilter = keyof typeof POST_FILTERS;
 
-/** A page of posts for the admin, most recently edited first. */
-export async function listAdminPosts({ q = '', filter = 'all', page = 1 }: { q?: string; filter?: PostFilter; page?: number }) {
+/** A page of posts for the admin, most recently edited first. With `authorId`, only that author's. */
+export async function listAdminPosts({ q = '', filter = 'all', page = 1, authorId }: { q?: string; filter?: PostFilter; page?: number; authorId?: string }) {
   const db = getDb();
   const term = q.trim() && containsPattern(q.trim());
-  const where = and(POST_FILTERS[filter], term ? or(ilike(posts.title, term), ilike(posts.slug, term)) : undefined);
+  const where = and(
+    POST_FILTERS[filter],
+    term ? or(ilike(posts.title, term), ilike(posts.slug, term)) : undefined,
+    authorId ? eq(posts.authorId, authorId) : undefined,
+  );
   const [rows, [total]] = await Promise.all([
     db
       .select({
@@ -89,6 +90,11 @@ export async function getPostForEdit(id: string) {
   };
   const cover = row.cover ? { id: row.cover.id, url: row.cover.url, alt: row.cover.alt } : undefined;
   return { values, cover, updatedAt: row.updatedAt };
+}
+
+/** Which admin logins are linked to which authors, for the Users page. */
+export function listAuthorLogins() {
+  return getDb().select({ userId: authors.userId, name: authors.name }).from(authors).where(isNotNull(authors.userId));
 }
 
 /** The author profile linked to an admin login, to default new posts to. */
@@ -136,6 +142,12 @@ export async function deletePost(id: string) {
   await getDb().delete(posts).where(eq(posts.id, id));
 }
 
+/** Who wrote a post: its author's id (null if none), or undefined if there's no such post. */
+export async function getPostAuthorId(id: string) {
+  const [row] = await getDb().select({ authorId: posts.authorId }).from(posts).where(eq(posts.id, id)).limit(1);
+  return row && row.authorId;
+}
+
 /** A post's URL name, for opening its preview. */
 export async function getPostSlug(id: string) {
   const [row] = await getDb().select({ slug: posts.slug }).from(posts).where(eq(posts.id, id)).limit(1);
@@ -176,11 +188,12 @@ export function listAdminAuthors() {
 
 export type SaveAuthorResult = Result<typeof authorSchema>;
 
-export async function saveAuthor(input: AuthorInput, { id }: { id?: string } = {}): Promise<SaveAuthorResult> {
+/** Creates or updates an author. `linkLogin: false` leaves the linked admin login as it is (only admins change it). */
+export async function saveAuthor(input: AuthorInput, { id, linkLogin = true }: { id?: string; linkLogin?: boolean } = {}): Promise<SaveAuthorResult> {
   const checked = validate(authorSchema, input as Record<string, unknown>);
   if (!checked.ok) return { ok: false, errors: checked.errors };
   const { name, slug, role, bio, avatarMediaId, userId } = checked.data;
-  const fields = { name, slug, role: role ?? null, bio: bio || null, avatarMediaId: avatarMediaId ?? null, userId: userId ?? null };
+  const fields = { name, slug, role: role ?? null, bio: bio || null, avatarMediaId: avatarMediaId ?? null, ...(linkLogin && { userId: userId ?? null }) };
   try {
     const [row] = id
       ? await getDb().update(authors).set(fields).where(eq(authors.id, id)).returning({ id: authors.id })

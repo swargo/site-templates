@@ -1,4 +1,4 @@
-import { validate, type FieldErrors } from '@site-templates/shared/validation';
+import { validate, type DeleteResult, type FieldErrors, type SaveResult as Result } from '@site-templates/shared/validation';
 import {
   and,
   asc,
@@ -10,6 +10,7 @@ import {
   gt,
   gte,
   ilike,
+  isNotNull,
   isStillReferenced,
   lt,
   or,
@@ -30,10 +31,6 @@ import { dayBounds, fromMinutes, toMinutes, zonedIso } from './time';
  */
 
 const { bookingSettings, bookings, services, staff, staffHours, staffServices, timeOff, media, user } = schema;
-
-type Result<S extends Parameters<typeof validate>[0]> = { ok: true; id: string } | { ok: false; errors: FieldErrors<S> };
-/** A delete that can be refused (the thing is still in use), with the reason. */
-export type DeleteResult = { ok: true } | { ok: false; error: string };
 
 // ── Services ─────────────────────────────────────────────────────────────────────
 
@@ -160,17 +157,34 @@ export async function getStaffForEdit(id: string) {
 
 export type SaveStaffResult = Result<typeof staffSchema>;
 
-export async function saveStaff(input: StaffInput, id?: string): Promise<SaveStaffResult> {
+/**
+ * Creates or updates a staff member. Set by whoever runs the team, and left as stored when
+ * off: `linkLogin` (the linked admin login, admins only) and `teamFields` (their services
+ * and whether they take bookings, not for staff editing their own profile).
+ */
+export async function saveStaff(
+  input: StaffInput,
+  id?: string,
+  { linkLogin = true, teamFields = true }: { linkLogin?: boolean; teamFields?: boolean } = {},
+): Promise<SaveStaffResult> {
   const checked = validate(staffSchema, input as Record<string, unknown>);
   if (!checked.ok) return { ok: false, errors: checked.errors };
-  const { serviceIds, hours, ...data } = checked.data;
-  const fields = { ...data, email: data.email ?? null, photoMediaId: data.photoMediaId ?? null, userId: data.userId ?? null };
+  const { serviceIds, hours, userId, active, ...data } = checked.data;
+  const fields = {
+    ...data,
+    email: data.email ?? null,
+    photoMediaId: data.photoMediaId ?? null,
+    ...(linkLogin && { userId: userId ?? null }),
+    ...(teamFields && { active }),
+  };
   try {
     const savedId = await getDb().transaction(async (tx) => {
       const [row] = id ? await tx.update(staff).set(fields).where(eq(staff.id, id)).returning({ id: staff.id }) : await tx.insert(staff).values(fields).returning({ id: staff.id });
       if (!row) throw new Error('Staff member not found.');
-      await tx.delete(staffServices).where(eq(staffServices.staffId, row.id));
-      if (serviceIds.length) await tx.insert(staffServices).values(serviceIds.map((serviceId) => ({ staffId: row.id, serviceId })));
+      if (teamFields) {
+        await tx.delete(staffServices).where(eq(staffServices.staffId, row.id));
+        if (serviceIds.length) await tx.insert(staffServices).values(serviceIds.map((serviceId) => ({ staffId: row.id, serviceId })));
+      }
       await tx.delete(staffHours).where(eq(staffHours.staffId, row.id));
       if (hours.length) {
         await tx.insert(staffHours).values(hours.map((h) => ({ staffId: row.id, weekday: h.weekday, startMinute: toMinutes(h.start), endMinute: toMinutes(h.end) })));
@@ -192,6 +206,11 @@ export async function deleteStaff(id: string): Promise<DeleteResult> {
     if (isStillReferenced(error)) return { ok: false, error: 'This person has bookings, so they can’t be deleted. Turn off “Takes bookings” instead.' };
     throw error;
   }
+}
+
+/** Which admin logins are linked to which staff members, for the Users page. */
+export function listStaffLogins() {
+  return getDb().select({ userId: staff.userId, name: staff.name }).from(staff).where(isNotNull(staff.userId));
 }
 
 /** The staff member linked to an admin login, if any. */
@@ -217,8 +236,11 @@ export async function addTimeOff(staffId: string, input: TimeOffInput): Promise<
   return { ok: true, id: row!.id };
 }
 
-export async function deleteTimeOff(id: string) {
-  await getDb().delete(timeOff).where(eq(timeOff.id, id));
+/** Deletes time off; with `staffId`, only if it's theirs. */
+export async function deleteTimeOff(id: string, staffId?: string) {
+  await getDb()
+    .delete(timeOff)
+    .where(and(eq(timeOff.id, id), staffId ? eq(timeOff.staffId, staffId) : undefined));
   return { ok: true as const };
 }
 
@@ -243,7 +265,8 @@ export const BOOKING_FILTERS = ['upcoming', 'past', 'cancelled', 'all'] as const
 export type BookingFilter = (typeof BOOKING_FILTERS)[number];
 const PAGE_SIZE = 25;
 
-export async function listAdminBookings({ filter, q, page }: { filter: BookingFilter; q: string; page: number }) {
+/** A page of bookings for the admin. With `staffId`, only that staff member's. */
+export async function listAdminBookings({ filter, q, page, staffId }: { filter: BookingFilter; q: string; page: number; staffId?: string }) {
   const now = sql`now()`;
   const where = and(
     {
@@ -253,6 +276,7 @@ export async function listAdminBookings({ filter, q, page }: { filter: BookingFi
       all: undefined,
     }[filter] as SQL | undefined,
     q ? or(ilike(bookings.customerName, containsPattern(q)), ilike(bookings.customerEmail, containsPattern(q)), ilike(bookings.customerPhone, containsPattern(q))) : undefined,
+    staffId ? eq(bookings.staffId, staffId) : undefined,
   );
   const db = getDb();
   const [rows, [total]] = await Promise.all([

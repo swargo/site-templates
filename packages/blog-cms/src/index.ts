@@ -1,7 +1,7 @@
 import 'server-only';
 
 // The blog's reads (live posts only, except previews).
-export { getAuthor, getCategory, getPost, listAuthors, listCategories, listPosts } from './read';
+export { getAuthor, getCategory, getPost, listAuthors, listCategories, listPostLinks, listPosts } from './read';
 // The admin's blog pages.
 export {
   deleteAuthor,
@@ -9,8 +9,10 @@ export {
   deletePost,
   getAuthorIdForUser,
   getPostForEdit,
+  getPostAuthorId,
   getPostSlug,
   listAdminAuthors,
+  listAuthorLogins,
   listAdminCategories,
   listAdminPosts,
   listAuthorOptions,
@@ -18,7 +20,6 @@ export {
   saveAuthor,
   saveCategory,
   savePost,
-  type DeleteResult,
   type PostFilter,
   type SaveAuthorResult,
   type SaveCategoryResult,

@@ -3,15 +3,16 @@ import { WEEK_FROM_MONDAY, WEEKDAYS } from '@site-templates/booking/format';
 import { ButtonLink, TextLink } from '@site-templates/site-kit/links';
 import { Avatar, Badge, Stack, Table, type TableColumn } from '@swargo/design-system';
 import type { Metadata } from 'next';
-import { requireUser } from '@/lib/session';
+import { onlyOwn, requireScheduling } from '@/lib/session';
 
 export const metadata: Metadata = { title: 'Staff' };
 
 type Row = Awaited<ReturnType<typeof listAdminStaff>>[number];
 
 export default async function StaffPage() {
-  await requireUser();
-  const staff = await listAdminStaff();
+  const { staffId } = await requireScheduling();
+  // Staff linked to a staff profile see only themselves.
+  const staff = onlyOwn(await listAdminStaff(), staffId);
 
   const columns: TableColumn<Row>[] = [
     {
@@ -35,7 +36,7 @@ export default async function StaffPage() {
     <Table
       title="Staff"
       description="The people customers book with, each with their own hours and services. A one-person business has one."
-      actions={<ButtonLink href="/scheduling/staff/new">Add staff member</ButtonLink>}
+      actions={staffId ? undefined : <ButtonLink href="/scheduling/staff/new">Add staff member</ButtonLink>}
       columns={columns}
       rows={staff}
       getRowKey={(s) => s.id}

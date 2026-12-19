@@ -1,13 +1,13 @@
 import { getSettings } from '@site-templates/booking';
 import { Heading, Stack } from '@swargo/design-system';
 import type { Metadata } from 'next';
-import { requireUser } from '@/lib/session';
+import { requireAdmin } from '@/lib/session';
 import { SettingsForm } from './SettingsForm';
 
 export const metadata: Metadata = { title: 'Booking settings' };
 
 export default async function BookingSettingsPage() {
-  await requireUser();
+  await requireAdmin();
   const s = await getSettings();
   // Every zone the server knows, with the current one kept even if it isn't listed.
   const zones = Intl.supportedValuesOf('timeZone');

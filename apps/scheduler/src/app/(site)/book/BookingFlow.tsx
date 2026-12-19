@@ -23,6 +23,7 @@ import {
 } from '@swargo/design-system';
 import { useActionState, useState, useTransition } from 'react';
 import { book, calendarFor, slotsFor, staffFor, type BookingState } from './actions';
+import { basePath } from '@/base-path';
 import styles from './BookingFlow.module.css';
 
 const STEPS = [{ label: 'Service' }, { label: 'Who' }, { label: 'Date & time' }, { label: 'Your details' }, { label: 'Confirmed' }];
@@ -71,6 +72,7 @@ export function BookingFlow({ services, initialServiceId }: BookingFlowProps) {
     });
 
   const current = state.status === 'booked' ? 4 : step;
+  const typed = state.status === 'error' ? state.typed : undefined;
   const { errors, formProps } = useFormValidation(bookingDetailsSchema, {
     serverErrors: state.status === 'error' ? state.fieldErrors : undefined,
     format: ['phone'],
@@ -167,6 +169,13 @@ export function BookingFlow({ services, initialServiceId }: BookingFlowProps) {
 
       {current === 3 && service && (
         <form action={submit} {...formProps}>
+          {/* A trap for spam bots, which fill in every field: hidden from people and screen readers. */}
+          <div className="ds-visually-hidden" aria-hidden="true">
+            <label>
+              Leave this empty
+              <input name="website" tabIndex={-1} autoComplete="off" />
+            </label>
+          </div>
           <Stack gap={6}>
             <Text>
               <strong>{service.name}</strong>
@@ -177,16 +186,16 @@ export function BookingFlow({ services, initialServiceId }: BookingFlowProps) {
             <input type="hidden" name="staffId" value={staffId} />
             <input type="hidden" name="start" value={start} />
             <Field label="Name" required error={errors.name}>
-              <Input name="name" autoComplete="name" {...inputProps.name} />
+              <Input name="name" autoComplete="name" defaultValue={typed?.name} {...inputProps.name} />
             </Field>
             <Field label="Email" hint="Your confirmation goes here, with a link to change or cancel." required error={errors.email}>
-              <Input name="email" autoComplete="email" {...inputProps.email} />
+              <Input name="email" autoComplete="email" defaultValue={typed?.email} {...inputProps.email} />
             </Field>
             <Field label="Phone" hint="Optional, in case we need to reach you." error={errors.phone}>
-              <Input name="phone" autoComplete="tel" {...inputProps.phone} />
+              <Input name="phone" autoComplete="tel" defaultValue={typed?.phone} {...inputProps.phone} />
             </Field>
             <Field label="Anything we should know?" error={errors.notes}>
-              <Textarea name="notes" rows={3} autoGrow {...inputProps.longText} />
+              <Textarea name="notes" rows={3} autoGrow defaultValue={typed?.notes} {...inputProps.longText} />
             </Field>
             <Stack direction="row" gap={3} wrap>
               <Button type="button" variant="secondary" onClick={() => setStep(2)}>
@@ -210,9 +219,13 @@ export function BookingFlow({ services, initialServiceId }: BookingFlowProps) {
               {state.service} with {state.staff}, {state.when}.
             </Text>
             <Text tone="muted">We’ve sent a confirmation to {state.email}.</Text>
-            <div>
+            <Stack direction="row" gap={6} wrap>
+              {/* A file download, so a plain link (with the base path Next's Link would add). */}
+              <TextLink href={`${basePath}${state.calendarHref}`} native>
+                Add to calendar
+              </TextLink>
               <TextLink href={state.manageHref}>Reschedule or cancel</TextLink>
-            </div>
+            </Stack>
           </Stack>
         </Card>
       )}

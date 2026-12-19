@@ -11,8 +11,8 @@
  * admin's sections) reads client.config.ts, so only these need editing here:
  *   - the dropped apps and admin sections are deleted, with their packages (packages/shop, packages/blog-cms),
  *     and their vercel.json routes removed;
- *   - text marked `feature:<name>` in README.md and .env.example is removed for dropped
- *     features, and text marked `template-only` always.
+ *   - text marked `feature:<name>` in README.md, .env.example and CLAUDE.md is removed for
+ *     dropped features, and text marked `template-only` always.
  */
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -116,6 +116,7 @@ if (droppedPackageNames.length) {
   write('apps/admin/package.json', JSON.stringify(admin, null, 2) + '\n');
 }
 write('.env.example', stripMarked(read('.env.example'), removeTags));
+write('CLAUDE.md', stripMarked(read('CLAUDE.md'), removeTags));
 
 // ── The client's details ─────────────────────────────────────────────────────────────
 const json = JSON.stringify;

@@ -1,5 +1,6 @@
 import { loadRootEnv, workspacePackages } from '@site-templates/db/load-env';
 import { ADMIN, FEATURES } from '@site-templates/site-kit/features';
+import { landingSecurityHeaders } from '@site-templates/site-kit/security-headers';
 import type { NextConfig } from 'next';
 import client from '../../client.config';
 
@@ -17,6 +18,10 @@ const localApps = Object.fromEntries([
 loadRootEnv();
 
 const nextConfig: NextConfig = {
+  // Don't advertise the framework (X-Powered-By: Next.js).
+  poweredByHeader: false,
+  // Clickjacking, sniffing and referrer protection on its own pages (see the helper).
+  headers: async () => landingSecurityHeaders(),
   // The repo's packages are TypeScript source, so Next compiles them: all it uses, found
   // through package.json (create-client removes unused ones there).
   transpilePackages: workspacePackages(),

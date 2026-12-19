@@ -6,14 +6,14 @@ import type { Metadata } from 'next';
 import { isUuid } from '@site-templates/shared/validation';
 import { notFound } from 'next/navigation';
 import { formatDateTime } from '@/lib/format';
-import { requireUser } from '@/lib/session';
+import { requireArea } from '@/lib/session';
 import { fulfillAction, resolveAction, unfulfillAction } from '../actions';
 import { OrderStatus } from '../status';
 
 export const metadata: Metadata = { title: 'Order' };
 
 export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireUser();
+  await requireArea('shop');
   const { id } = await params;
   if (!isUuid(id)) notFound();
   const order = await getOrder(id);

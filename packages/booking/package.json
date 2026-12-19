@@ -10,7 +10,8 @@
     "./format": "./src/format.ts",
     "./schema": "./src/schema.ts",
     "./time": "./src/time.ts",
-    "./slot-picker": "./src/SlotPicker.tsx"
+    "./slot-picker": "./src/SlotPicker.tsx",
+    "./ics": "./src/ics.ts"
   },
   "scripts": {
     "seed": "tsx scripts/seed.ts",
@@ -23,7 +24,7 @@
     "@site-templates/email": "*",
     "@site-templates/shared": "*",
     "@site-templates/site-kit": "*",
-    "@swargo/design-system": "^2.3.1",
+    "@swargo/design-system": "^2.3.2",
     "react": "^19.3.1",
     "server-only": "^0.0.1"
   },

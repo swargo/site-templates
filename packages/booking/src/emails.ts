@@ -1,10 +1,9 @@
 import { layout, sendEmail, type EmailRow } from '@site-templates/email';
 import { ADMIN, FEATURES } from '@site-templates/site-kit/features';
-// Read directly, like the auth package: site-kit's main entry loads the design system.
-import client from '../../../client.config';
+import { clientConfig as client } from '@site-templates/site-kit/config';
 import { getBooking, getSettings, type BookingWithDetails, type Settings } from './bookings';
 import { formatPrice, formatWhen } from './format';
-import { manageUrl } from './manage-token';
+import { calendarFileUrl, manageUrl } from './manage-token';
 
 /*
  * The emails a booking sends: to the customer (with their private link to cancel or
@@ -52,6 +51,7 @@ function sendToCustomer(event: BookingEvent, b: BookingWithDetails, settings: Se
     intro: content.intro,
     rows: rows(b, settings, previousStart),
     button: event === 'cancelled' ? { label: 'Book again', href: `${origin}${FEATURES.scheduling.path}/book` } : { label: 'Reschedule or cancel', href: manageUrl(origin, b.id) },
+    links: event === 'cancelled' ? [] : [{ label: 'Add to calendar', href: calendarFileUrl(origin, b.id) }],
     outro: event !== 'cancelled' && settings.cancelCutoffHours > 0 ? `You can reschedule or cancel online until ${settings.cancelCutoffHours} hours before.` : undefined,
   });
   return sendEmail({ to: b.customerEmail, subject: content.subject, ...body, replyTo: settings.notifyEmail ?? b.staff.email ?? undefined });

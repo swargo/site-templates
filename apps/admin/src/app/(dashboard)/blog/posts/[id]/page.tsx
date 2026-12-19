@@ -3,17 +3,20 @@ import { isUuid } from '@site-templates/shared/validation';
 import { Heading, Stack } from '@swargo/design-system';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { requireUser } from '@/lib/session';
+import { allowOnly, onlyOwn, requireBlog } from '@/lib/session';
 import { PostEditor } from '../PostEditor';
 
 export const metadata: Metadata = { title: 'Edit post' };
 
 export default async function EditPostPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireUser();
+  const { authorId } = await requireBlog();
   const { id } = await params;
   if (!isUuid(id)) notFound();
-  const [post, authors, categories] = await Promise.all([getPostForEdit(id), listAuthorOptions(), listCategoryOptions()]);
+  const [post, allAuthors, categories] = await Promise.all([getPostForEdit(id), listAuthorOptions(), listCategoryOptions()]);
   if (!post) notFound();
+  // Staff linked to an author open only that author's posts, and can't hand them to another.
+  allowOnly(authorId, post.values.authorId);
+  const authors = onlyOwn(allAuthors, authorId);
   return (
     <Stack gap={6}>
       <Heading level={1}>Edit post</Heading>

@@ -1,7 +1,7 @@
 import { listAdminCategories } from '@site-templates/blog-cms';
 import { Stack, Table, type TableColumn } from '@swargo/design-system';
 import type { Metadata } from 'next';
-import { requireUser } from '@/lib/session';
+import { requireWholeBlog } from '@/lib/session';
 import { DeleteButton } from '@/components/DeleteButton';
 import { deleteCategoryAction } from '../actions';
 import { CategoryForm } from './CategoryForm';
@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: 'Categories' };
 type Row = Awaited<ReturnType<typeof listAdminCategories>>[number];
 
 export default async function CategoriesPage() {
-  await requireUser();
+  await requireWholeBlog();
   const categories = await listAdminCategories();
 
   const columns: TableColumn<Row>[] = [

@@ -1,21 +1,21 @@
 import { getStaffForEdit, listServiceOptions } from '@site-templates/booking';
 import { formatWhen, zoneLabel } from '@site-templates/booking/format';
-import { listUsers } from '@site-templates/db';
 import { isUuid } from '@site-templates/shared/validation';
 import { Heading, Stack } from '@swargo/design-system';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { requireUser } from '@/lib/session';
+import { allowOnly, linkableUsers, requireScheduling } from '@/lib/session';
 import { StaffEditor } from '../StaffEditor';
 import { TimeOff } from './TimeOff';
 
 export const metadata: Metadata = { title: 'Staff member' };
 
 export default async function StaffMemberPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireUser();
+  const { user, staffId } = await requireScheduling();
   const { id } = await params;
   if (!isUuid(id)) notFound();
-  const [member, services, users] = await Promise.all([getStaffForEdit(id), listServiceOptions(), listUsers()]);
+  allowOnly(staffId, id);
+  const [member, services, users] = await Promise.all([getStaffForEdit(id), listServiceOptions(), linkableUsers(user)]);
   if (!member) notFound();
   const tz = member.timeZone;
 
@@ -25,7 +25,7 @@ export default async function StaffMemberPage({ params }: { params: Promise<{ id
         {member.values.name}
       </Heading>
       {/* Keyed by the saved values, so a save (router.refresh) starts the form from them. */}
-      <StaffEditor key={JSON.stringify(member.values)} id={id} initial={member.values} photo={member.photo} services={services} users={users} timeZone={tz} />
+      <StaffEditor key={JSON.stringify(member.values)} id={id} initial={member.values} photo={member.photo} services={services} users={users} ownProfile={Boolean(staffId)} timeZone={tz} />
       <TimeOff
         staffId={id}
         zone={zoneLabel(tz)}

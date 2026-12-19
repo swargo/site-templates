@@ -1,6 +1,7 @@
 import { relations, sql } from 'drizzle-orm';
 import { boolean, check, index, integer, pgSchema, primaryKey, smallint, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { user } from './auth';
+import { createdAt, id, updatedAt } from './columns';
 import { media } from './media';
 
 /*
@@ -15,14 +16,6 @@ import { media } from './media';
  *   take the same time even at the same moment.
  */
 export const booking = pgSchema('booking');
-
-const id = () => uuid('id').primaryKey().defaultRandom();
-const createdAt = () => timestamp('created_at', { withTimezone: true }).defaultNow().notNull();
-const updatedAt = () =>
-  timestamp('updated_at', { withTimezone: true })
-    .defaultNow()
-    .notNull()
-    .$onUpdate(() => new Date());
 
 /** Business-wide booking rules: a single row (id is always 1). */
 export const bookingSettings = booking.table(

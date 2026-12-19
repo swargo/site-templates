@@ -1,5 +1,5 @@
 import 'server-only';
-import { getAuthor, getCategory, getPost, listAuthors, listCategories, listPosts, readPreviewToken } from '@site-templates/blog-cms';
+import { getAuthor, getCategory, getPost, listAuthors, listCategories, listPostLinks, listPosts, readPreviewToken } from '@site-templates/blog-cms';
 import { unstable_cache } from 'next/cache';
 import { connection } from 'next/server';
 
@@ -26,6 +26,7 @@ const getLivePost = read((slug: string) => getPost(slug), 'get-post');
 
 export const cms = {
   listPosts: read(listPosts, 'list-posts'),
+  listPostLinks: read(listPostLinks, 'list-post-links'),
   listCategories: read(listCategories, 'list-categories'),
   getCategory: read(getCategory, 'get-category'),
   listAuthors: read(listAuthors, 'list-authors'),

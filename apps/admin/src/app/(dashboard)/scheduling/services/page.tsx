@@ -4,7 +4,7 @@ import { centsToInput } from '@site-templates/shared/validation';
 import { Badge, Stack, Table, type TableColumn } from '@swargo/design-system';
 import type { Metadata } from 'next';
 import { DeleteButton } from '@/components/DeleteButton';
-import { requireUser } from '@/lib/session';
+import { requireWholeTeam } from '@/lib/session';
 import { deleteServiceAction } from '../actions';
 import { ServiceForm } from './ServiceForm';
 
@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: 'Services' };
 type Row = Awaited<ReturnType<typeof listAdminServices>>[number];
 
 export default async function ServicesPage() {
-  await requireUser();
+  await requireWholeTeam();
   const [services, team] = await Promise.all([listAdminServices(), listStaffOptions()]);
   const staff = team.filter((s) => s.active);
   const names = (ids: string[]) => team.filter((s) => ids.includes(s.id)).map((s) => s.name).join(', ');

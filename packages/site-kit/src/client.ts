@@ -1,6 +1,6 @@
 import { brandNames } from '@swargo/design-system';
-import client from '../../../client.config';
 import type { ClientConfig } from './client-config';
+import { clientConfig as client } from './config';
 
 // The type check catches typos; this catches a brand missing from the installed package,
 // once, when the first page loads.

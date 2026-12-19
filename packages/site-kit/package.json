@@ -7,17 +7,19 @@
   "exports": {
     ".": "./src/index.ts",
     "./client-config": "./src/client-config.ts",
+    "./config": "./src/config.ts",
     "./features": "./src/features.ts",
     "./links": "./src/links.tsx",
     "./postcss": "./postcss.mjs",
-    "./request": "./src/request.ts"
+    "./request": "./src/request.ts",
+    "./security-headers": "./src/security-headers.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "lint": "stylelint \"src/**/*.css\""
   },
   "peerDependencies": {
-    "@swargo/design-system": "^2.3.1",
+    "@swargo/design-system": "^2.3.2",
     "next": "^16.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

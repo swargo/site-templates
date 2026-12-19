@@ -8,7 +8,8 @@
     ".": "./src/index.ts",
     "./schema": "./src/schema/index.ts",
     "./load-env": "./load-env.mjs",
-    "./env": "./src/env.ts"
+    "./env": "./src/env.ts",
+    "./rate-limit": "./src/rate-limit.ts"
   },
   "scripts": {
     "dev": "tsx scripts/dev-server.ts",

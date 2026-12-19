@@ -11,6 +11,15 @@ export const user = pgTable('user', {
   email: text('email').notNull().unique(),
   emailVerified: boolean('email_verified').default(false).notNull(),
   image: text('image'),
+  /**
+   * Admins can use everything. Staff use only the admin areas in `areas` (blog, shop,
+   * scheduling) plus Media, and see only their own posts or bookings when linked to a blog
+   * author or booking staff profile. Declared to Better Auth as additional fields.
+   */
+  role: text('role', { enum: ['admin', 'staff'] })
+    .notNull()
+    .default('staff'),
+  areas: text('areas').array().notNull().default([]),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at')
     .defaultNow()

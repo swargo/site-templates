@@ -53,7 +53,7 @@ try {
   if (rows[0]?.n !== 2) fail('Connected, but the tables are missing: run npm run db:migrate.');
   else {
     ok(`Connected${url === LOCAL_DATABASE_URL ? ' (local development database)' : ''}, tables are in place.`);
-    const { rows: users } = await pool.query<{ n: number }>('select count(*)::int as n from "user"');
+    const { rows: users } = await pool.query<{ n: number }>(`select count(*)::int as n from "user" where role = 'admin'`);
     if (users[0]?.n) ok(`${users[0].n} admin user(s).`);
     else fail('No admin users yet: run npm run create-admin.');
     if (client.features.includes('shop')) {

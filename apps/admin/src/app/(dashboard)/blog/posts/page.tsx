@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { ListFilters } from '@/components/ListFilters';
 import { formatDate } from '@/lib/format';
 import { listHref } from '@/lib/list-href';
-import { requireUser } from '@/lib/session';
+import { requireBlog } from '@/lib/session';
 import { STATE_BADGE } from './state';
 
 export const metadata: Metadata = { title: 'Posts' };
@@ -21,12 +21,12 @@ const FILTERS: { value: PostFilter; label: string }[] = [
 ];
 
 export default async function PostsPage({ searchParams }: { searchParams: Promise<{ q?: string; filter?: string; page?: string }> }) {
-  await requireUser();
+  const { authorId } = await requireBlog();
   const params = await searchParams;
   const q = params.q ?? '';
   const filter = FILTERS.find((f) => f.value === params.filter)?.value ?? 'all';
   const page = Math.max(1, Number(params.page) || 1);
-  const { rows, total, pageCount } = await listAdminPosts({ q, filter, page });
+  const { rows, total, pageCount } = await listAdminPosts({ q, filter, page, authorId });
 
   const pageHref = (p: number) => listHref('/blog/posts', { q, filter: filter === 'all' ? undefined : filter, page: p > 1 ? p : undefined });
 

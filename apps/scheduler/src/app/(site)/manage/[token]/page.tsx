@@ -1,10 +1,11 @@
-import { customerStage, getBooking, getSettings, readManageToken } from '@site-templates/booking';
+import { calendarPath, customerStage, getBooking, getSettings, isUpcoming, readManageToken } from '@site-templates/booking';
 import { formatDuration, formatPrice, formatWhen } from '@site-templates/booking/format';
-import { ButtonLink } from '@site-templates/site-kit/links';
+import { ButtonLink, TextLink } from '@site-templates/site-kit/links';
 import { Alert, Card, Container, Heading, Stack, Text } from '@swargo/design-system';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
+import { basePath } from '@/base-path';
 import { ManageBooking } from './ManageBooking';
 
 // A private page: only reachable from the customer's link.
@@ -18,7 +19,6 @@ export default async function ManagePage({ params }: { params: Promise<{ token: 
   if (!booking) notFound();
 
   const stage = customerStage(booking, settings);
-
   return (
     <Container as="section" width="narrow" paddingBlock={{ smui: 10, lgui: 16 }}>
       <Stack gap={8}>
@@ -34,6 +34,14 @@ export default async function ManagePage({ params }: { params: Promise<{ token: 
             <Text tone="muted">
               {formatDuration(booking.service.durationMinutes)} · {formatPrice(booking.price)} · Booked for {booking.customerName}
             </Text>
+            {isUpcoming(booking) && (
+              <div>
+                {/* A file download, so a plain link (with the base path Next's Link would add). */}
+                <TextLink href={`${basePath}${calendarPath(booking.id)}`} native>
+                  Add to calendar
+                </TextLink>
+              </div>
+            )}
           </Stack>
         </Card>
 

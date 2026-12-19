@@ -52,6 +52,12 @@ export function escapeHtml(text: string) {
   return text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }
 
+/** A link in an email. */
+export interface EmailLink {
+  label: string;
+  href: string;
+}
+
 /** A label and value; empty values (like `phone && ['Phone', phone]`) are left out. */
 export type EmailRow = [string, string] | false | null | undefined | '';
 
@@ -60,7 +66,22 @@ export type EmailRow = [string, string] | false | null | undefined | '';
  * optional button. Inline styles only (email clients ignore stylesheets). Values are
  * escaped here.
  */
-export function layout({ heading, intro, rows: given = [], button, outro }: { heading: string; intro?: string; rows?: EmailRow[]; button?: { label: string; href: string }; outro?: string }) {
+export function layout({
+  heading,
+  intro,
+  rows: given = [],
+  button,
+  links = [],
+  outro,
+}: {
+  heading: string;
+  intro?: string;
+  rows?: EmailRow[];
+  button?: EmailLink;
+  /** Smaller links under the button. */
+  links?: EmailLink[];
+  outro?: string;
+}) {
   const rows = given.filter((row): row is [string, string] => !!row);
   const p = (t: string) => `<p style="margin:0 0 16px">${escapeHtml(t)}</p>`;
   const html = `<!doctype html><html><body style="margin:0;padding:24px;background:#f6f6f4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#222;line-height:1.5">
@@ -69,8 +90,9 @@ export function layout({ heading, intro, rows: given = [], button, outro }: { he
 ${intro ? p(intro) : ''}
 ${rows.length ? `<table style="border-collapse:collapse;margin:0 0 16px">${rows.map(([k, v]) => `<tr><td style="padding:4px 16px 4px 0;color:#666;vertical-align:top">${escapeHtml(k)}</td><td style="padding:4px 0">${escapeHtml(v)}</td></tr>`).join('')}</table>` : ''}
 ${button ? `<p style="margin:24px 0"><a href="${escapeHtml(button.href)}" style="display:inline-block;background:#222;color:#fff;text-decoration:none;padding:10px 18px;border-radius:6px">${escapeHtml(button.label)}</a></p>` : ''}
+${links.length ? `<p style="margin:0 0 16px">${links.map((l) => `<a href="${escapeHtml(l.href)}" style="color:#222">${escapeHtml(l.label)}</a>`).join(' &nbsp;·&nbsp; ')}</p>` : ''}
 ${outro ? p(outro) : ''}
 </div></body></html>`;
-  const text = [heading, intro, rows.map(([k, v]) => `${k}: ${v}`).join('\n'), button && `${button.label}: ${button.href}`, outro].filter(Boolean).join('\n\n');
+  const text = [heading, intro, rows.map(([k, v]) => `${k}: ${v}`).join('\n'), button && `${button.label}: ${button.href}`, ...links.map((l) => `${l.label}: ${l.href}`), outro].filter(Boolean).join('\n\n');
   return { html, text };
 }

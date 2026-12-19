@@ -3,12 +3,12 @@ import { TextLink } from '@site-templates/site-kit/links';
 import { Button, Header, PageShell, Stack } from '@swargo/design-system';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { requireUser } from '@/lib/session';
+import { requireUser, usableAreas } from '@/lib/session';
 import { signOut } from './actions';
 
-/** Every admin page: signed-in users only, with sections for the client's features. */
+/** Every admin page: signed-in users only, with the sections they can use. */
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
-  await requireUser();
+  const user = await requireUser();
   const client = getClient();
 
   return (
@@ -20,9 +20,10 @@ export default async function DashboardLayout({ children }: { children: ReactNod
           linkAs={Link}
           links={[
             { label: 'Overview', href: '/' },
-            ...client.features.map((f) => ({ label: FEATURES[f].label, href: `/${f}` })),
+            ...usableAreas(user).map((f) => ({ label: FEATURES[f].label, href: `/${f}` })),
             { label: 'Media', href: '/media' },
-            { label: 'Users', href: '/users' },
+            ...(user.isAdmin ? [{ label: 'Users', href: '/users' }] : []),
+            { label: 'Account', href: '/account' },
           ]}
           actions={
             <Stack direction="row" gap={4} align="center">
