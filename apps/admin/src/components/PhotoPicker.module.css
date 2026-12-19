@@ -8,6 +8,9 @@
 }
 
 .pick {
+  /* A button shrinks to its content, and Media takes its parent's width: fill the cell. */
+  display: block;
+  width: 100%;
   padding: 0;
   cursor: pointer;
   background: none;
