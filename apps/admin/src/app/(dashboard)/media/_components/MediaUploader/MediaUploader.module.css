@@ -1,0 +1,25 @@
+.files {
+  display: grid;
+  gap: var(--ds-space-4);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* Preview, then the file's name and alt text, then its remove button. */
+.file {
+  display: grid;
+  grid-template-columns: var(--ds-space-20) minmax(0, 1fr) auto;
+  gap: var(--ds-space-4);
+  align-items: start;
+  padding-block-end: var(--ds-space-4);
+  border-block-end: var(--ds-border-width) solid var(--ds-color-border);
+}
+
+.preview {
+  inline-size: 100%;
+}
+
+.name {
+  overflow-wrap: anywhere;
+}

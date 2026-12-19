@@ -1,0 +1,66 @@
+/* The chosen photos, in order. */
+.photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--ds-space-24) + var(--ds-space-8)), 1fr));
+  gap: var(--ds-space-4);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* Option value rows: label, optional swatch color, remove. */
+.valueRow {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: var(--ds-space-2);
+  align-items: center;
+}
+
+/* The variant grid scrolls sideways on narrow screens. */
+.variants {
+  overflow-x: auto;
+}
+
+.variants table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+.variants th,
+.variants td {
+  padding: var(--ds-space-2);
+  text-align: start;
+  vertical-align: top;
+  border-block-end: var(--ds-border-width) solid var(--ds-color-border);
+}
+
+.variants th {
+  font-weight: var(--ds-font-weight-medium);
+  color: var(--ds-color-text-muted);
+  white-space: nowrap;
+}
+
+.variants input:not([type='checkbox']) {
+  min-inline-size: calc(var(--ds-space-24) + var(--ds-space-4));
+}
+
+/*
+ * Wide enough for each of its states (the stock box, "Not tracked", a count with its Adjust
+ * button), so ticking Track stock doesn't resize it and shift the other columns.
+ */
+.stockColumn {
+  inline-size: var(--ds-size-2xs);
+}
+
+.error {
+  color: var(--ds-color-danger-text);
+}
+
+/* Each option is a fieldset, drawn as a quiet panel. */
+.option {
+  min-inline-size: 0;
+  padding: var(--ds-space-4);
+  margin: 0;
+  border: var(--ds-border-width) solid var(--ds-color-border);
+  border-radius: var(--ds-radius-md);
+}

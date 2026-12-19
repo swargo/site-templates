@@ -1,0 +1,11 @@
+.layout {
+  display: grid;
+  gap: var(--ds-space-8);
+}
+
+@media (--lgui) {
+  .layout {
+    grid-template-columns: 2fr 1fr;
+    align-items: start;
+  }
+}

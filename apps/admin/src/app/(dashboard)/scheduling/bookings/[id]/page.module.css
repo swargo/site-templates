@@ -1,0 +1,21 @@
+/* Label and value pairs, in two columns that line up (one column on narrow screens). */
+.details {
+  display: grid;
+  gap: var(--ds-space-3);
+  margin: 0;
+}
+
+.details > div {
+  display: grid;
+  grid-template-columns: var(--ds-space-24) 1fr;
+  gap: var(--ds-space-4);
+}
+
+.details dt {
+  color: var(--ds-color-text-muted);
+}
+
+.details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

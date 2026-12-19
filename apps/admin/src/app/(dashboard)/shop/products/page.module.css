@@ -1,0 +1,5 @@
+/* Small square product photo in lists. */
+.thumb {
+  flex: none;
+  inline-size: var(--ds-space-12);
+}

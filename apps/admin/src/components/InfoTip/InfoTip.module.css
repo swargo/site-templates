@@ -1,0 +1,12 @@
+.label {
+  display: inline-flex;
+  gap: var(--ds-space-1);
+  align-items: center;
+}
+
+/* Sits in a line of text: no taller than the text around it. */
+.button {
+  block-size: var(--ds-space-6);
+  inline-size: var(--ds-space-6);
+  margin-block: calc(var(--ds-space-1) * -1);
+}
