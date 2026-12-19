@@ -1,6 +1,7 @@
 import { relations, sql } from 'drizzle-orm';
 import { check, index, integer, pgSchema, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { user } from './auth';
+import { createdAt, id, updatedAt } from './columns';
 import { media } from './media';
 
 /*
@@ -14,14 +15,6 @@ import { media } from './media';
  *   what uses them instead of a post silently losing its author or cover.
  */
 export const blog = pgSchema('blog');
-
-const id = () => uuid('id').primaryKey().defaultRandom();
-const createdAt = () => timestamp('created_at', { withTimezone: true }).defaultNow().notNull();
-const updatedAt = () =>
-  timestamp('updated_at', { withTimezone: true })
-    .defaultNow()
-    .$onUpdate(() => new Date())
-    .notNull();
 
 /** Who wrote a post: a public profile, optionally linked to an admin login. */
 export const authors = blog.table(

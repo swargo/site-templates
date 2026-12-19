@@ -14,8 +14,8 @@ Nothing planned yet: pick from the list below.
 - [ ] **Text message reminders** (needs an SMS service such as Twilio).
 - [ ] **Buffer time** after a service (cleanup), per service.
 - [ ] **Business-wide closures** (holidays) in one place, instead of time off per person.
-- [ ] **Calendar files and sync**: an "Add to calendar" (.ics) link in emails, and a feed
-      staff can subscribe to.
+- [ ] **A calendar feed staff can subscribe to** (customers already get an "Add to
+      calendar" .ics file in their emails and on their booking page).
 - [ ] **Email the customer when a person's time off overlaps their booking.** Adding time
       off leaves existing bookings in place today; the admin has to move them.
 - [ ] **Admin calendar hydration warning** goes away once the design system's plain-space
@@ -32,12 +32,9 @@ Nothing planned yet: pick from the list below.
       copy at upload time, or use the fix above.
 - [ ] **Previews share the live site's Blob store.** Deleting an image on a preview deletes
       the live file. Consider a separate Blob store for Preview.
-- [ ] **Media library pagination**, once a client has enough images for it to matter.
 
 ## Forms and validation
 
-- [ ] **Booking form keeps typed values on a server error** (e.g. the time was just taken),
-      the way Add user does. React clears the form after the action today.
 - [ ] **Smaller Zod in the browser** (`zod/mini`, about 3 KB instead of 10–15 KB) if the
       public booking page's size ever matters. Means rewriting `fields.ts`.
 - [ ] **One table for fields and their input attributes** (`fields.ts` + `input-props.ts`).
@@ -69,10 +66,10 @@ Nothing planned yet: pick from the list below.
 
 - [ ] **Autosave and revisions.** The editor saves only when Save or Preview is clicked;
       closing the tab loses unsaved changes, and there's no history to go back to.
-- [ ] **Warn before leaving with unsaved changes** in the post and product editors.
 - [ ] **Tags**, if a client needs more than one category per post (one category was
       chosen for phase 3).
-- [ ] **RSS feed and sitemap** for the blog (`/blog/feed.xml`, `sitemap.ts`).
+- [ ] **A site-wide sitemap and robots.txt.** The blog has its own (`/blog/sitemap.xml`);
+      the landing app could serve `/robots.txt` listing each feature's sitemap.
 - [ ] **Upload photos from inside the editor.** Photos come from the media library, so a
       new one is uploaded on the Media page first.
 - [ ] **Image sizes in post bodies.** Images inserted in the editor have no width and height,
@@ -87,7 +84,6 @@ Nothing planned yet: pick from the list below.
 
 - [ ] **Forgot password / password reset.** Needs an email service; until then resets go
       through you (remove the user and add them again).
-- [ ] **Users can change their own password.**
 
 ## Housekeeping
 
@@ -98,10 +94,7 @@ Nothing planned yet: pick from the list below.
       and `apps/admin/src/lib/format.ts` on it, so all dates share its locale and plain spaces.
 - [ ] **One hook for full-page admin forms** (validate, save, toast, error alert): the
       product, post, staff, settings and new-booking forms each write it out.
-- [ ] **Small shared pieces:** the `id`/`createdAt`/`updatedAt` columns (written in each
-      schema file), the `Result` types (booking and blog-cms admin), `listUsers` (in `db`;
-      it may belong in `auth`), and a site-kit entry for `client.config` without the design
-      system, so packages stop importing it by relative path.
+- [ ] **`listUsers` lives in `db`**; it may belong in `auth`, next to `createUserWithPassword`.
 
 - [ ] **Brand plumbing after the design system's brand changes settle.** These read the
       design system's brands their own way: the brand list in `scripts/create-client.mts`

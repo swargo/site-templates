@@ -65,6 +65,11 @@ export async function listPosts({ page, perPage, category, author }: { page: num
   return { posts: rows.map(toSummary), total: total?.n ?? 0 };
 }
 
+/** Every live post's URL name and last change, newest first: for the sitemap. */
+export async function listPostLinks() {
+  return getDb().select({ slug: posts.slug, updatedAt: posts.updatedAt }).from(posts).where(live).orderBy(desc(posts.publishedAt));
+}
+
 /**
  * A live post by its URL name. With `previewId` (from a valid preview link), that one post
  * even if it's a draft or scheduled: never any other unpublished post.

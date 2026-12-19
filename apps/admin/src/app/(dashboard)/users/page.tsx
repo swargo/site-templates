@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { formatDate } from '@/lib/format';
 import { requireUser } from '@/lib/session';
 import { AddUserForm } from './AddUserForm';
+import { ChangePasswordForm } from './ChangePasswordForm';
 import { RemoveUserButton } from './RemoveUserButton';
 
 export const metadata: Metadata = { title: 'Users' };
@@ -40,6 +41,7 @@ export default async function UsersPage() {
       <Stack gap={8}>
         <Table title="Users" description="Everyone who can sign in to this admin." columns={columns} rows={users} getRowKey={(u) => u.id} />
         <AddUserForm />
+        <ChangePasswordForm />
       </Stack>
     </Container>
   );

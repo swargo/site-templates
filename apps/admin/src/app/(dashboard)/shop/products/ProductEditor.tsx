@@ -24,6 +24,7 @@ import { useRouter } from 'next/navigation';
 import { useState, useTransition, type ReactNode } from 'react';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { PhotoPicker } from '@/components/PhotoPicker';
+import { useUnsavedChanges } from '@/components/useUnsavedChanges';
 import { deleteProductAction, saveProductAction } from './actions';
 import { StockAdjuster } from './StockAdjuster';
 import styles from './products.module.css';
@@ -93,6 +94,8 @@ interface Props {
 export function ProductEditor({ id, initial, images, stock = {} }: Props) {
   const router = useRouter();
   const [product, setProduct] = useState(() => ({ ...initial, variants: syncVariants(initial.options, initial.variants) }));
+  // Each save remounts the editor (keyed by updatedAt), so the starting values are the saved ones.
+  useUnsavedChanges(() => product);
   const [errors, setErrors] = useState<Partial<Record<string, string>>>({});
   const [slugEdited, setSlugEdited] = useState(Boolean(id));
   const [pending, startTransition] = useTransition();

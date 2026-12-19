@@ -289,6 +289,7 @@ after it's set up. Until then they're only printed in the deploy's logs.
 
 - Add a "Where it lives" section to the client's README (repo, Vercel team and project,
   domain, date; no secrets), commit it on `preview`, and merge it into `main`.
-- Add the client's staff under **Users** in the admin.
-- There's no "forgot password" yet (it needs an email service), so resets go through
-  you: remove the user and add them again.
+- Add the client's staff under **Users** in the admin. Each can change their own password
+  there once signed in.
+- There's no "forgot password" yet, so a forgotten password goes through you: remove the
+  user and add them again.

@@ -1,7 +1,9 @@
-import { desc, getDb, schema } from '@site-templates/db';
-import { CardGrid, Container, EmptyState, Heading, Stack, Text } from '@swargo/design-system';
+import { count, desc, getDb, pageCount, pageOffset, schema } from '@site-templates/db';
+import { CardGrid, Container, EmptyState, Heading, Pagination, Stack, Text } from '@swargo/design-system';
 import { ImageIcon } from '@swargo/design-system/icons/ImageIcon';
 import type { Metadata } from 'next';
+import Link from 'next/link';
+import { listHref } from '@/lib/list-href';
 import { storageMode } from '@/lib/media';
 import { requireUser } from '@/lib/session';
 import { MediaItem } from './MediaItem';
@@ -9,10 +11,19 @@ import { MediaUploader } from './MediaUploader';
 
 export const metadata: Metadata = { title: 'Media' };
 
-export default async function MediaPage() {
+/** Images per page: a few rows of the grid. */
+const PAGE_SIZE = 48;
+
+export default async function MediaPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   await requireUser();
+  const page = Math.max(1, Number((await searchParams).page) || 1);
   const { id, url, alt, size, width, height, createdAt } = schema.media;
-  const items = await getDb().select({ id, url, alt, size, width, height }).from(schema.media).orderBy(desc(createdAt));
+  const db = getDb();
+  const [items, [total]] = await Promise.all([
+    db.select({ id, url, alt, size, width, height }).from(schema.media).orderBy(desc(createdAt), desc(id)).limit(PAGE_SIZE).offset(pageOffset(page, PAGE_SIZE)),
+    db.select({ n: count() }).from(schema.media),
+  ]);
+  const pages = pageCount(total?.n ?? 0, PAGE_SIZE);
   const mode = storageMode();
 
   return (
@@ -28,7 +39,7 @@ export default async function MediaPage() {
           </Text>
         </Stack>
         <MediaUploader mode={mode} />
-        {items.length === 0 ? (
+        {items.length === 0 && page === 1 ? (
           <EmptyState icon={ImageIcon} title="No images yet" description="Upload one above to get started." bordered />
         ) : (
           <CardGrid size="sm" label="Images">
@@ -37,6 +48,7 @@ export default async function MediaPage() {
             ))}
           </CardGrid>
         )}
+        {pages > 1 && <Pagination page={page} pageCount={pages} getHref={(p) => listHref('/media', { page: p > 1 ? p : undefined })} linkAs={Link} label="Media pages" />}
       </Stack>
     </Container>
   );

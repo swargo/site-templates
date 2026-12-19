@@ -1,4 +1,4 @@
-import { validate, type FieldErrors } from '@site-templates/shared/validation';
+import { validate, type DeleteResult, type FieldErrors, type SaveResult as Result } from '@site-templates/shared/validation';
 import {
   and,
   asc,
@@ -30,10 +30,6 @@ import { dayBounds, fromMinutes, toMinutes, zonedIso } from './time';
  */
 
 const { bookingSettings, bookings, services, staff, staffHours, staffServices, timeOff, media, user } = schema;
-
-type Result<S extends Parameters<typeof validate>[0]> = { ok: true; id: string } | { ok: false; errors: FieldErrors<S> };
-/** A delete that can be refused (the thing is still in use), with the reason. */
-export type DeleteResult = { ok: true } | { ok: false; error: string };
 
 // ── Services ─────────────────────────────────────────────────────────────────────
 

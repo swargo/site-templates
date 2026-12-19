@@ -9,3 +9,6 @@ export const newUserSchema = z.object({ name: field.name, email: field.email, pa
 
 /** Only checks something was typed: the password rules may have changed since it was set. */
 export const signInSchema = z.object({ email: field.email, password: field.password });
+
+/** Changing your own password: the current one (only checked against the account), and a new one that meets the rules. */
+export const changePasswordSchema = z.object({ currentPassword: field.password, newPassword: field.newPassword });

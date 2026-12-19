@@ -10,7 +10,8 @@
     "./format": "./src/format.ts",
     "./schema": "./src/schema.ts",
     "./time": "./src/time.ts",
-    "./slot-picker": "./src/SlotPicker.tsx"
+    "./slot-picker": "./src/SlotPicker.tsx",
+    "./ics": "./src/ics.ts"
   },
   "scripts": {
     "seed": "tsx scripts/seed.ts",

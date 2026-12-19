@@ -15,7 +15,7 @@ import {
   uniqueViolation,
   type SQL,
 } from '@site-templates/db';
-import { validate, type FieldErrors } from '@site-templates/shared/validation';
+import { validate, type DeleteResult, type SaveResult as Result } from '@site-templates/shared/validation';
 import { live, scheduled } from './conditions';
 import { cleanBody, readingTime } from './html';
 import { authorSchema, categorySchema, postSchema, type AuthorInput, type CategoryInput, type PostInput } from './schema';
@@ -24,10 +24,6 @@ import { authorSchema, categorySchema, postSchema, type AuthorInput, type Catego
 
 const { posts, authors, categories, media, user } = schema;
 const PAGE_SIZE = 25;
-
-type Result<S extends Parameters<typeof validate>[0]> = { ok: true; id: string } | { ok: false; errors: FieldErrors<S> };
-/** A delete that can be refused (the thing is still in use), with the reason. */
-export type DeleteResult = { ok: true } | { ok: false; error: string };
 
 // ── Posts ─────────────────────────────────────────────────────────────────────────
 

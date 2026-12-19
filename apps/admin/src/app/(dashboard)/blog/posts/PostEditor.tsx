@@ -22,6 +22,7 @@ import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { PhotoChoice } from '@/components/PhotoChoice';
 import type { LibraryImage } from '@/components/PhotoPicker';
 import { useFormState } from '@/components/useFormState';
+import { useUnsavedChanges } from '@/components/useUnsavedChanges';
 import { deletePostAction, previewUrlAction, savePostAction } from './actions';
 import { RichTextEditor, type RichTextHandle } from './RichTextEditor';
 import { STATE_BADGE } from './state';
@@ -63,6 +64,10 @@ export function PostEditor({ id, initial, cover: initialCover, authors, categori
   const [pending, startTransition] = useTransition();
 
   const values = (): PostInput => ({ ...post, body: body.current?.getHTML() ?? post.body });
+  // The editor writes the HTML its own way, so the body counts as changed once it's typed in
+  // (not by comparing HTML).
+  const bodyEdited = useRef(false);
+  useUnsavedChanges(() => ({ ...post, body: bodyEdited.current }));
   const state = postState(post.status, post.publishedAt || null);
 
   /** Saves; resolves to the post's id, or undefined if there were errors. */
@@ -204,14 +209,15 @@ export function PostEditor({ id, initial, cover: initialCover, authors, categori
               initialHtml={initial.body}
               invalid={Boolean(errors.body)}
               // Clear the body's error on typing; the HTML itself is read when saving.
-              onInput={() =>
+              onInput={() => {
+                bodyEdited.current = true;
                 setErrors((e) => {
                   if (!('body' in e)) return e;
                   const next = { ...e };
                   delete next.body;
                   return next;
-                })
-              }
+                });
+              }}
             />
           </Field>
           <Field label="Excerpt" hint="A sentence or two for post cards and search results." error={errors.excerpt}>

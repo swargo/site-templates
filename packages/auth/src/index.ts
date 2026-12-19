@@ -4,7 +4,7 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { nextCookies } from 'better-auth/next-js';
 import { rules, validateOrThrow, type z } from '@site-templates/shared/validation';
 import { ADMIN } from '@site-templates/site-kit/features';
-import client from '../../../client.config';
+import { clientConfig as client } from '@site-templates/site-kit/config';
 import { newUserSchema } from './schema';
 import { appSecret } from './secret';
 

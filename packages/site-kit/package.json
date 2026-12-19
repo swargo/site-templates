@@ -7,6 +7,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./client-config": "./src/client-config.ts",
+    "./config": "./src/config.ts",
     "./features": "./src/features.ts",
     "./links": "./src/links.tsx",
     "./postcss": "./postcss.mjs",

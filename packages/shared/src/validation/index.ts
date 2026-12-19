@@ -2,6 +2,6 @@ export { asText, field, money, optional, passwordHint, requiredText, wholeNumber
 export { centsToInput, formatPhone, formatPostalCode, isUuid, slugify } from './format';
 export { inputProps } from './input-props';
 export { rules } from './rules';
-export { validate, validateOrThrow, type FieldErrors } from './validate';
+export { typedValues, validate, validateOrThrow, type DeleteResult, type FieldErrors, type SaveResult } from './validate';
 /** Zod, for combining fields into a form's schema: z.object({ email: field.email }). */
 export { z } from 'zod';

@@ -13,6 +13,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 import { user } from './auth';
+import { createdAt, id, updatedAt } from './columns';
 import { media } from './media';
 
 /*
@@ -25,14 +26,6 @@ import { media } from './media';
  *   bought, so editing or archiving a product never changes a past order.
  */
 export const shop = pgSchema('shop');
-
-const id = () => uuid('id').primaryKey().defaultRandom();
-const createdAt = () => timestamp('created_at', { withTimezone: true }).defaultNow().notNull();
-const updatedAt = () =>
-  timestamp('updated_at', { withTimezone: true })
-    .defaultNow()
-    .$onUpdate(() => new Date())
-    .notNull();
 
 // ── Catalog ────────────────────────────────────────────────────────────────────────
 
