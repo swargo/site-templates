@@ -1,17 +1,14 @@
 import type { Metadata } from 'next';
+import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import { PostList } from '@/components/PostList';
 import { cms } from '@/lib/cms';
 
-export const revalidate = 300;
-
-async function getCategory(slug: string) {
-  return (await cms.listCategories()).find((c) => c.slug === slug);
-}
+const getCategory = cache((slug: string) => cms.getCategory(slug));
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const category = await getCategory((await params).slug);
-  return category ? { title: category.name } : {};
+  return category ? { title: category.name, description: category.description } : {};
 }
 
 export default async function CategoryPage({
@@ -28,6 +25,7 @@ export default async function CategoryPage({
   return (
     <PostList
       title={category.name}
+      description={category.description}
       category={slug}
       page={page}
       getHref={(n) => (n === 1 ? `/categories/${slug}` : `/categories/${slug}?page=${n}`)}

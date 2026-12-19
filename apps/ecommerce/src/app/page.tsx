@@ -1,11 +1,11 @@
 import { ButtonLink, TextLink } from '@site-templates/site-kit/links';
-import { Container, Heading, Stack, Text } from '@swargo/design-system';
+import { Container, Heading, Stack } from '@swargo/design-system';
 import { ProductGrid } from '@/components/ProductGrid';
-import { catalog } from '@/lib/catalog';
+import { getProducts } from '@/lib/catalog';
 import { site } from '@/site.config';
 
 export default async function HomePage() {
-  const products = await catalog.list();
+  const { products } = await getProducts({ pageSize: 3 });
   return (
     <>
       <Container as="section" paddingBlock={{ smui: 12, lgui: 20 }} background="surface">
@@ -26,7 +26,7 @@ export default async function HomePage() {
             </Heading>
             <TextLink href="/products">View all</TextLink>
           </Stack>
-          <ProductGrid products={products.slice(0, 3)} label="New arrivals" priorityRow />
+          <ProductGrid products={products} label="New arrivals" priorityRow />
         </Stack>
       </Container>
     </>

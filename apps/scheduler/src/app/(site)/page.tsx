@@ -1,10 +1,14 @@
+import { listServices } from '@site-templates/booking';
+import { formatDuration, formatPrice } from '@site-templates/booking/format';
 import { ButtonLink, TextLink } from '@site-templates/site-kit/links';
 import { Card, CardGrid, Container, Heading, Stack, Text } from '@swargo/design-system';
-import { services } from '@/lib/services';
-import { formatPrice } from '@/lib/format';
+import { connection } from 'next/server';
 import { site } from '@/site.config';
 
-export default function HomePage() {
+export default async function HomePage() {
+  // Rendered on each request: the services come from the database.
+  await connection();
+  const services = await listServices();
   return (
     <>
       <Container as="section" paddingBlock={{ smui: 12, lgui: 20 }} background="surface">
@@ -16,7 +20,7 @@ export default function HomePage() {
             {site.description}
           </Text>
           <ButtonLink href="/book" size="lg">
-            Book a session
+            Book an appointment
           </ButtonLink>
         </Stack>
       </Container>
@@ -32,7 +36,7 @@ export default function HomePage() {
                 key={service.id}
                 headingLevel={3}
                 title={service.name}
-                description={`${service.durationMinutes} min · ${formatPrice(service.price)}`}
+                description={`${formatDuration(service.durationMinutes)} · ${formatPrice(service.price)}`}
                 footer={<TextLink href={`/book?service=${service.id}`}>Book {service.name.toLowerCase()}</TextLink>}
               >
                 <Text>{service.description}</Text>

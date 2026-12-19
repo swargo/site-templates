@@ -1,0 +1,27 @@
+{
+  "name": "@site-templates/blog-cms",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The blog's server logic, shared by the blog and the admin: posts, authors, categories and previews",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts"
+  },
+  "scripts": {
+    "seed": "tsx scripts/seed.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@site-templates/auth": "*",
+    "@site-templates/db": "*",
+    "@site-templates/shared": "*",
+    "@site-templates/site-kit": "*",
+    "sanitize-html": "^2.19.0",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@types/sanitize-html": "^2.16.2",
+    "tsx": "^4.23.16"
+  }
+}

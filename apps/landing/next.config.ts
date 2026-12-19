@@ -1,4 +1,4 @@
-import { loadRootEnv } from '@site-templates/db/load-env';
+import { loadRootEnv, workspacePackages } from '@site-templates/db/load-env';
 import { ADMIN, FEATURES } from '@site-templates/site-kit/features';
 import type { NextConfig } from 'next';
 import client from '../../client.config';
@@ -17,8 +17,9 @@ const localApps = Object.fromEntries([
 loadRootEnv();
 
 const nextConfig: NextConfig = {
-  // Shared workspace code is published as TypeScript source, so Next compiles it.
-  transpilePackages: ['@site-templates/site-kit'],
+  // The repo's packages are TypeScript source, so Next compiles them: all it uses, found
+  // through package.json (create-client removes unused ones there).
+  transpilePackages: workspacePackages(),
   async rewrites() {
     if (process.env.VERCEL) return [];
     return [

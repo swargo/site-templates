@@ -1,0 +1,16 @@
+{
+  "name": "@site-templates/email",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Sends email through Resend (logs instead when RESEND_API_KEY isn't set)",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "server-only": "^0.0.1"
+  }
+}

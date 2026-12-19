@@ -1,8 +1,12 @@
 'use client';
 
+import { inputProps } from '@site-templates/shared/validation';
+import { useFormValidation } from '@site-templates/shared/validation/react';
 import { Button, Card, Field, Input, Media, Stack, Text, toast } from '@swargo/design-system';
 import Image from 'next/image';
 import { useState, useTransition } from 'react';
+import { altSchema } from '@/lib/media-types';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { deleteMedia, updateAlt } from './actions';
 
 interface MediaItemProps {
@@ -14,6 +18,7 @@ const kb = (bytes: number) => `${Math.round(bytes / 1024).toLocaleString('en-US'
 export function MediaItem({ item }: MediaItemProps) {
   const [alt, setAlt] = useState(item.alt);
   const [pending, startTransition] = useTransition();
+  const { errors, formProps } = useFormValidation(altSchema);
 
   return (
     <Card variant="outlined">
@@ -30,30 +35,31 @@ export function MediaItem({ item }: MediaItemProps) {
               toast({ title: 'Alt text saved', tone: 'success' });
             })
           }
+          {...formProps}
         >
           <Stack gap={3}>
-            <Field label="Alt text">
-              <Input value={alt} onChange={(e) => setAlt(e.target.value)} size="sm" />
+            <Field label="Alt text" error={errors.alt}>
+              <Input name="alt" value={alt} onChange={(e) => setAlt(e.target.value)} size="sm" {...inputProps.altText} />
             </Field>
             <Stack direction="row" gap={2} wrap>
               <Button type="submit" size="sm" variant="secondary" disabled={pending || alt === item.alt}>
                 Save
               </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="danger"
-                disabled={pending}
-                onClick={() => {
-                  if (!window.confirm('Delete this image? Pages using it will lose it.')) return;
-                  startTransition(async () => {
-                    await deleteMedia(item.id);
-                    toast({ title: 'Image deleted' });
-                  });
+              <ConfirmDialog
+                title="Delete this image?"
+                description="The file is deleted too. Pages using it will lose it."
+                confirmLabel="Delete"
+                onConfirm={async () => {
+                  const { error } = await deleteMedia(item.id);
+                  if (error) return error;
+                  toast({ title: 'Image deleted' });
                 }}
-              >
-                Delete
-              </Button>
+                trigger={
+                  <Button type="button" size="sm" variant="danger" disabled={pending}>
+                    Delete
+                  </Button>
+                }
+              />
             </Stack>
           </Stack>
         </form>

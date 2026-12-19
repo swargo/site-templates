@@ -2,7 +2,7 @@
   "name": "@site-templates/scheduler",
   "version": "0.0.0",
   "private": true,
-  "description": "Booking: services, date and time, details",
+  "description": "Booking: services, staff, date and time, details; customers manage their booking by link",
   "type": "module",
   "scripts": {
     "dev": "next dev --port 3001",
@@ -12,9 +12,11 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@site-templates/booking": "*",
     "@site-templates/db": "*",
+    "@site-templates/shared": "*",
     "@site-templates/site-kit": "*",
-    "@swargo/design-system": "^2.0.0",
+    "@swargo/design-system": "^2.3.1",
     "@vercel/analytics": "^2.0.1",
     "next": "^16.5.2",
     "react": "^19.3.1",

@@ -7,7 +7,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./schema": "./src/schema/index.ts",
-    "./load-env": "./load-env.mjs"
+    "./load-env": "./load-env.mjs",
+    "./env": "./src/env.ts"
   },
   "scripts": {
     "dev": "tsx scripts/dev-server.ts",

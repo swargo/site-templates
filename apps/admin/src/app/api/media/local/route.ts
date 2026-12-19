@@ -1,7 +1,17 @@
 import { getDb, schema } from '@site-templates/db';
 import { NextResponse } from 'next/server';
 import { basePath } from '@/base-path';
-import { ALLOWED_TYPES_TEXT, isImageType, MAX_IMAGE_BYTES, newLocalFileName, storageMode, TOO_BIG, writeLocalFile } from '@/lib/media';
+import {
+  ALLOWED_TYPES_TEXT,
+  altSchema,
+  isImageType,
+  MAX_IMAGE_BYTES,
+  newLocalFileName,
+  storageMode,
+  TOO_BIG,
+  writeLocalFile,
+} from '@/lib/media';
+import { validate } from '@site-templates/shared/validation';
 import { getCurrentUser } from '@/lib/session';
 
 /** Development-only uploads to <repo>/.data/uploads, used when no Blob store is connected. */
@@ -12,7 +22,8 @@ export async function POST(request: Request) {
 
   const form = await request.formData();
   const file = form.get('file');
-  const alt = String(form.get('alt') ?? '').trim();
+  const checked = validate(altSchema, form);
+  if (!checked.ok) return NextResponse.json({ error: checked.errors.alt }, { status: 400 });
   if (!(file instanceof File)) return NextResponse.json({ error: 'Choose an image.' }, { status: 400 });
   if (!isImageType(file.type)) return NextResponse.json({ error: `Use a ${ALLOWED_TYPES_TEXT} image.` }, { status: 400 });
   if (file.size > MAX_IMAGE_BYTES) return NextResponse.json({ error: TOO_BIG }, { status: 400 });
@@ -25,7 +36,7 @@ export async function POST(request: Request) {
     .values({
       url: `${basePath}/media-files/${name}`,
       pathname: name,
-      alt,
+      alt: checked.data.alt,
       contentType: file.type,
       size: file.size,
       width: Number(form.get('width')) || null,

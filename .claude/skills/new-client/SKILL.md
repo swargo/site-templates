@@ -126,12 +126,15 @@ Then in the new folder:
    variable names from the brand file, and list them in `brandFonts` under the brand key.
    Google Fonts: `next/font/google`; supplied files: `next/font/local` with the files in
    `packages/site-kit/src/fonts/`.
-3. `npm run typecheck && npm run lint`.
-4. Start it and look: run `npm run dev` in the background, wait for "Ready", then check
+3. **Form rules**: if the client is outside the US, or asked for different password rules,
+   change `packages/shared/src/validation/rules.ts` *of the client copy* (`country` sets
+   the phone and postal code formats). Ask only if their country isn't obvious.
+4. `npm run typecheck && npm run lint`.
+5. Start it and look: run `npm run dev` in the background, wait for "Ready", then check
    `/`, each feature's path and `/admin/login` return 200 (curl), and if a browser tool is
    available, screenshot the home page and one feature page so the user can see the brand.
    Stop only the dev server you started.
-5. `git init -b main`, `git add -A`, commit "Create the <name> site from site-templates".
+6. `git init -b main`, `git add -A`, commit "Create the <name> site from site-templates".
 
 ## 4. GitHub
 
@@ -156,8 +159,6 @@ client's apps under one domain; `vercel.json` tells it which app answers which p
    - `GITHUB_TOKEN`: **the user runs it** (`! npx vercel env add GITHUB_TOKEN production`, then
      `preview`) and pastes a classic token with only `read:packages`. Suggest a separate
      token per client, named after them, so one can be revoked alone.
-   - `ADMIN_PASSWORD` (only with booking, until phase 4): generate like the auth secret, and
-     tell the user it's in Vercel's settings if they need it.
 4. **Database and image storage**: the user does these in the dashboard (they're
    marketplace setups with terms to accept). Give them the steps and wait:
    Vercel → the project → **Storage** → **Create Database → Neon**:
@@ -174,7 +175,21 @@ client's apps under one domain; `vercel.json` tells it which app answers which p
    Then **Create → Blob** with **public** access (the admin uploads public images), connected
    to all environments. Confirm with `npx vercel env ls` that `DATABASE_URL` and
    `BLOB_STORE_ID` now exist.
-5. Deploy: `npx vercel deploy --prod`. The admin's build creates the database tables. If it
+5. **Stripe** (only with the shop). The user does these in the client's Stripe dashboard;
+   give them the steps from the guide's step 4 ("Stripe") and wait:
+   - **Settings → Tax**: head office address and default tax code, in live **and** test
+     mode; registrations where the client collects sales tax. Checkout fails without the
+     address.
+   - `STRIPE_SECRET_KEY`: **the user adds it** (`! npx vercel env add STRIPE_SECRET_KEY
+     production` with the live `sk_live_…` key, then `preview` with the test `sk_test_…`
+     key). Never ask for keys in chat.
+   - **Webhook** endpoint in live mode: `https://<slug>.vercel.app/shop/api/stripe/webhook`,
+     events `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
+     `checkout.session.async_payment_failed`, `checkout.session.expired`,
+     `charge.refunded`. The user adds its signing secret as `STRIPE_WEBHOOK_SECRET` for
+     `production` the same way.
+   - **Settings → Customer emails → Successful payments** on, for receipts.
+6. Deploy: `npx vercel deploy --prod`. The admin's build creates the database tables. If it
    fails, read the build log (`npx vercel inspect <url> --logs`) and fix.
 
 ## 6. First admin login
@@ -195,6 +210,9 @@ place of the values the Neon integration adds. So the user copies it from Neon:
 Afterwards, **delete `.env.local`** (`rm .env.local`) and explain why: while it's there,
 everything run locally uses the client's live database. Then check
 `https://<slug>.vercel.app/admin` shows the sign-in page and the login works.
+With the shop: ask them to add the client's shipping rates in **Shop → Settings** (checkout
+needs at least one), and to test a purchase locally with the test key (README: "Checkout
+locally"). On previews, orders stay pending: Stripe's webhook can't reach private previews.
 
 ## 7. The preview branch
 
@@ -226,7 +244,14 @@ data at its first deploy), then go live by merging `preview` into `main`.
 After confirmation: `npx vercel domains add <domain> <slug>` and `www.<domain>`. Show the DNS
 records Vercel asks for and who has to add them (whoever manages the domain). Then update
 the production `BETTER_AUTH_URL` to the domain the site will use (`npx vercel env rm` then
-`add`) and redeploy. Sign-in breaks on the new domain until that's done.
+`add`) and redeploy. Sign-in breaks on the new domain until that's done. With the shop, the
+user also changes the Stripe webhook endpoint's URL to the domain.
+
+With booking, emails come next (the guide's step 8, "Booking emails"). The user does it:
+Resend → add and verify the domain (DNS records), create a **Sending access** key for it,
+then `! npx vercel env add RESEND_API_KEY production` and `EMAIL_FROM` (e.g.
+`Acme Ceramics <bookings@acmeceramics.com>`), **production only**, so previews never email
+real customers. Redeploy. Without a domain, say emails are only logged until there is one.
 
 ## 9. Wrap up
 
@@ -234,4 +259,4 @@ the production `BETTER_AUTH_URL` to the domain the site will use (`npx vercel en
    project, domain, and the date. No secrets. Commit it on `preview`, push, then merge
    `preview` into `main` and push (after confirmation): the first run of their workflow.
 2. Report: the live URL, the admin URL, what's done, and anything left for the user (DNS
-   records, sharing the admin login privately, Stripe once phase 2 exists).
+   records, sharing the admin login privately, Stripe steps they haven't finished).

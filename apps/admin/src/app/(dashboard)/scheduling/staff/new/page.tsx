@@ -1,0 +1,29 @@
+import { getSettings, listServiceOptions } from '@site-templates/booking';
+import { listUsers } from '@site-templates/db';
+import { Heading, Stack } from '@swargo/design-system';
+import type { Metadata } from 'next';
+import { requireUser } from '@/lib/session';
+import { StaffEditor } from '../StaffEditor';
+
+export const metadata: Metadata = { title: 'Add staff member' };
+
+/** Monday to Friday, 9 to 5: a starting point to edit. */
+const WEEKDAY_HOURS = [1, 2, 3, 4, 5].map((weekday) => ({ weekday, start: '09:00', end: '17:00' }));
+
+export default async function NewStaffPage() {
+  await requireUser();
+  const [services, users, settings] = await Promise.all([listServiceOptions(), listUsers(), getSettings()]);
+  return (
+    <Stack gap={8}>
+      <Heading level={1} size="3xl">
+        Add staff member
+      </Heading>
+      <StaffEditor
+        initial={{ name: '', bio: '', email: '', photoMediaId: '', userId: '', active: true, serviceIds: services.filter((s) => s.active).map((s) => s.id), hours: WEEKDAY_HOURS }}
+        services={services}
+        users={users}
+        timeZone={settings.timeZone}
+      />
+    </Stack>
+  );
+}

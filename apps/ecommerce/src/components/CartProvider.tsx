@@ -1,9 +1,11 @@
 'use client';
 
+import { shopConfig } from '@site-templates/shop/config';
 import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { CartLine } from '@/lib/types';
 
-const STORAGE_KEY = 'cart:v1';
+// v2: lines are variants (v1 carts, from the sample catalog, are left behind).
+const STORAGE_KEY = 'cart:v2';
 
 interface CartContextValue {
   lines: CartLine[];
@@ -11,16 +13,13 @@ interface CartContextValue {
   ready: boolean;
   count: number;
   subtotal: number;
-  add(line: Omit<CartLine, 'key'>): void;
-  setQuantity(key: string, quantity: number): void;
-  remove(key: string): void;
+  add(line: CartLine): void;
+  setQuantity(variantId: string, quantity: number): void;
+  remove(variantId: string): void;
   clear(): void;
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
-
-const lineKey = (line: Pick<CartLine, 'productId' | 'options'>) =>
-  [line.productId, ...line.options.map((o) => `${o.label}=${o.value}`)].join('|');
 
 /** The cart, kept in localStorage so it survives reloads without accounts or a database. */
 export function CartProvider({ children }: { children: ReactNode }) {
@@ -43,18 +42,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (ready) localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
   }, [lines, ready]);
 
-  const add = useCallback((line: Omit<CartLine, 'key'>) => {
-    const key = lineKey(line);
+  const add = useCallback((line: CartLine) => {
     setLines((current) => {
-      const existing = current.find((l) => l.key === key);
-      if (!existing) return [...current, { ...line, key }];
-      return current.map((l) => (l.key === key ? { ...l, quantity: Math.min(99, l.quantity + line.quantity) } : l));
+      const existing = current.find((l) => l.variantId === line.variantId);
+      if (!existing) return [...current, line];
+      return current.map((l) =>
+        l.variantId === line.variantId ? { ...l, quantity: Math.min(shopConfig.maxQuantity, l.quantity + line.quantity) } : l,
+      );
     });
   }, []);
-  const setQuantity = useCallback((key: string, quantity: number) => {
-    setLines((current) => current.map((l) => (l.key === key ? { ...l, quantity } : l)));
+  const setQuantity = useCallback((variantId: string, quantity: number) => {
+    setLines((current) => current.map((l) => (l.variantId === variantId ? { ...l, quantity } : l)));
   }, []);
-  const remove = useCallback((key: string) => setLines((current) => current.filter((l) => l.key !== key)), []);
+  const remove = useCallback((variantId: string) => setLines((current) => current.filter((l) => l.variantId !== variantId)), []);
   const clear = useCallback(() => setLines([]), []);
 
   const value = useMemo<CartContextValue>(

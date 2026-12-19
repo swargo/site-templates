@@ -4,8 +4,6 @@ import Link from 'next/link';
 import { cms } from '@/lib/cms';
 
 export const metadata: Metadata = { title: 'Authors' };
-export const revalidate = 300;
-
 export default async function AuthorsPage() {
   const authors = await cms.listAuthors();
   return (

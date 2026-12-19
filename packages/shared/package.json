@@ -1,0 +1,23 @@
+{
+  "name": "@site-templates/shared",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Code shared by every app, one folder per topic. validation: the site's form rules, field schemas and formatting, and a React hook that shows errors as people fill in a form",
+  "type": "module",
+  "exports": {
+    "./validation": "./src/validation/index.ts",
+    "./validation/react": "./src/validation/react.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4"
+  }
+}

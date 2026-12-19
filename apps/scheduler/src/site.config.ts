@@ -11,7 +11,7 @@ export const site = defineSite({
         title: 'Booking',
         links: [
           { label: 'Services', href: '/#services' },
-          { label: 'Book a session', href: '/book' },
+          { label: 'Book an appointment', href: '/book' },
         ],
       },
     ],

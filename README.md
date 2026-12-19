@@ -20,24 +20,67 @@ creates the copy, the GitHub repo and the Vercel project. To do it by hand, foll
 | [`apps/landing`](apps/landing) | localhost:3000 | `/` | Home page linking to the site's features. Locally it also serves every other app under its path, so localhost:3000 works like the live site |
 | [`apps/admin`](apps/admin) | localhost:3004/admin | `/admin` | The admin dashboard: sign-in, users, media library, and a section per feature |
 | [`apps/ecommerce`](apps/ecommerce) | localhost:3002/shop | `/shop` | Storefront: products, product pages with options, cart, checkout | <!-- feature:shop -->
-| [`apps/blog`](apps/blog) | localhost:3003/blog | `/blog` | Blog: posts, categories, authors, table of contents | <!-- feature:blog -->
-| [`apps/scheduler`](apps/scheduler) | localhost:3001/scheduler | `/scheduler` | Booking: service → date & time → details | <!-- feature:scheduling -->
-| [`packages/site-kit`](packages/site-kit) | | | Shared front-end wiring: root layout (brand, fonts, toasts), header/footer, `TextLink`/`ButtonLink`, client config |
+| [`apps/blog`](apps/blog) | localhost:3003/blog | `/blog` | Blog: posts, categories, authors, table of contents, previews | <!-- feature:blog -->
+| [`apps/scheduler`](apps/scheduler) | localhost:3001/scheduler | `/scheduler` | Booking: service → who → date & time → details, and each customer's private link to reschedule or cancel | <!-- feature:scheduling -->
+| [`packages/site-kit`](packages/site-kit) | | | Shared front-end wiring: root layout (brand, fonts, toasts), header/footer, `TextLink`/`ButtonLink`, client config, the request's origin (`./request`) |
 | [`packages/db`](packages/db) | | | The database: tables (Drizzle), connection, migrations, and the local development database |
 | [`packages/auth`](packages/auth) | | | Admin sign-in (Better Auth): users and sessions live in the client's own database |
+| [`packages/shop`](packages/shop) | | | The shop's server code, shared by the storefront and admin: catalog, cart pricing, stock, orders, Stripe checkout and webhook. `./schema` holds the admin's form rules | <!-- feature:shop -->
+| [`packages/blog-cms`](packages/blog-cms) | | | The blog's server code, shared by the blog and admin: posts, authors, categories, cleaning post HTML, preview links. `./schema` holds the admin's form rules | <!-- feature:blog -->
+| [`packages/booking`](packages/booking) | | | Booking's server code, shared by the scheduler and admin: services, staff and their hours, free times (`./availability`, with tests), bookings, the customer's manage link, booking emails. `./schema` holds the admin's form rules | <!-- feature:scheduling -->
+| [`packages/email`](packages/email) | | | Sends email through Resend (or prints it in the terminal when Resend isn't set up), with a simple branded layout |
+| [`packages/shared`](packages/shared) | | | Code every app can use, one folder per topic. `validation`: form rules, field checks and formatting (phone, ZIP code), and the hook that shows errors as people fill in forms |
 | [`client.config.ts`](client.config.ts) | | | The client's name, description, design-system brand and features |
 
 Next.js 16 and React 19, in an npm workspaces monorepo run by Turborepo.
 
+### Form validation
+
+Every form is checked twice with the same rules: in the browser as people fill it in (so
+mistakes show under each field straight away), and again in the server action, because a
+request can skip the browser. The rules live in one place,
+[`packages/shared/src/validation/rules.ts`](packages/shared/src/validation/rules.ts):
+lengths, password rules, and the country that sets the phone and ZIP/postal code formats.
+
+A form combines the shared fields into a schema in a file without server code, so both
+sides can import it:
+
+```ts
+// booking-schema.ts
+import { field, optional, z } from '@site-templates/shared/validation';
+export const detailsSchema = z.object({ name: field.name, email: field.email, phone: optional(field.phone) });
+```
+
+```tsx
+// The form (browser)
+const { errors, formProps } = useFormValidation(detailsSchema, { serverErrors: state.errors, format: ['phone'] });
+<form action={action} {...formProps}>
+  <Field label="Phone" error={errors.phone}>
+    <Input name="phone" {...inputProps.phone} />
+```
+
+```ts
+// The server action
+const checked = validate(detailsSchema, form);
+if (!checked.ok) return { errors: checked.errors };
+checked.data.phone; // tidied: "(555) 123-4567"
+```
+
+A new kind of field (a date of birth, say) goes in `fields.ts` so every form shares it, with
+its input attributes in `input-props.ts` (typecheck fails until both have it).
+
 ### Where things are going
 
-Built so far is **phase 1**: database, admin sign-in, users, media library. Next:
+Built so far:
 
+- **Phase 1:** database, admin sign-in, users, media library.
 - **Shop** (phase 2): products, variants and stock in our database, managed in the admin; Stripe Checkout for payment, with a webhook that records orders and reduces stock. <!-- feature:shop -->
-- **Blog** (phase 3): our own CMS: write, schedule and publish posts in the admin. <!-- feature:blog -->
-- **Scheduling** (phase 4): services, hours and bookings in the database, managed in the admin (replacing the scheduler's temporary `/scheduler/admin` calendar and its password). <!-- feature:scheduling -->
+- **Blog** (phase 3): our own CMS: write, schedule, preview and publish posts in the admin, with authors and categories. <!-- feature:blog -->
+- **Scheduling** (phase 4): services, staff, their hours and time off, and bookings in the database, managed in the admin; confirmation emails with a private link to reschedule or cancel; optional flexible scheduling. <!-- feature:scheduling -->
 
-Until then those parts run on built-in sample data.
+<!-- template-only -->
+Smaller follow-ups noted along the way are in [TODO.md](TODO.md).
+<!-- /template-only -->
 
 ## Running it locally
 
@@ -65,6 +108,31 @@ You need Node 22 or later and a GitHub token for the private design system packa
 
 Open **http://localhost:3000**. The admin is at http://localhost:3000/admin.
 
+<!-- feature:shop -->
+**Sample products:** `npm run db:seed` adds a few products and shipping rates to the
+local database (only the local one, and only while it has no products).
+
+**Checkout locally:** without a Stripe key, checkout goes straight to a demo "thank you"
+page. To try real (test) payments:
+
+1. Install the Stripe CLI once (with Homebrew: `brew install stripe/stripe-cli/stripe`; without:
+   download `stripe_<version>_mac-os_arm64.tar.gz` from
+   [its releases](https://github.com/stripe/stripe-cli/releases/latest), unpack it and move
+   `stripe` into a folder on your PATH, such as `~/.local/bin`), then `stripe login`.
+2. Put the **test** secret key in `.env.local`: `STRIPE_SECRET_KEY=sk_test_…`.
+3. While `npm run dev` runs, in another terminal (one line):
+
+   ```sh
+   stripe listen --events checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,checkout.session.expired,charge.refunded --forward-to localhost:3002/shop/api/stripe/webhook
+   ```
+
+   It prints a
+   `whsec_…` secret: add it to `.env.local` as `STRIPE_WEBHOOK_SECRET`, then restart
+   `npm run dev`. Keep `stripe listen` running while you test.
+4. Pay with the test card `4242 4242 4242 4242` (any future date, any CVC). The order shows
+   in the admin under **Shop → Orders**.
+<!-- /feature:shop -->
+
 **The local database** is real Postgres, downloaded by npm (no Docker or installs). `npm run
 dev` starts it; its data lives in `.data/` (git-ignored) and survives restarts. Delete
 `.data/` to start over. To work against a client's real database instead, put their
@@ -85,6 +153,8 @@ npm run typecheck
 npm run check           # is this site's configuration complete?
 
 npm run create-admin    # add an admin login (asks for name, email, password)
+npm run db:seed         # sample products, posts, services, staff and bookings (local database only)
+npm test                # unit tests (booking's free-time rules)
 npm run db:migrate      # apply database changes (the admin's Vercel build does this too)
 npm run db:generate     # after changing tables in packages/db/src/schema: write a migration
 npm run db:studio       # browse the database in your browser (Drizzle Studio)
@@ -117,7 +187,7 @@ needs a redeploy.
 | `BETTER_AUTH_URL` | live (production only) | The site's public URL. Unset on previews, so sign-in uses each preview's own address |
 | `BLOB_STORE_ID`, `BLOB_WEBHOOK_PUBLIC_KEY` | live | Image uploads. Set by Vercel when a Blob store is connected; uploads sign in with the deployment's Vercel identity, so there's no token to manage |
 | `GITHUB_TOKEN` | always | Installs the private design system |
-| `ADMIN_PASSWORD` | until phase 4 | The scheduler's temporary admin calendar | <!-- feature:scheduling -->
+| `RESEND_API_KEY`, `EMAIL_FROM` | live (production) | Booking emails, through Resend. Unset: emails are printed in the terminal (or the deploy's logs) instead | <!-- feature:scheduling -->
 
 ## How it fits together
 
@@ -164,15 +234,52 @@ run on `npm run dev` locally and before each admin build on Vercel.
 no public sign-up. Every image needs alt text. Deleting an image also deletes the file.
 
 <!-- feature:shop -->
-**Ecommerce**: the cart is kept in the browser. Checkout re-prices every line on the
-server, so prices in the browser are never trusted.
+**Ecommerce**: products come from the database; product pages refresh at most a minute
+after an admin edit. The cart is kept in the browser (variant ids and quantities only);
+checkout re-prices every line from the database, so prices in the browser are never
+trusted. An order is saved as *pending* when checkout starts, and is marked paid (reducing stock)
+by Stripe's webhook, or by the thank-you page when the customer returns, whichever is first. If two people buy the last one at once, the second order
+is still paid but flagged **Needs attention** in the admin, to restock or refund. Prices
+are stored in cents. Sales tax is Stripe Tax; shipping rates are set in the admin.
+
+**Shop admin**: Products (options like Size and Color make the variants, each with its own
+price, SKU and stock; stock changes after creation go through **Adjust**, with a reason,
+and show in the product's stock history), Orders (mark shipped with a tracking number;
+refunds are made in Stripe) and Settings (shipping rates, countries shipped to). A product
+that's been ordered can't be deleted: archive it.
 <!-- /feature:shop -->
 
 <!-- feature:blog -->
-**Blog**: pages are static and refresh every 5 minutes.
+**Blog**: posts are written in the admin under **Blog**, in a rich text editor (headings,
+links, lists, quotes, code and photos from the media library) that looks like the blog.
+Before a body is saved it's cleaned down to the HTML the editor makes, so pasted scripts
+or styles never reach the site. A post is a draft, or published with a publish date: a
+future date schedules it, with nothing to run at that time. **Preview** opens a draft or
+scheduled post on the real blog through a signed link that shows only that post, for an
+hour. Blog pages cache the database for a minute, so edits and
+scheduled posts show up within that minute. Authors (optionally linked to an admin login,
+so their new posts start with them as the author) and categories are managed there too;
+ones with posts can't be deleted. `npm run db:seed` adds sample authors, categories and
+posts locally.
 <!-- /feature:blog -->
 
 <!-- feature:scheduling -->
-**Scheduler**: booking times are re-checked on the server before a booking is saved.
-Bookings are kept in memory until phase 4 (they reset when the server restarts).
+**Booking**: set up in the admin under **Booking**: **Services** (length, price, who
+offers them), **Staff** (each person's weekly hours, breaks and time off; a one-person
+business has one), and **Settings** (time zone, how far apart start times are, notice,
+how far ahead, the cancellation cut-off). Customers pick a service, then a person or
+"anyone available", then a free time. Times are worked out in
+[`packages/booking/src/availability.ts`](packages/booking/src/availability.ts) and checked
+again when the booking is saved; the database itself refuses two bookings for one person at
+the same time, so two customers can't take the same slot.
+
+**Flexible scheduling** (a setting) keeps each person's day packed: an empty day is open,
+but once it has a booking only times right before or after existing bookings are offered,
+within an allowed gap (e.g. 30 minutes). Bookings added in the admin can go anywhere.
+
+Customers get an email with a private link to reschedule or cancel, until the cut-off
+(e.g. 24 hours before). The staff member and the notice address in Settings get an email
+for each new booking, change and cancellation. Staff can add bookings by hand (phone
+calls), move them and cancel them in the admin, optionally emailing the customer.
+`npm run db:seed` adds sample services, staff and bookings locally.
 <!-- /feature:scheduling -->

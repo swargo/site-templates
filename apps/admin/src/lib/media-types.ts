@@ -1,5 +1,10 @@
 /** Upload rules shared by the browser (MediaUploader) and the server. No server-only code. */
 
+import { field, z } from '@site-templates/shared/validation';
+
+/** The alt text form field. */
+export const altSchema = z.object({ alt: field.altText });
+
 /** Accepted image types and the extension each is saved with. */
 export const EXTENSIONS = {
   'image/jpeg': 'jpg',

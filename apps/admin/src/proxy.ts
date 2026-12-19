@@ -15,5 +15,5 @@ export function proxy(request: NextRequest) {
   return NextResponse.redirect(url);
 }
 
-// media-files: development uploads, public like Blob URLs (and fetched by next/image without cookies).
-export const config = { matcher: ['/((?!_next/static|_next/image|favicon.ico|icon.svg|media-files/).*)'] };
+// media-files: development uploads, public like the Blob URLs they stand in for.
+export const config = { matcher: ['/((?!_next/static|favicon.ico|icon.svg|media-files/).*)'] };

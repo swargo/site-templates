@@ -6,6 +6,7 @@
  * (Vercel won't pull it: it's sensitive), run this, then delete .env.local.
  */
 import { loadRootEnv } from '@site-templates/db/load-env';
+import { passwordHint } from '@site-templates/shared/validation';
 import { createInterface } from 'node:readline/promises';
 
 loadRootEnv();
@@ -21,7 +22,7 @@ async function ask(question: string) {
 }
 const name = await ask('Name: ');
 const email = await ask('Email: ');
-const password = await ask('Password (12+ characters): ');
+const password = await ask(`Password (${passwordHint.replace(/\.$/, '')}): `);
 rl.close();
 
 try {

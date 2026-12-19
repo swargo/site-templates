@@ -1,0 +1,56 @@
+.editor {
+  overflow: hidden;
+  border: var(--ds-border-width) solid var(--ds-color-border-strong);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-color-background);
+}
+
+.editor:focus-within {
+  outline: var(--ds-border-width-2) solid var(--ds-color-focus);
+  outline-offset: var(--ds-border-width);
+}
+
+.editor[data-invalid] {
+  border-color: var(--ds-color-danger);
+}
+
+.toolbar {
+  position: sticky;
+  z-index: var(--ds-z-sticky);
+  inset-block-start: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-1);
+  padding: var(--ds-space-2);
+  background: var(--ds-color-surface);
+  border-block-end: var(--ds-border-width) solid var(--ds-color-border);
+}
+
+.group:not(:last-child) {
+  padding-inline-end: var(--ds-space-1);
+  border-inline-end: var(--ds-border-width) solid var(--ds-color-border);
+}
+
+.tool[aria-pressed='true'] {
+  background: var(--ds-color-primary-subtle);
+  color: var(--ds-color-primary-text);
+}
+
+.content {
+  min-height: calc(var(--ds-space-24) * 3);
+  padding: var(--ds-space-5);
+  outline: none;
+}
+
+/* The placeholder, while the post is empty. */
+.content :global(p.is-editor-empty:first-child)::before {
+  content: attr(data-placeholder);
+  float: inline-start;
+  height: 0;
+  color: var(--ds-color-text-subtle);
+  pointer-events: none;
+}
+
+.content :global(img.ProseMirror-selectednode) {
+  outline: var(--ds-border-width-2) solid var(--ds-color-primary);
+}

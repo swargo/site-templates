@@ -1,0 +1,25 @@
+.photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--ds-space-24) + var(--ds-space-8)), 1fr));
+  gap: var(--ds-space-4);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.pick {
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: var(--ds-border-width-2) solid transparent;
+  border-radius: var(--ds-radius-md);
+}
+
+.pick[aria-pressed='true'] {
+  border-color: var(--ds-color-primary);
+}
+
+.pick:focus-visible {
+  outline: var(--ds-border-width-2) solid var(--ds-color-focus);
+  outline-offset: var(--ds-space-1);
+}

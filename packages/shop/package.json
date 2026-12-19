@@ -1,0 +1,28 @@
+{
+  "name": "@site-templates/shop",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The shop's server logic, shared by the storefront and the admin: catalog, cart pricing, stock, orders and Stripe",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./config": "./src/config.ts",
+    "./money": "./src/money.ts",
+    "./product": "./src/product.ts",
+    "./schema": "./src/schema.ts"
+  },
+  "scripts": {
+    "seed": "tsx scripts/seed.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@site-templates/db": "*",
+    "@site-templates/shared": "*",
+    "@site-templates/site-kit": "*",
+    "server-only": "^0.0.1",
+    "stripe": "^23.4.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16"
+  }
+}
