@@ -103,6 +103,11 @@ response.
 - Build from `@swargo/design-system` components (installed from GitHub Packages; needs
   `GITHUB_TOKEN`). App CSS goes in CSS Modules using only `var(--ds-*)` tokens and the
   `--smui`/`--lgui` breakpoints: Stylelint enforces it.
+- Components live in a folder of their own name: `<Name>/<Name>.tsx`, its
+  `<Name>.module.css`, and an `index.ts` re-export. Ones used by a single section sit next
+  to its pages in `_components/` (the `_` keeps the folder out of routing), at the level
+  shared by everything that uses them; ones used across sections go in `src/components/`.
+  A page's own styles are `page.module.css`. Hooks go in `src/hooks/`.
 - A fix that belongs in a shared component goes in the design system repo
   (`~/Documents/Repos/design-system`, with a changeset), not here. The owner releases it,
   then this repo updates the package.

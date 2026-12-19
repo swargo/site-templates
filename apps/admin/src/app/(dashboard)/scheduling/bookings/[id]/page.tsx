@@ -7,9 +7,9 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { formatDate } from '@/lib/format';
 import { allowOnly, requireScheduling } from '@/lib/session';
-import { BookingStatus } from '../../BookingStatus';
-import { BookingActions } from './BookingActions';
-import styles from './booking.module.css';
+import { BookingStatus } from '../../_components/BookingStatus';
+import { BookingActions } from './_components/BookingActions';
+import styles from './page.module.css';
 
 export const metadata: Metadata = { title: 'Booking' };
 

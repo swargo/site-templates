@@ -4,7 +4,7 @@ import { Heading, Stack } from '@swargo/design-system';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { allowOnly, onlyOwn, requireBlog } from '@/lib/session';
-import { PostEditor } from '../PostEditor';
+import { PostEditor } from '../_components/PostEditor';
 
 export const metadata: Metadata = { title: 'Edit post' };
 

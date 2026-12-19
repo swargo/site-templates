@@ -2,7 +2,7 @@ import { getSettings } from '@site-templates/booking';
 import { Heading, Stack } from '@swargo/design-system';
 import type { Metadata } from 'next';
 import { requireAdmin } from '@/lib/session';
-import { SettingsForm } from './SettingsForm';
+import { SettingsForm } from './_components/SettingsForm';
 
 export const metadata: Metadata = { title: 'Booking settings' };
 

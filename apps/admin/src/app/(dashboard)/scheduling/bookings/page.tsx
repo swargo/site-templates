@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { ListFilters } from '@/components/ListFilters';
 import { listHref } from '@/lib/list-href';
 import { requireScheduling } from '@/lib/session';
-import { BookingStatus } from '../BookingStatus';
+import { BookingStatus } from '../_components/BookingStatus';
 
 export const metadata: Metadata = { title: 'Bookings' };
 

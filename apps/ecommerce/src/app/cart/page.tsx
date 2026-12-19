@@ -1,6 +1,6 @@
 import { Container, Heading, Stack } from '@swargo/design-system';
 import type { Metadata } from 'next';
-import { CartView } from './CartView';
+import { CartView } from './_components/CartView';
 
 export const metadata: Metadata = { title: 'Cart' };
 

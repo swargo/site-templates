@@ -24,7 +24,7 @@ export async function saveBlobMedia(input: { url: string; alt: string; width?: n
     height: input.height || null,
     uploadedBy: user.id,
   });
-  revalidatePath('/media');
+  // No revalidatePath: the uploader refreshes the page once after a batch, not per image.
 }
 
 export async function updateAlt(id: string, alt: string) {

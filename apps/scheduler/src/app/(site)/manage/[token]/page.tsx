@@ -6,7 +6,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import { basePath } from '@/base-path';
-import { ManageBooking } from './ManageBooking';
+import { ManageBooking } from './_components/ManageBooking';
 
 // A private page: only reachable from the customer's link.
 export const metadata: Metadata = { title: 'Your booking', robots: { index: false, follow: false } };

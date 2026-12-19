@@ -1,7 +1,7 @@
 import { Heading, Stack } from '@swargo/design-system';
 import type { Metadata } from 'next';
 import { requireArea } from '@/lib/session';
-import { emptyProduct, ProductEditor } from '../ProductEditor';
+import { emptyProduct, ProductEditor } from '../_components/ProductEditor';
 
 export const metadata: Metadata = { title: 'Add product' };
 

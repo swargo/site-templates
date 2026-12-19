@@ -6,8 +6,8 @@ import Link from 'next/link';
 import { listHref } from '@/lib/list-href';
 import { storageMode } from '@/lib/media';
 import { requireUser } from '@/lib/session';
-import { MediaItem } from './MediaItem';
-import { MediaUploader } from './MediaUploader';
+import { MediaItem } from './_components/MediaItem';
+import { MediaUploader } from './_components/MediaUploader';
 
 export const metadata: Metadata = { title: 'Media' };
 

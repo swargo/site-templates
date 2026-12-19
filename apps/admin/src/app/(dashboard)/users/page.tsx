@@ -7,10 +7,10 @@ import { Badge, Container, Stack, Table, Text, type TableColumn } from '@swargo/
 import type { Metadata } from 'next';
 import { formatDate } from '@/lib/format';
 import { accessLabel, requireAdmin } from '@/lib/session';
-import type { AreaOption } from './AccessFields';
-import { AddUserForm } from './AddUserForm';
-import { EditAccessButton } from './EditAccessButton';
-import { RemoveUserButton } from './RemoveUserButton';
+import type { AreaOption } from './_components/AccessFields';
+import { AddUserForm } from './_components/AddUserForm';
+import { EditAccessButton } from './_components/EditAccessButton';
+import { RemoveUserButton } from './_components/RemoveUserButton';
 
 export const metadata: Metadata = { title: 'Users' };
 
@@ -81,16 +81,14 @@ export default async function UsersPage() {
 
   return (
     <Container paddingBlock={{ smui: 8, lgui: 12 }}>
-      <Stack gap={8}>
-        <Table
-          title="Users"
-          description="Everyone who can sign in to this admin. Admins can use everything; staff only the areas chosen for them. Everyone changes their own password under Account."
-          columns={columns}
-          rows={users}
-          getRowKey={(u) => u.id}
-        />
-        <AddUserForm areas={AREAS} />
-      </Stack>
+      <Table
+        title="Users"
+        description="Everyone who can sign in to this admin. Admins can use everything; staff only the areas chosen for them. Everyone changes their own password under Account."
+        actions={<AddUserForm areas={AREAS} />}
+        columns={columns}
+        rows={users}
+        getRowKey={(u) => u.id}
+      />
     </Container>
   );
 }

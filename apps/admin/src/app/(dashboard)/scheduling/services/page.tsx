@@ -6,7 +6,7 @@ import type { Metadata } from 'next';
 import { DeleteButton } from '@/components/DeleteButton';
 import { requireWholeTeam } from '@/lib/session';
 import { deleteServiceAction } from '../actions';
-import { ServiceForm } from './ServiceForm';
+import { ServiceForm } from './_components/ServiceForm';
 
 export const metadata: Metadata = { title: 'Services' };
 

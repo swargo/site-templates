@@ -4,10 +4,10 @@ import { centsToInput } from '@site-templates/shared/validation';
 import { Badge, Stack, Table, Text, type TableColumn } from '@swargo/design-system';
 import type { Metadata } from 'next';
 import { requireAdmin } from '@/lib/session';
-import { Money } from '../Money';
-import { DeleteRateButton } from './DeleteRateButton';
-import { ShippingRateForm } from './ShippingRateForm';
-import { ShipToForm } from './ShipToForm';
+import { Money } from '../_components/Money';
+import { DeleteRateButton } from './_components/DeleteRateButton';
+import { ShippingRateForm } from './_components/ShippingRateForm';
+import { ShipToForm } from './_components/ShipToForm';
 
 export const metadata: Metadata = { title: 'Shop settings' };
 

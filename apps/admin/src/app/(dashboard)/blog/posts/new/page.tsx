@@ -2,7 +2,7 @@ import { listAuthorOptions, listCategoryOptions } from '@site-templates/blog-cms
 import { Heading, Stack } from '@swargo/design-system';
 import type { Metadata } from 'next';
 import { onlyOwn, requireBlog } from '@/lib/session';
-import { PostEditor } from '../PostEditor';
+import { PostEditor } from '../_components/PostEditor';
 
 export const metadata: Metadata = { title: 'Write a post' };
 

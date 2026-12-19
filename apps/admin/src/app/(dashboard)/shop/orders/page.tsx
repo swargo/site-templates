@@ -7,8 +7,8 @@ import { ListFilters } from '@/components/ListFilters';
 import { formatDate } from '@/lib/format';
 import { listHref } from '@/lib/list-href';
 import { requireArea } from '@/lib/session';
-import { Money } from '../Money';
-import { OrderStatus } from './status';
+import { Money } from '../_components/Money';
+import { OrderStatus } from './_components/OrderStatus';
 
 export const metadata: Metadata = { title: 'Orders' };
 

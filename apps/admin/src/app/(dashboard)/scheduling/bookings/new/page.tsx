@@ -2,7 +2,7 @@ import { listAdminServices, listStaffOptions } from '@site-templates/booking';
 import { Heading, Stack } from '@swargo/design-system';
 import type { Metadata } from 'next';
 import { requireScheduling } from '@/lib/session';
-import { NewBookingForm } from './NewBookingForm';
+import { NewBookingForm } from './_components/NewBookingForm';
 
 export const metadata: Metadata = { title: 'Add booking' };
 

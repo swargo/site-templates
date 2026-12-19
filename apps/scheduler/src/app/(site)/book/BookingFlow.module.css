@@ -1,6 +1,0 @@
-/* A staff member's avatar and name, inside the radio's label (so a span, not a Stack). */
-.person {
-  display: inline-flex;
-  gap: var(--ds-space-2);
-  align-items: center;
-}

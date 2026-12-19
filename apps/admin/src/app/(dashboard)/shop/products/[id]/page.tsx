@@ -7,7 +7,7 @@ import { isUuid } from '@site-templates/shared/validation';
 import { notFound } from 'next/navigation';
 import { formatDateTime } from '@/lib/format';
 import { requireArea } from '@/lib/session';
-import { ProductEditor } from '../ProductEditor';
+import { ProductEditor } from '../_components/ProductEditor';
 
 export const metadata: Metadata = { title: 'Edit product' };
 

@@ -5,8 +5,8 @@ import { Heading, Stack } from '@swargo/design-system';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { allowOnly, linkableUsers, requireScheduling } from '@/lib/session';
-import { StaffEditor } from '../StaffEditor';
-import { TimeOff } from './TimeOff';
+import { StaffEditor } from '../_components/StaffEditor';
+import { TimeOff } from './_components/TimeOff';
 
 export const metadata: Metadata = { title: 'Staff member' };
 

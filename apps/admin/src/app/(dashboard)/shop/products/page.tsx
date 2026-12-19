@@ -3,11 +3,11 @@ import { ButtonLink, TextLink } from '@site-templates/site-kit/links';
 import { Badge, Button, Input, Media, NativeSelect, Pagination, Stack, Table, Text, type BadgeTone, type TableColumn } from '@swargo/design-system';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { SearchRow } from '@/components/ListFilters';
 import { listHref } from '@/lib/list-href';
 import { requireArea } from '@/lib/session';
-import { Money } from '../Money';
-import list from '@/components/list.module.css';
-import styles from './products.module.css';
+import { Money } from '../_components/Money';
+import styles from './page.module.css';
 
 export const metadata: Metadata = { title: 'Products' };
 
@@ -65,7 +65,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   return (
     <Stack gap={6}>
       <form method="get">
-        <div className={list.filters}>
+        <SearchRow>
           <Input name="q" type="search" defaultValue={q} placeholder="Search by name or SKU" aria-label="Search products" />
           <NativeSelect
             name="status"
@@ -81,7 +81,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
           <Button type="submit" variant="secondary">
             Search
           </Button>
-        </div>
+        </SearchRow>
       </form>
       <Table
         title="Products"

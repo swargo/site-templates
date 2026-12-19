@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getProductBySlug } from '@/lib/catalog';
-import { AddToCart } from './AddToCart';
+import { AddToCart } from './_components/AddToCart';
 import styles from './page.module.css';
 
 

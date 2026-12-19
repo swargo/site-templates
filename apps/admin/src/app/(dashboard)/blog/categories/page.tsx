@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { requireWholeBlog } from '@/lib/session';
 import { DeleteButton } from '@/components/DeleteButton';
 import { deleteCategoryAction } from '../actions';
-import { CategoryForm } from './CategoryForm';
+import { CategoryForm } from './_components/CategoryForm';
 
 export const metadata: Metadata = { title: 'Categories' };
 

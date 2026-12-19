@@ -114,8 +114,19 @@ Nothing planned yet: pick from the list below.
 ## Housekeeping
 
 - [ ] **Design system components the admin made for itself:** a `CheckboxGroup` (like
-      `RadioGroup`, with hint and error; now `apps/admin/src/components/CheckboxGroup.tsx`)
-      and a label/value `DescriptionList` (the booking page's `booking.module.css`).
+      `RadioGroup`, with hint and error; now `apps/admin/src/components/CheckboxGroup/`)
+      and a label/value `DescriptionList` (the booking page's `page.module.css`).
+- [ ] **More design system pieces the admin works around:**
+      - An `xs` (24 px) IconButton, or an `InfoTip` molecule: `apps/admin/src/components/InfoTip`
+        shrinks a `sm` IconButton with its own CSS, which only wins because the DS styles
+        are in a cascade layer.
+      - A selectable media tile (Media with a pressed state and focus ring): `Media` takes
+        its parent's width, so inside a button it collapses to nothing unless the button is
+        given a width, as `PhotoPicker` does.
+      - Tooltip rendered into `document.body` (a portal), so it inherits nothing from where
+        it's placed and its text doesn't join a table header's accessible name while open.
+      - Tooltip "warm-up": instant hover tooltips flash along a row of icon buttons. A
+        short delay on the first one, then instant while moving between them, avoids both.
 - [ ] **Export `dateFormatter` from the design system** and build `packages/booking/src/format.ts`
       and `apps/admin/src/lib/format.ts` on it, so all dates share its locale and plain spaces.
 - [ ] **One hook for full-page admin forms** (validate, save, toast, error alert): the

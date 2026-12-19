@@ -6,7 +6,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { listHref } from '@/lib/list-href';
 import { requireScheduling } from '@/lib/session';
-import { BookingCalendar } from './BookingCalendar';
+import { BookingCalendar } from './_components/BookingCalendar';
 
 export const metadata: Metadata = { title: 'Booking calendar' };
 

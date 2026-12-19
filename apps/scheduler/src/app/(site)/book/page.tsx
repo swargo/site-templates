@@ -2,7 +2,7 @@ import { listServices } from '@site-templates/booking';
 import { Container, Heading, Stack } from '@swargo/design-system';
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
-import { BookingFlow } from './BookingFlow';
+import { BookingFlow } from './_components/BookingFlow';
 
 export const metadata: Metadata = { title: 'Book' };
 

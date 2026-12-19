@@ -8,7 +8,7 @@ import { notFound } from 'next/navigation';
 import { formatDateTime } from '@/lib/format';
 import { requireArea } from '@/lib/session';
 import { fulfillAction, resolveAction, unfulfillAction } from '../actions';
-import { OrderStatus } from '../status';
+import { OrderStatus } from '../_components/OrderStatus';
 
 export const metadata: Metadata = { title: 'Order' };
 

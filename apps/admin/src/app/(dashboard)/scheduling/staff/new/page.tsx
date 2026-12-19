@@ -2,7 +2,7 @@ import { getSettings, listServiceOptions } from '@site-templates/booking';
 import { Heading, Stack } from '@swargo/design-system';
 import type { Metadata } from 'next';
 import { linkableUsers, requireWholeTeam } from '@/lib/session';
-import { StaffEditor } from '../StaffEditor';
+import { StaffEditor } from '../_components/StaffEditor';
 
 export const metadata: Metadata = { title: 'Add staff member' };
 

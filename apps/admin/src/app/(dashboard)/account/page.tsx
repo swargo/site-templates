@@ -1,7 +1,7 @@
 import { Card, Container, Heading, Stack, Text } from '@swargo/design-system';
 import type { Metadata } from 'next';
 import { accessLabel, requireUser } from '@/lib/session';
-import { ChangePasswordForm } from './ChangePasswordForm';
+import { ChangePasswordForm } from './_components/ChangePasswordForm';
 
 export const metadata: Metadata = { title: 'Your account' };
 

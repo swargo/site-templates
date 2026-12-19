@@ -4,7 +4,7 @@ import { ButtonLink } from '@site-templates/site-kit/links';
 import { Container, EmptyState, OrderSummary, Stack } from '@swargo/design-system';
 import { CircleCheckIcon } from '@swargo/design-system/icons/CircleCheckIcon';
 import type { Metadata } from 'next';
-import { ClearCart } from './ClearCart';
+import { ClearCart } from './_components/ClearCart';
 
 export const metadata: Metadata = { title: 'Order placed', robots: { index: false } };
 

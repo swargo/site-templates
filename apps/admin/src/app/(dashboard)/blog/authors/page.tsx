@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { linkableUsers, onlyOwn, requireBlog } from '@/lib/session';
 import { DeleteButton } from '@/components/DeleteButton';
 import { deleteAuthorAction } from '../actions';
-import { AuthorForm } from './AuthorForm';
+import { AuthorForm } from './_components/AuthorForm';
 
 export const metadata: Metadata = { title: 'Authors' };
 
