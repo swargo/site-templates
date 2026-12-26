@@ -13,7 +13,7 @@ import { cache } from 'react';
 /*
  * Who's signed in, and what they may use. Admins can use everything. Staff use the areas
  * ticked for them on the Users page (blog, shop, scheduling) plus Media and their Account;
- * Users and the settings pages are for admins only. A staff user linked to a blog author
+ * Users and the business settings are for admins only. A staff user linked to a blog author
  * or booking staff profile works with that profile's posts or bookings only.
  *
  * Call one of the require* functions in every page, server action and route that reads or
@@ -83,7 +83,9 @@ export const requireBlog = cache(async () => {
 /**
  * Scheduling, for someone who can use it. `myStaffId` is the staff member linked to their
  * login (new bookings start with them). `staffId` is set only for staff linked to a staff
- * profile: they work with their own bookings, hours and time off only.
+ * profile: they work with their own bookings only. Anyone with a staff profile edits it under
+ * User settings, where an admin without one can become a staff member; Business settings are
+ * for admins.
  */
 export const requireScheduling = cache(async () => {
   const user = await requireArea('scheduling');
@@ -91,10 +93,24 @@ export const requireScheduling = cache(async () => {
   return { user, myStaffId, staffId: user.isAdmin ? undefined : myStaffId };
 });
 
+/** The user's own staff profile id: time off is only ever managed by its staff member. */
+export async function requireOwnStaff() {
+  const { myStaffId } = await requireScheduling();
+  if (!myStaffId) notFound();
+  return myStaffId;
+}
+
 /** The whole blog, not just one author's posts: adding and deleting authors. */
 export async function requireWholeBlog() {
   const access = await requireBlog();
   if (access.authorId) notFound();
+  return access;
+}
+
+/** Booking's business settings, and becoming a staff member: admins, with Booking enabled. */
+export async function requireSchedulingAdmin() {
+  const access = await requireScheduling();
+  if (!access.user.isAdmin) notFound();
   return access;
 }
 

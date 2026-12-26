@@ -15,12 +15,18 @@ interface Props {
   myStaffId?: string;
 }
 
+/** The "With" value for whoever is free at the chosen time. */
+const ANYONE = '';
+
 /** A booking made by the business (a phone call, a walk-in): any free time, emailing the customer if wanted. */
 export function NewBookingForm({ services, staff, myStaffId }: Props) {
   // Only people taking bookings (`staff`): a service can still be linked to someone who isn't.
+  const offeringFor = (serviceId: string) => staff.filter((s) => services.find((v) => v.id === serviceId)?.staffIds.includes(s.id));
+  // Yourself if you offer it, else anyone (or the only person who does).
   const firstStaff = (serviceId: string) => {
-    const offering = (services.find((s) => s.id === serviceId)?.staffIds ?? []).filter((id) => staff.some((s) => s.id === id));
-    return myStaffId && offering.includes(myStaffId) ? myStaffId : (offering[0] ?? '');
+    const offering = offeringFor(serviceId);
+    if (myStaffId && offering.some((s) => s.id === myStaffId)) return myStaffId;
+    return offering.length === 1 ? offering[0]!.id : ANYONE;
   };
   const initialService = services[0]?.id ?? '';
   const { values, set, errors, setErrors, field } = useFormState({
@@ -34,7 +40,7 @@ export function NewBookingForm({ services, staff, myStaffId }: Props) {
     notifyCustomer: true,
   });
   const [pending, startTransition] = useTransition();
-  const offering = staff.filter((s) => services.find((v) => v.id === values.serviceId)?.staffIds.includes(s.id));
+  const offering = offeringFor(values.serviceId);
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -62,10 +68,27 @@ export function NewBookingForm({ services, staff, myStaffId }: Props) {
                 onChange={(e) => set({ serviceId: e.target.value, staffId: firstStaff(e.target.value), start: '' })}
               />
             </Field>
-            <Field label="With" error={errors.staffId} hint={offering.length ? undefined : 'Nobody offers this service yet: choose it under Staff.'}>
-              <NativeSelect name="staffId" value={values.staffId} options={offering.map((s) => ({ value: s.id, label: s.name }))} onChange={(e) => set({ staffId: e.target.value, start: '' })} />
+            <Field
+              label="With"
+              error={errors.staffId}
+              hint={
+                !offering.length
+                  ? 'Nobody offers this service yet: choose it under Staff.'
+                  : values.staffId === ANYONE
+                    ? 'Shows every time someone is free. The booking goes to the first person free then.'
+                    : undefined
+              }
+            >
+              <NativeSelect
+                name="staffId"
+                value={values.staffId}
+                options={[...(offering.length > 1 ? [{ value: ANYONE, label: 'Any service provider' }] : []), ...offering.map((s) => ({ value: s.id, label: s.name }))]}
+                onChange={(e) => set({ staffId: e.target.value, start: '' })}
+              />
             </Field>
-            <SlotChooser serviceId={values.serviceId} staffId={values.staffId} value={values.start} onChange={(start) => set({ start })} error={errors.start} />
+            {offering.length > 0 && (
+              <SlotChooser serviceId={values.serviceId} staffId={values.staffId} value={values.start} onChange={(start) => set({ start })} error={errors.start} />
+            )}
           </Stack>
         </Card>
         <Card title="Customer" headingLevel={2}>

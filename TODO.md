@@ -78,7 +78,7 @@ Nothing planned yet: pick from the list below.
 ## Admin accounts
 
 - [ ] **Dates in the admin use the server's time zone** (UTC on Vercel), so order times
-      show in UTC. Use the business's time zone (Booking › Settings has one; the shop and
+      show in UTC. Use the business's time zone (Booking › Business settings has one; the shop and
       blog need it too, so maybe move it to a general settings table) in
       `apps/admin/src/lib/format.ts`.
 
@@ -127,6 +127,9 @@ Nothing planned yet: pick from the list below.
         it's placed and its text doesn't join a table header's accessible name while open.
       - Tooltip "warm-up": instant hover tooltips flash along a row of icon buttons. A
         short delay on the first one, then instant while moving between them, avoids both.
+- [ ] **`EditorLayout` (`apps/admin/src/components/EditorLayout`) → `contained={false}`**
+      once the design system's `sidebar-layout-contained` changeset is released: pass it
+      to `SidebarLayout` and delete the CSS override.
 - [ ] **Export `dateFormatter` from the design system** and build `packages/booking/src/format.ts`
       and `apps/admin/src/lib/format.ts` on it, so all dates share its locale and plain spaces.
 - [ ] **One hook for full-page admin forms** (validate, save, toast, error alert): the

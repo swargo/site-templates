@@ -81,8 +81,10 @@ must call one of `requireUser`, `requireAdmin`, `requireArea(feature)`, `require
 `requireScheduling`. Server actions are public endpoints, so hidden links and the proxy's
 cookie check aren't protection.
 - Users are `admin` (everything) or `staff`: only their ticked `areas` plus Media, never
-  Users or the settings pages. Role and areas are Better Auth `additionalFields` with
-  `input: false`, so they come with the session.
+  Users or Booking's Business settings (`requireSchedulingAdmin`). Booking's User settings
+  and Time off are only ever the user's own staff profile (Time off: `requireOwnStaff`),
+  admins included. Role and areas are Better Auth `additionalFields` with `input: false`, so
+  they come with the session.
 - Staff linked to a blog author or booking staff profile (`authors.user_id`,
   `staff.user_id`) are scoped to their own records. `requireBlog` and `requireScheduling`
   return that scope id; check single records with `allowOnly`, and pass the id into paged

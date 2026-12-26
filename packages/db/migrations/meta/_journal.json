@@ -50,6 +50,34 @@
       "when": 1797666629533,
       "tag": "0006_rate_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797701500925,
+      "tag": "0007_booking_gaps",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797926914291,
+      "tag": "0008_staff_booking_rules",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797927301143,
+      "tag": "0009_booking_cutoff",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798094953243,
+      "tag": "0010_staff_removed",
+      "breakpoints": true
     }
   ]
 }

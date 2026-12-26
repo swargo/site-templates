@@ -1,17 +1,18 @@
 'use client';
 
 import { zoneLabel } from '@site-templates/booking/format';
-import { LIMITS, staffSchema, type StaffInput } from '@site-templates/booking/schema';
+import { LIMITS, SLOT_INTERVALS, staffSchema, type StaffInput } from '@site-templates/booking/schema';
 import { inputProps, validate } from '@site-templates/shared/validation';
-import { Alert, Avatar, Button, Card, Field, Input, NativeSelect, SidebarLayout, Stack, Switch, Text, Textarea, toast } from '@swargo/design-system';
+import { Alert, Avatar, Button, Card, Field, Input, NativeSelect, Stack, Switch, Text, Textarea, toast } from '@swargo/design-system';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { CheckboxGroup } from '@/components/CheckboxGroup';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { EditorLayout } from '@/components/EditorLayout';
 import { PhotoChoice } from '@/components/PhotoChoice';
 import type { LibraryImage } from '@/components/PhotoPicker';
 import { useFormState } from '@/hooks/useFormState';
-import { deleteStaffAction, saveStaffAction } from '../../../actions';
+import { deleteStaffAction, saveStaffAction } from '../../actions';
 import { HoursEditor } from '../HoursEditor';
 
 interface Props {
@@ -87,7 +88,7 @@ export function StaffEditor({ id, initial, photo: initialPhoto, services, users,
   return (
     <Stack gap={6}>
       {Object.keys(errors).length > 0 && <Alert tone="danger">Fix the highlighted fields, then save again.</Alert>}
-      <SidebarLayout side="end" sidebarLabel="Staff settings" sidebar={sidebar}>
+      <EditorLayout sidebarLabel="Staff settings" sidebar={sidebar}>
         <Stack gap={6}>
           <Field label="Name" error={errors.name} required>
             <Input {...field('name')} maxLength={LIMITS.name} />
@@ -99,11 +100,11 @@ export function StaffEditor({ id, initial, photo: initialPhoto, services, users,
             <Input {...field('email')} {...inputProps.email} />
           </Field>
           {users && (
-            <Field label="Admin login" hint="Optional. Bookings they add start with them. Staff linked here work with their own bookings and hours only." error={errors.userId}>
+            <Field label="Login" required hint="Needed to take bookings: they sign in with it for their bookings, hours and time off. Add them under Users first." error={errors.userId}>
               <NativeSelect
                 name="userId"
                 value={values.userId ?? ''}
-                options={[{ value: '', label: 'None' }, ...users.map((u) => ({ value: u.id, label: `${u.name} (${u.email})` }))]}
+                options={[{ value: '', label: 'Choose a login' }, ...users.map((u) => ({ value: u.id, label: `${u.name} (${u.email})` }))]}
                 onChange={(e) => set({ userId: e.target.value })}
               />
             </Field>
@@ -119,6 +120,41 @@ export function StaffEditor({ id, initial, photo: initialPhoto, services, users,
               }}
             />
           </Card>
+          <Card title="Booking rules" description="When customers can book, change and cancel appointments with them." headingLevel={2}>
+            <Stack gap={4}>
+              <Field label="Start times every" hint="How far apart the times customers can pick are." error={errors.slotInterval}>
+                <NativeSelect
+                  name="slotInterval"
+                  value={values.slotInterval}
+                  options={SLOT_INTERVALS.map((n) => ({ value: String(n), label: `${n} minutes` }))}
+                  onChange={(e) => set({ slotInterval: e.target.value })}
+                />
+              </Field>
+              <Field label="Book up to" hint="Days ahead." error={errors.bookingWindowDays}>
+                <Input {...field('bookingWindowDays')} inputMode="numeric" />
+              </Field>
+              <Field label="Minimum notice" hint="Hours. Customers can’t book sooner than this." error={errors.minNoticeHours}>
+                <Input {...field('minNoticeHours')} inputMode="numeric" />
+              </Field>
+              <Field label="Customers can change or cancel until" hint="Hours before the appointment, using the link in their email. 0 allows it until it starts." error={errors.cancelCutoffHours}>
+                <Input {...field('cancelCutoffHours')} inputMode="numeric" />
+              </Field>
+              <Field label="Gap after each booking" hint="Minutes kept free after an appointment, to reset or travel, before the next can start. 0 for back to back." error={errors.gapAfterMinutes}>
+                <Input {...field('gapAfterMinutes')} inputMode="numeric" />
+              </Field>
+              <Switch
+                label="Flexible scheduling"
+                description="Keeps the day packed: a day with no bookings is open, but once it has one, only times right before or after bookings are offered."
+                checked={values.flexible}
+                onChange={(e) => set({ flexible: e.target.checked })}
+              />
+              {values.flexible && (
+                <Field label="Most time allowed between appointments" hint="Minutes, besides the gap after each booking. 0 means back to back only." error={errors.flexibleGapMinutes}>
+                  <Input {...field('flexibleGapMinutes')} inputMode="numeric" />
+                </Field>
+              )}
+            </Stack>
+          </Card>
           <Stack direction="row" gap={3} justify="between" wrap>
             <Button disabled={pending} onClick={save}>
               {pending ? 'Saving…' : id ? 'Save changes' : 'Add staff member'}
@@ -126,7 +162,7 @@ export function StaffEditor({ id, initial, photo: initialPhoto, services, users,
             {id && !ownProfile && (
               <ConfirmDialog
                 title={`Delete ${initial.name}?`}
-                description="People with bookings can’t be deleted: turn off “Takes bookings” instead."
+                description="They can’t be booked any more, and a staff login linked to them loses Booking. Their past bookings keep their name, and upcoming ones are flagged for you to move to someone else."
                 confirmLabel="Delete"
                 trigger={<Button variant="danger">Delete</Button>}
                 onConfirm={() => deleteStaffAction(id)}
@@ -134,7 +170,7 @@ export function StaffEditor({ id, initial, photo: initialPhoto, services, users,
             )}
           </Stack>
         </Stack>
-      </SidebarLayout>
+      </EditorLayout>
     </Stack>
   );
 }

@@ -1,35 +1,33 @@
-import { getSettings } from '@site-templates/booking';
-import { Heading, Stack } from '@swargo/design-system';
+import { listUnlinkedStaff } from '@site-templates/booking';
+import { Heading, Stack, Text } from '@swargo/design-system';
 import type { Metadata } from 'next';
-import { requireAdmin } from '@/lib/session';
-import { SettingsForm } from './_components/SettingsForm';
+import { notFound } from 'next/navigation';
+import { requireScheduling } from '@/lib/session';
+import { StaffSettings } from '../_components/StaffSettings';
+import { BecomeStaff } from './_components/BecomeStaff';
 
-export const metadata: Metadata = { title: 'Booking settings' };
+export const metadata: Metadata = { title: 'User settings' };
 
-export default async function BookingSettingsPage() {
-  await requireAdmin();
-  const s = await getSettings();
-  // Every zone the server knows, with the current one kept even if it isn't listed.
-  const zones = Intl.supportedValuesOf('timeZone');
-  const timeZones = zones.includes(s.timeZone) ? zones : [s.timeZone, ...zones];
+/**
+ * A staff member's own profile, hours and booking rules. Admins always have it: one who
+ * isn't a staff member yet becomes one here.
+ */
+export default async function UserSettingsPage() {
+  const { user, myStaffId } = await requireScheduling();
+  if (!myStaffId && !user.isAdmin) notFound();
   return (
     <Stack gap={6}>
       <Heading level={1} size="3xl">
-        Booking settings
+        User settings
       </Heading>
-      <SettingsForm
-        timeZones={timeZones}
-        initial={{
-          timeZone: s.timeZone,
-          slotInterval: String(s.slotInterval),
-          bookingWindowDays: String(s.bookingWindowDays),
-          minNoticeHours: String(s.minNoticeHours),
-          flexible: s.flexible,
-          flexibleGapMinutes: String(s.flexibleGapMinutes),
-          cancelCutoffHours: String(s.cancelCutoffHours),
-          notifyEmail: s.notifyEmail ?? '',
-        }}
-      />
+      {myStaffId ? (
+        <>
+          <Text tone="muted">How customers see you, and when and how they can book you. Your time off is under Time off.</Text>
+          <StaffSettings id={myStaffId} user={user} ownProfile={!user.isAdmin} />
+        </>
+      ) : (
+        <BecomeStaff unlinked={await listUnlinkedStaff()} />
+      )}
     </Stack>
   );
 }

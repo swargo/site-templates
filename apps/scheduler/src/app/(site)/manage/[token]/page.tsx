@@ -18,7 +18,7 @@ export default async function ManagePage({ params }: { params: Promise<{ token: 
   const [booking, settings] = await Promise.all([id ? getBooking(id) : undefined, getSettings()]);
   if (!booking) notFound();
 
-  const stage = customerStage(booking, settings);
+  const stage = customerStage(booking);
   return (
     <Container as="section" width="narrow" paddingBlock={{ smui: 10, lgui: 16 }}>
       <Stack gap={8}>
@@ -52,8 +52,12 @@ export default async function ManagePage({ params }: { params: Promise<{ token: 
           </Stack>
         ) : stage === 'past' ? (
           <Alert tone="info" title="This appointment has passed" />
+        ) : stage === 'reassigning' ? (
+          <Alert tone="info" title={`We’re finding someone new for this appointment`}>
+            {booking.staff.name} can’t take it any more. We’ll be in touch, or contact us if you need to change or cancel it.
+          </Alert>
         ) : stage === 'changeable' ? (
-          <ManageBooking token={decodeURIComponent(token)} cutoffHours={settings.cancelCutoffHours} />
+          <ManageBooking token={decodeURIComponent(token)} cutoffHours={booking.cancelCutoffHours} />
         ) : (
           <Alert tone="info" title="It’s too close to the appointment to change it online">
             Please contact us if you need to change or cancel it.

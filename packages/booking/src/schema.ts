@@ -10,6 +10,11 @@ import { toMinutes } from './time';
 export const LIMITS = { name: 80, description: 500, bio: 600, note: 200 };
 /** The longest a service can be, in minutes. Queries rely on it to bound booking searches. */
 export const MAX_DURATION_MINUTES = 12 * 60;
+/**
+ * The longest gap a staff member can keep after bookings, in minutes. Queries rely on it too,
+ * and the database's staff_gap_check repeats it: change both.
+ */
+export const MAX_GAP_MINUTES = 4 * 60;
 /** The start-time spacings the admin can choose, in minutes. */
 export const SLOT_INTERVALS = [10, 15, 20, 30, 45, 60] as const;
 
@@ -55,16 +60,66 @@ const hoursRow = z
   .object({ weekday: z.number().int().min(0).max(6), start: time, end: time })
   .refine((h) => toMinutes(h.start) < toMinutes(h.end), { message: 'End after it starts.', path: ['end'] });
 
+/** A staff member's booking rules (each person has their own). */
+const bookingRules = {
+  gapAfterMinutes: wholeNumber({ min: 0, max: MAX_GAP_MINUTES, message: `Enter minutes from 0 to ${MAX_GAP_MINUTES}, like 15.` }),
+  slotInterval: z.coerce.number().pipe(z.union(SLOT_INTERVALS.map((n) => z.literal(n)))),
+  bookingWindowDays: wholeNumber({ min: 1, max: 730, message: 'Enter a number of days, like 60.' }),
+  minNoticeHours: wholeNumber({ min: 0, max: 24 * 60, message: 'Enter a number of hours, like 12.' }),
+  flexible: z.boolean(),
+  flexibleGapMinutes: wholeNumber({ min: 0, max: 8 * 60, message: 'Enter a number of minutes, like 30.' }),
+  cancelCutoffHours: wholeNumber({ min: 0, max: 24 * 60, message: 'Enter a number of hours, like 24.' }),
+};
+/** The booking rules as the form holds them (numbers as typed). */
+export type BookingRulesInput = {
+  gapAfterMinutes: string;
+  slotInterval: string;
+  bookingWindowDays: string;
+  minNoticeHours: string;
+  flexible: boolean;
+  flexibleGapMinutes: string;
+  cancelCutoffHours: string;
+};
+/** The booking rules as saved. */
+export type BookingRules = { [K in keyof BookingRulesInput]: BookingRulesInput[K] extends boolean ? boolean : number };
+
+/** Saved rules (a staff row, or the defaults) as the form holds them. */
+export const rulesInput = (r: BookingRules): BookingRulesInput => ({
+  gapAfterMinutes: String(r.gapAfterMinutes),
+  slotInterval: String(r.slotInterval),
+  bookingWindowDays: String(r.bookingWindowDays),
+  minNoticeHours: String(r.minNoticeHours),
+  flexible: r.flexible,
+  flexibleGapMinutes: String(r.flexibleGapMinutes),
+  cancelCutoffHours: String(r.cancelCutoffHours),
+});
+
+/**
+ * A new staff member's rules. The same as the column defaults on booking.staff (which this
+ * browser-safe file can't import): change both.
+ */
+export const DEFAULT_BOOKING_RULES = rulesInput({
+  gapAfterMinutes: 0,
+  slotInterval: 30,
+  bookingWindowDays: 60,
+  minNoticeHours: 12,
+  flexible: false,
+  flexibleGapMinutes: 30,
+  cancelCutoffHours: 24,
+});
+
 export const staffSchema = z
   .object({
     name: requiredText('Enter a name.', LIMITS.name),
     bio: z.string().trim().max(LIMITS.bio, `Use ${LIMITS.bio} characters or fewer.`),
     email: optional(field.email),
     photoMediaId: optional(uuid),
+    /** Required when an admin saves it (see `saveStaff`): others can't change the link. */
     userId: optional(z.string()),
     active: z.boolean(),
     serviceIds: z.array(uuid),
     hours: z.array(hoursRow),
+    ...bookingRules,
   })
   .superRefine((s, ctx) => {
     // Stretches on one day can't overlap.
@@ -74,7 +129,7 @@ export const staffSchema = z
     });
   });
 export type StaffHoursInput = { weekday: number; start: string; end: string };
-export type StaffInput = {
+export type StaffInput = BookingRulesInput & {
   name: string;
   bio: string;
   email?: string;
@@ -94,31 +149,18 @@ export const timeOffSchema = z
   .refine((t) => t.from < t.to, { message: 'End after it starts.', path: ['to'] });
 export type TimeOffInput = { from: string; to: string; note: string };
 
+/** The business settings: the rest of the booking rules are each staff member's. */
 export const settingsSchema = z.object({
   timeZone: z.string().refine(isTimeZone, 'Choose a time zone.'),
-  slotInterval: z.coerce.number().pipe(z.union(SLOT_INTERVALS.map((n) => z.literal(n)))),
-  bookingWindowDays: wholeNumber({ min: 1, max: 730, message: 'Enter a number of days, like 60.' }),
-  minNoticeHours: wholeNumber({ min: 0, max: 24 * 60, message: 'Enter a number of hours, like 12.' }),
-  flexible: z.boolean(),
-  flexibleGapMinutes: wholeNumber({ min: 0, max: 8 * 60, message: 'Enter a number of minutes, like 30.' }),
-  cancelCutoffHours: wholeNumber({ min: 0, max: 24 * 60, message: 'Enter a number of hours, like 24.' }),
   notifyEmail: optional(field.email),
 });
-export type SettingsInput = {
-  timeZone: string;
-  slotInterval: string;
-  bookingWindowDays: string;
-  minNoticeHours: string;
-  flexible: boolean;
-  flexibleGapMinutes: string;
-  cancelCutoffHours: string;
-  notifyEmail?: string;
-};
+export type SettingsInput = { timeZone: string; notifyEmail?: string };
 
 /** A booking made in the admin (a phone call, a walk-in). */
 export const adminBookingSchema = bookingDetailsSchema.extend({
   serviceId: uuid,
-  staffId: uuid,
+  /** Empty: whoever is free at that time. */
+  staffId: optional(uuid),
   start: z.iso.datetime({ offset: true }),
   /** Email the customer a confirmation. */
   notifyCustomer: z.boolean(),

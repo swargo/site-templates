@@ -1,8 +1,9 @@
 import { getSettings, listServiceOptions } from '@site-templates/booking';
+import { DEFAULT_BOOKING_RULES } from '@site-templates/booking/schema';
 import { Heading, Stack } from '@swargo/design-system';
 import type { Metadata } from 'next';
 import { linkableUsers, requireWholeTeam } from '@/lib/session';
-import { StaffEditor } from '../_components/StaffEditor';
+import { StaffEditor } from '../../_components/StaffEditor';
 
 export const metadata: Metadata = { title: 'Add staff member' };
 
@@ -18,7 +19,7 @@ export default async function NewStaffPage() {
         Add staff member
       </Heading>
       <StaffEditor
-        initial={{ name: '', bio: '', email: '', photoMediaId: '', userId: '', active: true, serviceIds: services.filter((s) => s.active).map((s) => s.id), hours: WEEKDAY_HOURS }}
+        initial={{ name: '', bio: '', email: '', photoMediaId: '', userId: '', active: true, serviceIds: services.filter((s) => s.active).map((s) => s.id), hours: WEEKDAY_HOURS, ...DEFAULT_BOOKING_RULES }}
         services={services}
         users={users}
         timeZone={settings.timeZone}

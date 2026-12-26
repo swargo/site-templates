@@ -10,7 +10,7 @@ const range = (from: string, to: string): Range => ({ start: at(from), end: at(t
 const times = (ts: number[]) => ts.map((t) => new Date(t).toISOString().slice(11, 16));
 
 const nineToFive = [range('09:00', '17:00')];
-const staffDay = (patch: Partial<StaffDay> = {}): StaffDay => ({ staffId: 'a', hours: nineToFive, bookings: [], timeOff: [], ...patch });
+const staffDay = (patch: Partial<StaffDay> = {}): StaffDay => ({ staffId: 'a', hours: nineToFive, bookings: [], timeOff: [], gapAfterMinutes: 0, ...patch });
 const rules = (patch: Partial<SlotRules> = {}): SlotRules => ({ durationMinutes: 60, intervalMinutes: 30, earliest: 0, flexible: true, gapMinutes: 30, ...patch });
 const threePm = [range('15:00', '16:00')];
 
@@ -60,9 +60,52 @@ test('a booking never runs past closing', () => {
 });
 
 test('across staff: each time lists who is free', () => {
-  const slots = slotsAcross([staffDay({ bookings: threePm }), staffDay({ staffId: 'b', hours: [range('13:00', '15:00')] })], rules());
+  const slots = slotsAcross([
+    { day: staffDay({ bookings: threePm }), rules: rules() },
+    { day: staffDay({ staffId: 'b', hours: [range('13:00', '15:00')] }), rules: rules() },
+  ]);
   assert.deepEqual(
     slots.map((s) => `${times([s.start])[0]} ${s.staffIds.join(',')}`),
     ['13:00 b', '13:30 a,b', '14:00 a,b', '16:00 a'],
+  );
+});
+
+// A staff member who keeps 15 minutes free after each booking. Their stored bookings already
+// run to the end of that gap (blocked_until), so noon to 1 PM is held until 1:15.
+const noonWithGap = [range('12:00', '13:15')];
+
+test('gap after bookings: no new booking starts in the gap, or runs its own gap into the next', () => {
+  assert.deepEqual(times(startTimes(staffDay({ bookings: noonWithGap, gapAfterMinutes: 15 }), rules({ flexible: false }))), [
+    '09:00', '09:30', '10:00', '10:30', '13:30', '14:00', '14:30', '15:00', '15:30', '16:00',
+  ]);
+});
+
+test('gap after bookings: the last appointment can still end at closing time', () => {
+  assert.ok(times(startTimes(staffDay({ gapAfterMinutes: 30 }), rules({ flexible: false }))).includes('16:00'));
+});
+
+test('gap after bookings: time off can start straight after an appointment', () => {
+  const off = [range('10:00', '17:00')];
+  assert.deepEqual(times(startTimes(staffDay({ timeOff: off, gapAfterMinutes: 30 }), rules({ flexible: false }))), ['09:00']);
+});
+
+test('gap after bookings with flexible scheduling: next to a booking means next to its gap', () => {
+  const threePmWithGap = [range('15:00', '16:15')];
+  assert.deepEqual(times(startTimes(staffDay({ bookings: threePmWithGap, gapAfterMinutes: 15 }), rules())), ['13:15', '13:30', '13:45']);
+});
+
+test('gap after bookings: with no gap, back to back is still allowed', () => {
+  assert.ok(times(startTimes(staffDay({ bookings: [range('12:00', '13:00')] }), rules({ flexible: false }))).includes('13:00'));
+});
+
+test('across staff: each person’s own start times and notice', () => {
+  const morning = [range('09:00', '12:00')];
+  const slots = slotsAcross([
+    { day: staffDay({ hours: morning }), rules: rules({ intervalMinutes: 60, flexible: false }) },
+    { day: staffDay({ staffId: 'b', hours: morning }), rules: rules({ earliest: at('10:00'), flexible: false }) },
+  ]);
+  assert.deepEqual(
+    slots.map((s) => `${times([s.start])[0]} ${s.staffIds.join(',')}`),
+    ['09:00 a', '10:00 a,b', '10:30 b', '11:00 a,b'],
   );
 });

@@ -3,6 +3,10 @@
  * Dates are 'YYYY-MM-DD' strings and times 'HH:mm', both wall-clock in a given zone.
  */
 
+/** Lengths of time in milliseconds, for epoch-millisecond math. */
+export const MINUTE = 60_000;
+export const HOUR = 60 * MINUTE;
+
 const formatters = new Map<string, Intl.DateTimeFormat>();
 /** One formatter per locale, options and zone: building one is slow, and slot math needs hundreds. */
 function formatter(locale: string, options: Intl.DateTimeFormatOptions) {

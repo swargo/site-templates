@@ -7,6 +7,7 @@ import { calendarAction, slotsAction } from '../../actions';
 
 interface Props {
   serviceId: string;
+  /** Empty: anyone offering the service. */
   staffId: string;
   /** When moving a booking: its own time counts as free. */
   ignoreBookingId?: string;
@@ -17,7 +18,7 @@ interface Props {
 }
 
 /**
- * A date, then one of the staff member's free times on it: any free time from today, since
+ * A date, then a free time on it (the staff member's, or anyone's): any free time from today, since
  * the business isn't held to flexible scheduling, notice or the booking window. Choosing
  * another service or person starts the date over.
  */
@@ -29,10 +30,10 @@ function Chooser({ serviceId, staffId, ignoreBookingId, value, onChange, error }
   const [calendar, setCalendar] = useState<CalendarLimits>();
 
   useEffect(() => {
-    if (serviceId && staffId) calendarAction(serviceId, staffId).then((c) => setCalendar(c && { ...c, max: undefined }));
+    if (serviceId) calendarAction(serviceId, staffId).then((c) => setCalendar(c && { ...c, max: undefined }));
   }, [serviceId, staffId]);
 
-  if (!serviceId || !staffId) return <Text tone="muted">Choose a service and a person first.</Text>;
+  if (!serviceId) return <Text tone="muted">Choose a service first.</Text>;
   if (!calendar) return <Text tone="muted">Loading…</Text>;
   return (
     <SlotPicker

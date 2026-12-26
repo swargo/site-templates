@@ -11,7 +11,6 @@ import {
   Input,
   Media,
   NativeSelect,
-  SidebarLayout,
   Stack,
   Textarea,
   toast,
@@ -19,6 +18,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { useRef, useState, useSyncExternalStore, useTransition } from 'react';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { EditorLayout } from '@/components/EditorLayout';
 import { PhotoChoice } from '@/components/PhotoChoice';
 import type { LibraryImage } from '@/components/PhotoPicker';
 import { useFormState } from '@/hooks/useFormState';
@@ -184,7 +184,7 @@ export function PostEditor({ id, initial, cover: initialCover, authors, categori
   return (
     <Stack gap={6}>
       {errorCount > 0 && <Alert tone="danger">Fix the highlighted fields, then save again.</Alert>}
-      <SidebarLayout side="end" sidebarLabel="Post settings" sidebar={sidebar}>
+      <EditorLayout sidebarLabel="Post settings" sidebar={sidebar}>
         <Stack gap={6}>
           <Field label="Title" error={errors.title} required>
             <Input
@@ -255,7 +255,7 @@ export function PostEditor({ id, initial, cover: initialCover, authors, categori
             )}
           </Stack>
         </Stack>
-      </SidebarLayout>
+      </EditorLayout>
     </Stack>
   );
 }

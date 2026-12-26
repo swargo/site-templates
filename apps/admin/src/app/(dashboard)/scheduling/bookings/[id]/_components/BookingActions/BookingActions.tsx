@@ -8,17 +8,24 @@ import { cancelAction, rescheduleAction } from '../../../../actions';
 import { SlotChooser } from '../../../../_components/SlotChooser';
 
 interface Props {
-  booking: { id: string; serviceId: string; staffId: string };
+  booking: { id: string; serviceId: string; staffId: string; start: string };
   /** Who offers the booking's service. */
   staff: { id: string; name: string }[];
+  /** Its staff member can't take it: moving starts with anyone free at the same time. */
+  needsReview?: boolean;
 }
 
+/** The "With" value for whoever is free at the chosen time. */
+const ANYONE = '';
+
 /** Move a booking (any free time, any person who offers the service) or cancel it, optionally emailing the customer. */
-export function BookingActions({ booking, staff }: Props) {
+export function BookingActions({ booking, staff, needsReview }: Props) {
   const router = useRouter();
+  const startStaff = needsReview ? ANYONE : booking.staffId;
+  const startTime = needsReview ? booking.start : '';
   const [open, setOpen] = useState(false);
-  const [staffId, setStaffId] = useState(booking.staffId);
-  const [start, setStart] = useState('');
+  const [staffId, setStaffId] = useState(startStaff);
+  const [start, setStart] = useState(startTime);
   const [notify, setNotify] = useState(true);
   const [error, setError] = useState('');
   const [pending, startTransition] = useTransition();
@@ -39,10 +46,10 @@ export function BookingActions({ booking, staff }: Props) {
           setOpen(isOpen);
           setError('');
           setNotify(true);
-          setStart('');
-          setStaffId(booking.staffId);
+          setStart(startTime);
+          setStaffId(startStaff);
         }}
-        trigger={<Button variant="secondary">Reschedule</Button>}
+        trigger={<Button variant={needsReview ? 'primary' : 'secondary'} disabled={!staff.length}>{needsReview ? 'Move to someone else' : 'Reschedule'}</Button>}
         footer={
           <Stack direction="row" gap={3} justify="end">
             <DialogClose>
@@ -66,9 +73,13 @@ export function BookingActions({ booking, staff }: Props) {
       >
         <Stack gap={4}>
           {error && <Alert tone="danger" title={error} />}
-          {staff.length > 1 && (
-            <Field label="With">
-              <NativeSelect value={staffId} options={staff.map((s) => ({ value: s.id, label: s.name }))} onChange={(e) => setStaffId(e.target.value)} />
+          {(staff.length > 1 || needsReview) && (
+            <Field label="With" hint={staffId === ANYONE ? 'The booking goes to the first person free at the time you pick.' : undefined}>
+              <NativeSelect
+                value={staffId}
+                options={[{ value: ANYONE, label: 'Any service provider' }, ...staff.map((s) => ({ value: s.id, label: s.name }))]}
+                onChange={(e) => setStaffId(e.target.value)}
+              />
             </Field>
           )}
           <SlotChooser serviceId={booking.serviceId} staffId={staffId} ignoreBookingId={booking.id} value={start} onChange={setStart} />

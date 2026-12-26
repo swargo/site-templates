@@ -24,7 +24,7 @@ export function getDb(): Database {
 
 export { schema };
 export type { PgColumn } from 'drizzle-orm/pg-core';
-export { and, asc, count, desc, eq, exists, gt, gte, ilike, inArray, isNotNull, lt, lte, ne, or, sql, type SQL } from 'drizzle-orm';
+export { and, asc, count, desc, eq, exists, gt, gte, ilike, inArray, isNotNull, isNull, lt, lte, ne, or, sql, type SQL } from 'drizzle-orm';
 
 /** A search term for ilike: matches it anywhere, with %, _ and \ in it taken literally. */
 export const containsPattern = (term: string) => `%${term.replace(/[\\%_]/g, '\\$&')}%`;

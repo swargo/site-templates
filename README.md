@@ -233,9 +233,9 @@ run on `npm run dev` locally and before each admin build on Vercel.
 **Admin**: users are added by other admins (Users page) or `npm run create-admin` (an
 admin); there's no public sign-up. Each user is an **admin** (everything) or **staff**: only
 the areas ticked for them (Blog, Shop, Booking) plus Media, never Users or the settings
-pages. Staff linked to a blog author or booking staff profile (the "Admin login" field on
-those) see only that author's posts or that person's bookings, hours and time off; they
-don't manage categories, services, or which services they offer.
+pages. Staff linked to a blog author or booking staff profile (the login field on those)
+see only that author's posts or that person's bookings, hours and time off; they don't
+manage categories, services, or which services they offer.
 `apps/admin/src/lib/session.ts` has the checks every page and action calls. Sign-in is
 limited per account (5 failures, then a 15-minute pause) and per IP address, with counts
 in the `rate_limits` table; the booking form and checkout have per-IP (and per-email)
@@ -277,21 +277,32 @@ posts locally.
 
 <!-- feature:scheduling -->
 **Booking**: set up in the admin under **Booking**: **Services** (length, price, who
-offers them), **Staff** (each person's weekly hours, breaks and time off; a one-person
-business has one), and **Settings** (time zone, how far apart start times are, notice,
-how far ahead, the cancellation cut-off). Customers pick a service, then a person or
-"anyone available", then a free time. Times are worked out in
+offers them) and **Staff** (a one-person business has one). Each staff member needs a
+login to take bookings, and has their weekly hours and breaks, and their own booking rules:
+how far apart start times are, notice, how far ahead, the cancellation cut-off, flexible
+scheduling, and the gap they keep free after each booking to reset or travel. Admins edit
+everyone's; each staff member edits their own under **User settings**, and their holidays
+and other times they can't be booked under **Time off** (only they manage it). Admins also
+have **Business settings** (the time zone, and an address that gets a copy of every booking
+notice); one who has appointments too sets themselves up as a staff member under **User
+settings**.
+Removing a staff member keeps their past bookings, and a staff login linked to them loses
+Booking. Their upcoming bookings, like those of someone whose login was deleted, are flagged
+**Needs review** (on the calendar, and as a filter under Bookings) for an admin to move to
+someone else, at the same time if anyone is free.
+Customers pick a service, then a person or "anyone available", then a free time. Times are worked out in
 [`packages/booking/src/availability.ts`](packages/booking/src/availability.ts) and checked
 again when the booking is saved; the database itself refuses two bookings for one person at
-the same time, so two customers can't take the same slot.
+the same time (counting the gap after each), so two customers can't take the same slot.
 
-**Flexible scheduling** (a setting) keeps each person's day packed: an empty day is open,
+**Flexible scheduling** (a booking rule) keeps a person's day packed: an empty day is open,
 but once it has a booking only times right before or after existing bookings are offered,
 within an allowed gap (e.g. 30 minutes). Bookings added in the admin can go anywhere.
 
 Customers get an email with a private link to reschedule or cancel, until the cut-off
-(e.g. 24 hours before). The staff member and the notice address in Settings get an email
-for each new booking, change and cancellation. Staff can add bookings by hand (phone
+(e.g. 24 hours before). The staff member and the notice address in Business settings get an
+email for each new booking, change and cancellation. Staff can add bookings by hand (phone
 calls), move them and cancel them in the admin, optionally emailing the customer.
-`npm run db:seed` adds sample services, staff and bookings locally.
+`npm run db:seed` adds sample services, staff and bookings locally, with a login for each
+sample staff member (the password is printed).
 <!-- /feature:scheduling -->

@@ -1,8 +1,8 @@
-import { getBooking, getSettings, isUpcoming, listStaffFor } from '@site-templates/booking';
+import { getBooking, getSettings, isUpcoming, listStaffFor, needsReview } from '@site-templates/booking';
 import { formatDuration, formatPrice, formatWhen } from '@site-templates/booking/format';
 import { TextLink } from '@site-templates/site-kit/links';
 import { isUuid } from '@site-templates/shared/validation';
-import { Card, Heading, Stack } from '@swargo/design-system';
+import { Alert, Card, Heading, Stack } from '@swargo/design-system';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { formatDate } from '@/lib/format';
@@ -24,11 +24,12 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
   allowOnly(own, booking.staffId);
   const tz = settings.timeZone;
   const upcoming = isUpcoming(booking);
-  // Who it can move to: whoever offers the service now, and always its current person (even
-  // if they've stopped taking bookings, so the booking can still be cancelled).
+  const review = needsReview(booking);
+  // Who it can move to: whoever can take the service now, and its current person unless they
+  // can't take it any more (so a booking with someone who stopped taking bookings still moves).
   // Staff linked to a staff profile keep their bookings: they can move the time, not the person.
   const staff = upcoming && !own ? await listStaffFor(booking.serviceId) : [];
-  if (upcoming && !staff.some((s) => s.id === booking.staffId)) staff.unshift({ ...booking.staff, bio: '' });
+  if (upcoming && !review && !staff.some((s) => s.id === booking.staffId)) staff.unshift({ id: booking.staff.id, name: booking.staff.name, bio: '' });
 
   const details: (Row | null | '')[] = [
     ['When', formatWhen(booking.startsAt, tz)],
@@ -50,8 +51,15 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
         <Heading level={1} size="3xl">
           {booking.customerName}
         </Heading>
-        <BookingStatus status={booking.status} />
+        <BookingStatus status={booking.status} needsReview={review} />
       </Stack>
+      {review && (
+        <Alert tone="warning" title={`${booking.staff.name} ${booking.staff.removedAt ? 'was removed' : 'no longer has a login'}`}>
+          {staff.length
+            ? 'Move it to someone else: it starts on any service provider at the same time, so it stays put if anyone is free then. Or pick another time or person, or cancel it.'
+            : 'No one else offers this service now. Cancel the booking, or have someone offer the service and then move it to them.'}
+        </Alert>
+      )}
       <Card>
         <dl className={styles.details}>
           {rows.map(([label, value]) => (
@@ -62,7 +70,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
           ))}
         </dl>
       </Card>
-      {upcoming && <BookingActions booking={{ id: booking.id, serviceId: booking.serviceId, staffId: booking.staffId }} staff={staff} />}
+      {upcoming && <BookingActions booking={{ id: booking.id, serviceId: booking.serviceId, staffId: booking.staffId, start: booking.startsAt.toISOString() }} staff={staff} needsReview={review} />}
     </Stack>
   );
 }

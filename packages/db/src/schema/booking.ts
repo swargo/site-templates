@@ -11,39 +11,30 @@ import { media } from './media';
  * - Money is whole cents (integer), like the shop.
  * - Moments are timestamptz. Weekly hours are minutes after midnight (540 = 9:00), in the
  *   business's time zone (settings.time_zone).
- * - Two confirmed bookings for one staff member can't overlap: the database refuses it
- *   (an exclusion constraint added by hand in migration 0004), so two customers can't
- *   take the same time even at the same moment.
+ * - The booking rules (start times, notice, how far ahead, flexible scheduling, the gap
+ *   after bookings, the change cut-off) are each staff member's (migration 0008).
+ * - Two confirmed bookings for one staff member can't overlap, counting the gap they keep
+ *   after each (starts_at to blocked_until): the database refuses it (an exclusion
+ *   constraint added by hand in migrations 0004 and 0007), so two customers can't take the
+ *   same time even at the same moment.
  */
 export const booking = pgSchema('booking');
 
-/** Business-wide booking rules: a single row (id is always 1). */
+/**
+ * Business-wide booking settings: a single row (id is always 1). The booking rules (start
+ * times, notice, flexible scheduling…) are each staff member's own, on `staff`.
+ */
 export const bookingSettings = booking.table(
   'settings',
   {
     id: integer('id').primaryKey().default(1),
     /** IANA zone the business works in, e.g. America/Denver. Hours and times are shown in it. */
     timeZone: text('time_zone').notNull().default('America/Denver'),
-    /** Minutes between the start times offered (15, 30, 60…). */
-    slotInterval: integer('slot_interval').notNull().default(30),
-    /** How far ahead customers can book, in days. */
-    bookingWindowDays: integer('booking_window_days').notNull().default(60),
-    /** The least notice a customer can book with, in hours. */
-    minNoticeHours: integer('min_notice_hours').notNull().default(12),
-    /** Flexible scheduling: once a day has bookings, only offer times next to them. */
-    flexible: boolean('flexible').notNull().default(false),
-    /** With flexible scheduling: the most minutes allowed between appointments. */
-    flexibleGapMinutes: integer('flexible_gap_minutes').notNull().default(30),
-    /** Customers can cancel or reschedule online until this many hours before. */
-    cancelCutoffHours: integer('cancel_cutoff_hours').notNull().default(24),
     /** Where new bookings and cancellations are reported (besides the staff member). */
     notifyEmail: text('notify_email'),
     updatedAt: updatedAt(),
   },
-  (t) => [
-    check('settings_single_row', sql`${t.id} = 1`),
-    check('settings_numbers', sql`${t.slotInterval} > 0 and ${t.bookingWindowDays} > 0 and ${t.minNoticeHours} >= 0 and ${t.flexibleGapMinutes} >= 0 and ${t.cancelCutoffHours} >= 0`),
-  ],
+  (t) => [check('settings_single_row', sql`${t.id} = 1`)],
 );
 
 /** What customers can book. Hidden (inactive) instead of deleted once booked. */
@@ -75,14 +66,43 @@ export const staff = booking.table(
     photoMediaId: uuid('photo_media_id').references(() => media.id, { onDelete: 'restrict' }),
     /** Where their booking notices go. Optional. */
     email: text('email'),
-    /** Their admin login, if they have one. */
+    /**
+     * Their login: needed to take bookings. Empty only for someone removed, or whose login was
+     * deleted, and their upcoming bookings then need an admin to move them.
+     */
     userId: text('user_id').references(() => user.id, { onDelete: 'set null' }),
     active: boolean('active').notNull().default(true),
+    /** When they were removed. They're kept (with no login) only for the bookings they had. */
+    removedAt: timestamp('removed_at', { withTimezone: true }),
     position: integer('position').notNull().default(0),
+    // Their booking rules. The defaults are repeated in packages/booking/src/schema.ts
+    // (DEFAULT_BOOKING_RULES, for the new staff form): change both.
+    /** Minutes kept free after each of their bookings (to clean up, travel…) before the next. */
+    gapAfterMinutes: integer('gap_after_minutes').notNull().default(0),
+    /** Minutes between the start times offered (15, 30, 60…). */
+    slotInterval: integer('slot_interval').notNull().default(30),
+    /** How far ahead customers can book them, in days. */
+    bookingWindowDays: integer('booking_window_days').notNull().default(60),
+    /** The least notice a customer can book them with, in hours. */
+    minNoticeHours: integer('min_notice_hours').notNull().default(12),
+    /** Flexible scheduling: once a day has bookings, only offer times next to them. */
+    flexible: boolean('flexible').notNull().default(false),
+    /** With flexible scheduling: the most minutes allowed between appointments. */
+    flexibleGapMinutes: integer('flexible_gap_minutes').notNull().default(30),
+    /** Customers can cancel or reschedule online until this many hours before. */
+    cancelCutoffHours: integer('cancel_cutoff_hours').notNull().default(24),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [uniqueIndex('staff_user_unique').on(t.userId)],
+  (t) => [
+    uniqueIndex('staff_user_unique').on(t.userId),
+    // 240: MAX_GAP_MINUTES in packages/booking/src/schema.ts (which this package can't import).
+    check('staff_gap_check', sql`${t.gapAfterMinutes} between 0 and 240`),
+    check(
+      'staff_rules_check',
+      sql`${t.slotInterval} > 0 and ${t.bookingWindowDays} > 0 and ${t.minNoticeHours} >= 0 and ${t.flexibleGapMinutes} >= 0 and ${t.cancelCutoffHours} >= 0`,
+    ),
+  ],
 );
 
 /** Which services each staff member offers. */
@@ -150,6 +170,16 @@ export const bookings = booking.table(
       .references(() => services.id, { onDelete: 'restrict' }),
     startsAt: timestamp('starts_at', { withTimezone: true }).notNull(),
     endsAt: timestamp('ends_at', { withTimezone: true }).notNull(),
+    /**
+     * When the staff member is free again: the end plus their gap after bookings, as it was
+     * when booked. The no-overlap rule covers start to here, so the gap is never booked over.
+     */
+    blockedUntil: timestamp('blocked_until', { withTimezone: true }).notNull(),
+    /**
+     * The customer can change or cancel online until this many hours before: the staff
+     * member's cut-off when booked (or last moved), as their email says.
+     */
+    cancelCutoffHours: integer('cancel_cutoff_hours').notNull(),
     status: bookingStatus('status').notNull().default('confirmed'),
     /** The service's price when booked, in cents. */
     price: integer('price').notNull().default(0),
@@ -171,6 +201,8 @@ export const bookings = booking.table(
     index('bookings_staff_starts_idx').on(t.staffId, t.startsAt),
     index('bookings_service_starts_idx').on(t.serviceId, t.startsAt),
     check('bookings_range_check', sql`${t.startsAt} < ${t.endsAt}`),
+    check('bookings_blocked_check', sql`${t.blockedUntil} >= ${t.endsAt}`),
+    check('bookings_cutoff_check', sql`${t.cancelCutoffHours} >= 0`),
   ],
 );
 

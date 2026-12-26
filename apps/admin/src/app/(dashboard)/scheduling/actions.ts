@@ -10,6 +10,7 @@ import {
   deleteTimeOff,
   getBooking,
   getTimeSlots,
+  linkLoginToStaff,
   rescheduleBooking,
   saveService,
   saveSettings,
@@ -23,13 +24,13 @@ import { isUuid, validate, type FieldErrors } from '@site-templates/shared/valid
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { after } from 'next/server';
-import { allowOnly, requireAdmin, requireScheduling, requireWholeTeam } from '@/lib/session';
+import { allowOnly, requireOwnStaff, requireScheduling, requireSchedulingAdmin, requireWholeTeam } from '@/lib/session';
 
 const refresh = () => revalidatePath('/scheduling', 'layout');
 
 /*
  * Every action checks access first (see lib/session). Staff linked to a staff profile
- * (`own`) work with their own bookings, hours and time off only.
+ * (`own`) work with their own bookings and profile only; time off is always the user's own.
  */
 
 /** The change, then the Booking pages refresh when it worked. */
@@ -63,13 +64,23 @@ export async function saveStaffAction(input: StaffInput, id?: string) {
   return change(() => saveStaff(input, id, { linkLogin: user.isAdmin, teamFields: !own }));
 }
 
-export async function addTimeOffAction(staffId: string, input: TimeOffInput) {
-  allowOnly((await requireScheduling()).staffId, staffId);
+export async function addTimeOffAction(input: TimeOffInput) {
+  const staffId = await requireOwnStaff();
   return change(() => addTimeOff(staffId, input));
 }
 
+/**
+ * An admin taking bookings themselves: links their own login to a staff member with no login
+ * (`staffId`), or to a new one.
+ */
+export async function becomeStaffAction(staffId?: string) {
+  const { user } = await requireSchedulingAdmin();
+  if (staffId !== undefined && !isUuid(staffId)) return { ok: false as const, error: 'Choose a staff member.' };
+  return change(() => linkLoginToStaff({ id: user.id, name: user.name, email: user.email }, staffId));
+}
+
 export async function saveSettingsAction(input: SettingsInput) {
-  await requireAdmin();
+  await requireSchedulingAdmin();
   return change(() => saveSettings(input));
 }
 
@@ -82,30 +93,39 @@ export async function deleteServiceAction(id: string) {
 
 export async function deleteStaffAction(id: string) {
   await requireWholeTeam();
-  const result = await change(() => deleteStaff(id));
-  if (!result.ok) return result.error;
+  if (!isUuid(id)) return;
+  await deleteStaff(id);
+  refresh();
   redirect('/scheduling/staff');
 }
 
 export async function deleteTimeOffAction(id: string) {
-  const { staffId: own } = await requireScheduling();
-  await change(() => deleteTimeOff(id, own));
+  const staffId = await requireOwnStaff();
+  if (isUuid(id)) await change(() => deleteTimeOff(id, staffId));
 }
 
 // ── Bookings ─────────────────────────────────────────────────────────────────────
 
+/**
+ * The staff member a calendar or time list is for (undefined: anyone offering the service, from
+ * an empty `staffId`), or null when it isn't valid. Staff linked to a profile only get their own.
+ */
+async function slotTarget(serviceId: string, staffId: string) {
+  const who = staffId || undefined;
+  allowOnly((await requireScheduling()).staffId, who);
+  return isUuid(serviceId) && (!who || isUuid(who)) ? { who } : null;
+}
+
 /** The calendar's limits for a service and staff member (the business can book any day). */
 export async function calendarAction(serviceId: string, staffId: string) {
-  allowOnly((await requireScheduling()).staffId, staffId);
-  if (!isUuid(serviceId) || !isUuid(staffId)) return undefined;
-  return bookingCalendar(serviceId, staffId);
+  const target = await slotTarget(serviceId, staffId);
+  return target ? bookingCalendar(serviceId, target.who) : undefined;
 }
 
 /** Free times for the business: from now, with no flexible-scheduling or notice limits. */
 export async function slotsAction(serviceId: string, staffId: string, date: string, ignoreBookingId?: string): Promise<TimeSlot[]> {
-  allowOnly((await requireScheduling()).staffId, staffId);
-  if (!isUuid(serviceId) || !isUuid(staffId)) return [];
-  return getTimeSlots(serviceId, date, { staffId, ignoreBookingId, asBusiness: true });
+  const target = await slotTarget(serviceId, staffId);
+  return target ? getTimeSlots(serviceId, date, { staffId: target.who, ignoreBookingId, asBusiness: true }) : [];
 }
 
 export type NewBookingResult = { ok: true } | { ok: false; error?: string; errors?: FieldErrors<typeof adminBookingSchema> };
@@ -124,9 +144,12 @@ export async function createBookingAction(input: Record<string, unknown>): Promi
   redirect(`/scheduling/bookings/${result.id}`);
 }
 
+/** Empty `to.staffId`: whoever offering the service is free at that time. */
 export async function rescheduleAction(id: string, to: { start: string; staffId: string }, notifyCustomer: boolean): Promise<string | void> {
-  allowOnly(await requireBooking(id), to.staffId);
-  const result = await change(() => rescheduleBooking(id, to, 'business'));
+  const staffId = to.staffId || null;
+  allowOnly(await requireBooking(id), staffId);
+  if (staffId && !isUuid(staffId)) return 'Choose who it’s with.';
+  const result = await change(() => rescheduleBooking(id, { start: to.start, staffId }, 'business'));
   if (!result.ok) return result.error;
   const origin = await siteOrigin();
   after(() => sendBookingEmails('rescheduled', id, { origin, customer: notifyCustomer, previousStart: result.previousStart }));

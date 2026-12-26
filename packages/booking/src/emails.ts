@@ -33,7 +33,7 @@ export async function sendBookingEmails(event: BookingEvent, bookingId: string, 
 const rows = (b: BookingWithDetails, settings: Settings, previousStart?: Date): EmailRow[] => [
   ['What', b.service.name],
   ['When', formatWhen(b.startsAt, settings.timeZone)],
-  previousStart && ['Was', formatWhen(previousStart, settings.timeZone)],
+  previousStart && previousStart.getTime() !== b.startsAt.getTime() && ['Was', formatWhen(previousStart, settings.timeZone)],
   ['With', b.staff.name],
   ['Price', formatPrice(b.price)],
 ];
@@ -43,7 +43,7 @@ function sendToCustomer(event: BookingEvent, b: BookingWithDetails, settings: Se
   const when = formatWhen(b.startsAt, settings.timeZone);
   const content = {
     booked: { subject: `Booked: ${b.service.name}, ${when}`, heading: 'You’re booked', intro: `Thanks, ${b.customerName}. Here are the details of your appointment with ${business}.` },
-    rescheduled: { subject: `New time: ${b.service.name}, ${when}`, heading: 'Your appointment has moved', intro: `Hi ${b.customerName}, your appointment with ${business} is now at the time below.` },
+    rescheduled: { subject: `Changed: ${b.service.name}, ${when}`, heading: 'Your appointment has changed', intro: `Hi ${b.customerName}, your appointment with ${business} has changed. Here are the new details.` },
     cancelled: { subject: `Cancelled: ${b.service.name}, ${when}`, heading: 'Your appointment is cancelled', intro: `Hi ${b.customerName}, your appointment with ${business} has been cancelled.` },
   }[event];
   const body = layout({
@@ -52,7 +52,7 @@ function sendToCustomer(event: BookingEvent, b: BookingWithDetails, settings: Se
     rows: rows(b, settings, previousStart),
     button: event === 'cancelled' ? { label: 'Book again', href: `${origin}${FEATURES.scheduling.path}/book` } : { label: 'Reschedule or cancel', href: manageUrl(origin, b.id) },
     links: event === 'cancelled' ? [] : [{ label: 'Add to calendar', href: calendarFileUrl(origin, b.id) }],
-    outro: event !== 'cancelled' && settings.cancelCutoffHours > 0 ? `You can reschedule or cancel online until ${settings.cancelCutoffHours} hours before.` : undefined,
+    outro: event !== 'cancelled' && b.cancelCutoffHours > 0 ? `You can reschedule or cancel online until ${b.cancelCutoffHours} hours before.` : undefined,
   });
   return sendEmail({ to: b.customerEmail, subject: content.subject, ...body, replyTo: settings.notifyEmail ?? b.staff.email ?? undefined });
 }
