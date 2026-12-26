@@ -24,7 +24,7 @@
     "@site-templates/email": "*",
     "@site-templates/shared": "*",
     "@site-templates/site-kit": "*",
-    "@swargo/design-system": "^2.6.1",
+    "@swargo/design-system": "^2.7.0",
     "react": "^19.3.1",
     "server-only": "^0.0.1"
   },

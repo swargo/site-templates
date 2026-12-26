@@ -18,7 +18,7 @@ export interface StaffDay {
   bookings: Range[];
   /** Minutes they keep free after a booking: a new one needs this much room before the next. */
   gapAfterMinutes: number;
-  /** Their time off overlapping the day. */
+  /** Their time off, and the business's closures, overlapping the day. */
   timeOff: Range[];
 }
 

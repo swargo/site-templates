@@ -11,7 +11,7 @@ const LINKS = [
 export default async function ShopLayout({ children }: { children: ReactNode }) {
   const user = await requireArea('shop');
   return (
-    <SectionLayout label="Shop" links={user.isAdmin ? [...LINKS, { href: '/shop/settings', label: 'Settings' }] : LINKS}>
+    <SectionLayout label="Shop" links={user.isAdmin ? [...LINKS, { href: '/shop/settings', label: 'Settings' }] : LINKS} hideUnder={['/shop/products/']}>
       {children}
     </SectionLayout>
   );

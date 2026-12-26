@@ -1,7 +1,0 @@
-/* The admin already pads and sizes the page: drop SidebarLayout's own page gutter and width
-   (until the design system's `contained={false}` is released: see TODO.md). */
-.root {
-  max-width: none;
-  margin-inline: 0;
-  padding: 0;
-}

@@ -275,15 +275,18 @@ Stripe webhook endpoint's URL to the new domain too.
 **Booking emails** (with booking). Emails need a domain the client owns, so this comes
 after it's set up. Until then they're only printed in the deploy's logs.
 
-1. Sign up at [resend.com](https://resend.com) (an account for the client, or yours with a
-   team per client) → **Domains → Add domain**: the client's domain, e.g. `acmeceramics.com`.
-   Add the DNS records it shows at the domain's registrar and wait for **Verified**.
-2. **API Keys → Create**: permission **Sending access**, limited to that domain.
-3. Add to Vercel for **production only**: `RESEND_API_KEY` (paste the key straight in), and
-   `EMAIL_FROM`, e.g. `Acme Ceramics <bookings@acmeceramics.com>`. Previews leave them unset,
-   so testing a preview (which has a copy of the real bookings) never emails customers.
-4. Redeploy, then in the admin under **Booking › Settings**, set where booking notices go.
-   Make a test booking on the live site with your own email.
+1. Vercel → the project → **Integrations → Browse Marketplace → Resend → Install**,
+   connected to this project for **Production only**. It creates a Resend account billed
+   through Vercel and adds `RESEND_API_KEY`. Previews must not have it, so testing a preview
+   (which has a copy of the real bookings) never emails customers: check with
+   `npx vercel env ls` that it's listed for Production alone (not Preview or Development).
+2. From the integration's page, open Resend → **Domains → Add domain**: the client's domain,
+   e.g. `acmeceramics.com`. Add the DNS records it shows at the domain's registrar (Vercel
+   adds them itself if the domain's DNS is on Vercel) and wait for **Verified**.
+3. Add `EMAIL_FROM` for **production only**, on that domain, e.g.
+   `Acme Ceramics <bookings@acmeceramics.com>`.
+4. Redeploy, then in the admin under **Booking › Business settings**, set where booking
+   notices go. Make a test booking on the live site with your own email.
 
 ## 9. Hand over
 

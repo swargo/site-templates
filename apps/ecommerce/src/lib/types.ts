@@ -1,3 +1,4 @@
+import type { CatalogProduct } from '@site-templates/shop/product';
 import type { ImageData } from '@swargo/design-system';
 
 /** A line in the browser's cart. Only variantId and quantity are sent to checkout. */
@@ -12,3 +13,6 @@ export interface CartLine {
   price: number;
   quantity: number;
 }
+
+/** What adding to the cart needs: a product without its page text, for lists. */
+export type CartProduct = Omit<CatalogProduct, 'description' | 'seoTitle' | 'seoDescription'>;

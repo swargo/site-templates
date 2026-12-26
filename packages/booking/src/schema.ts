@@ -20,8 +20,17 @@ export const SLOT_INTERVALS = [10, 15, 20, 30, 45, 60] as const;
 
 const uuid = z.uuid();
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$|^24:00$/, 'Enter a time like 09:00.');
+/** Rejects "2027-02-31T10:00" and the like, which Date would roll over into March. */
+const isRealDateTime = (v: string) => {
+  const d = new Date(`${v}:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(v);
+};
 /** A datetime-local value ("2026-12-18T09:30"), read as the business's wall-clock time. */
-const localDateTime = (message: string) => z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, message);
+const localDateTime = (message: string) =>
+  z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, message)
+    .refine(isRealDateTime, message);
 const isTimeZone = (zone: string) => {
   try {
     new Intl.DateTimeFormat('en-US', { timeZone: zone });

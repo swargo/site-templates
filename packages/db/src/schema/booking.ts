@@ -156,6 +156,19 @@ export const timeOff = booking.table(
   (t) => [index('time_off_staff_idx').on(t.staffId, t.endsAt), check('time_off_range_check', sql`${t.startsAt} < ${t.endsAt}`)],
 );
 
+/** Times the whole business is closed (public holidays): nobody can be booked. */
+export const closures = booking.table(
+  'closures',
+  {
+    id: id(),
+    startsAt: timestamp('starts_at', { withTimezone: true }).notNull(),
+    endsAt: timestamp('ends_at', { withTimezone: true }).notNull(),
+    note: text('note').notNull().default(''),
+    createdAt: createdAt(),
+  },
+  (t) => [index('closures_ends_idx').on(t.endsAt), check('closures_range_check', sql`${t.startsAt} < ${t.endsAt}`)],
+);
+
 export const bookingStatus = booking.enum('booking_status', ['confirmed', 'cancelled']);
 
 export const bookings = booking.table(

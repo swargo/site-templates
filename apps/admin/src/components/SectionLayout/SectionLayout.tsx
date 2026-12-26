@@ -1,13 +1,13 @@
 import { Container, Stack } from '@swargo/design-system';
 import type { ReactNode } from 'react';
-import { SectionNav } from '../SectionNav';
+import { SectionNav, type SectionNavProps } from '../SectionNav';
 
 /** A section with tabs (Shop, Blog): the tabs above the page being shown. */
-export function SectionLayout({ label, links, children }: { label: string; links: { href: string; label: string }[]; children: ReactNode }) {
+export function SectionLayout({ children, ...nav }: SectionNavProps & { children: ReactNode }) {
   return (
     <Container paddingBlock={{ smui: 8, lgui: 12 }}>
       <Stack gap={8}>
-        <SectionNav label={label} links={links} />
+        <SectionNav {...nav} />
         {children}
       </Stack>
     </Container>

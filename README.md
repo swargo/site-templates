@@ -187,7 +187,7 @@ needs a redeploy.
 | `BETTER_AUTH_URL` | live (production only) | The site's public URL. Unset on previews, so sign-in uses each preview's own address |
 | `BLOB_STORE_ID`, `BLOB_WEBHOOK_PUBLIC_KEY` | live | Image uploads. Set by Vercel when a Blob store is connected; uploads sign in with the deployment's Vercel identity, so there's no token to manage |
 | `GITHUB_TOKEN` | always | Installs the private design system |
-| `RESEND_API_KEY`, `EMAIL_FROM` | live (production) | Booking emails, through Resend. Unset: emails are printed in the terminal (or the deploy's logs) instead | <!-- feature:scheduling -->
+| `RESEND_API_KEY`, `EMAIL_FROM` | live (production) | Booking emails, through Resend (the key comes from Vercel's Resend integration). Unset: emails are printed in the terminal (or the deploy's logs) instead | <!-- feature:scheduling -->
 
 ## How it fits together
 
@@ -283,9 +283,9 @@ how far apart start times are, notice, how far ahead, the cancellation cut-off, 
 scheduling, and the gap they keep free after each booking to reset or travel. Admins edit
 everyone's; each staff member edits their own under **User settings**, and their holidays
 and other times they can't be booked under **Time off** (only they manage it). Admins also
-have **Business settings** (the time zone, and an address that gets a copy of every booking
-notice); one who has appointments too sets themselves up as a staff member under **User
-settings**.
+have **Business settings**: the time zone, an address that gets a copy of every booking
+notice, and closures such as public holidays, when nobody can be booked. An admin who has
+appointments too sets themselves up as a staff member under **User settings**.
 Removing a staff member keeps their past bookings, and a staff login linked to them loses
 Booking. Their upcoming bookings, like those of someone whose login was deleted, are flagged
 **Needs review** (on the calendar, and as a filter under Bookings) for an admin to move to

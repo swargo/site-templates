@@ -12,19 +12,15 @@ Nothing planned yet: pick from the list below.
 - [ ] **Reminder emails** the day before an appointment (needs a scheduled job: Vercel Cron).
 - [ ] **Payments or deposits** when booking (Stripe, like the shop).
 - [ ] **Text message reminders** (needs an SMS service such as Twilio).
-- [ ] **Buffer time** after a service (cleanup), per service.
-- [ ] **Business-wide closures** (holidays) in one place, instead of time off per person.
 - [ ] **A calendar feed staff can subscribe to** (customers already get an "Add to
       calendar" .ics file in their emails and on their booking page).
 - [ ] **Email the customer when a person's time off overlaps their booking.** Adding time
       off leaves existing bookings in place today; the admin has to move them.
-- [ ] **Admin calendar hydration warning** goes away once the design system's plain-space
-      date fix (the `plain-date-spaces` changeset) is released and installed.
 
 ## Images
 
 - [ ] **Resized images under an app's path on Vercel.** `/admin/_next/image` is a 404 on
-      the live site (Vercel serves several apps from one project), so the admin uses
+      the live site (Vercel serves several apps from one project), so the admin and blog use
       `images: { unoptimized: true }`. The storefront shows product photos with plain
       `<img>` at full size too. Resize them (a custom loader, Vercel image settings, or
       copies made at upload) and test on a preview deploy.
@@ -55,8 +51,8 @@ Nothing planned yet: pick from the list below.
 - [ ] **Webhooks on preview deploys.** Stripe can't reach private previews, so preview
       orders stay pending. Option: Vercel's "Protection Bypass for Automation" secret in
       a test-mode webhook URL. Test locally with `stripe listen` until then.
-- [ ] **New-order email to the shop owner.** Needs an email service (same as password
-      reset). Stripe already emails the customer's receipt.
+- [ ] **New-order email to the shop owner**, sent through `packages/email` as booking's
+      emails are. Stripe already emails the customer's receipt.
 - [ ] **Restock on refund.** Refunds only mark the order refunded; returned items are
       added back by hand (Adjust stock).
 - [ ] **Clear out old pending orders** whose `checkout.session.expired` event never
@@ -82,8 +78,8 @@ Nothing planned yet: pick from the list below.
       blog need it too, so maybe move it to a general settings table) in
       `apps/admin/src/lib/format.ts`.
 
-- [ ] **Forgot password / password reset.** Needs an email service; until then resets go
-      through you (remove the user and add them again).
+- [ ] **Forgot password / password reset**, sent through `packages/email` (Better Auth's
+      reset flow). Until then resets go through you (remove the user and add them again).
 
 - [ ] **Two-factor sign-in** for admins (Better Auth's twoFactor plugin), the strongest
       protection against stolen or reused passwords. Sign-in attempts are already limited.
@@ -109,7 +105,8 @@ Nothing planned yet: pick from the list below.
       see every product and order. Fine for one shop manager; revisit for marketplaces.
 
 - [ ] **Link a login to an author or staff profile from the Users page.** Today it's the
-      "Admin login" field on the author or staff profile; the Users page only shows it.
+      "Admin login" field on the author or the "Login" field on the staff member; the Users
+      page only shows it.
 
 ## Housekeeping
 
@@ -127,9 +124,6 @@ Nothing planned yet: pick from the list below.
         it's placed and its text doesn't join a table header's accessible name while open.
       - Tooltip "warm-up": instant hover tooltips flash along a row of icon buttons. A
         short delay on the first one, then instant while moving between them, avoids both.
-- [ ] **`EditorLayout` (`apps/admin/src/components/EditorLayout`) → `contained={false}`**
-      once the design system's `sidebar-layout-contained` changeset is released: pass it
-      to `SidebarLayout` and delete the CSS override.
 - [ ] **Export `dateFormatter` from the design system** and build `packages/booking/src/format.ts`
       and `apps/admin/src/lib/format.ts` on it, so all dates share its locale and plain spaces.
 - [ ] **One hook for full-page admin forms** (validate, save, toast, error alert): the
@@ -141,7 +135,7 @@ Nothing planned yet: pick from the list below.
       and `scripts/check-client.mts` (reads `dist/brands`), the brand check in
       `packages/site-kit/src/client.ts`, and `brandFonts` in `packages/site-kit/src/fonts.ts`.
       Switch them to whatever the design system exports for this, if it does.
-- [ ] **Blog author pages** use `?page=` for pagination; move to path segments like the
-      main post list if it matters for SEO.
+- [ ] **Blog author and category pages** use `?page=` for pagination; move to path segments
+      like the main post list if it matters for SEO.
 - [ ] **Per-app Turborepo env lists**, so changing one app's variable doesn't rebuild the
       others. Worth it only if builds get slow.

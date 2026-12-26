@@ -9,7 +9,7 @@ import { addDays, dateIn, dayBounds, fromMinutes, HOUR, MINUTE, todayIn, wallClo
  * making, moving and cancelling bookings.
  */
 
-const { bookingSettings, bookings, services, staff, staffHours, staffServices, timeOff, media } = schema;
+const { bookingSettings, bookings, closures, services, staff, staffHours, staffServices, timeOff, media } = schema;
 
 /**
  * The earliest start a booking overlapping `from` can have: no booking is longer than the
@@ -165,7 +165,7 @@ export async function getSlots(serviceId: string, date: string, options: SlotOpt
 
   const day = dayBounds(date, tz);
   const overlapping = (start: PgColumn, end: PgColumn) => and(lt(start, day.end), gt(end, day.start));
-  const [hours, booked, off] = await Promise.all([
+  const [hours, booked, off, closed] = await Promise.all([
     db.select().from(staffHours).where(and(inArray(staffHours.staffId, ids), eq(staffHours.weekday, weekday(date)))),
     db
       .select({ staffId: bookings.staffId, startsAt: bookings.startsAt, endsAt: bookings.endsAt, blockedUntil: bookings.blockedUntil })
@@ -184,6 +184,7 @@ export async function getSlots(serviceId: string, date: string, options: SlotOpt
         ),
       ),
     db.select().from(timeOff).where(and(inArray(timeOff.staffId, ids), overlapping(timeOff.startsAt, timeOff.endsAt))),
+    db.select().from(closures).where(overlapping(closures.startsAt, closures.endsAt)),
   ]);
 
   const at = (minute: number) => (minute >= 1440 ? day.end.getTime() : new Date(zonedIso(date, fromMinutes(minute), tz)).getTime());
@@ -202,7 +203,7 @@ export async function getSlots(serviceId: string, date: string, options: SlotOpt
         .filter((b) => b.staffId === id)
         .map((b) => ({ start: b.startsAt.getTime(), end: Math.max(b.blockedUntil.getTime(), b.endsAt.getTime() + gapAfterMinutes * MINUTE) }))
         .filter((b) => b.end > day.start.getTime()),
-      timeOff: off.filter((t) => t.staffId === id).map(range),
+      timeOff: [...off.filter((t) => t.staffId === id), ...closed].map(range),
     };
     return {
       day: staffDay,

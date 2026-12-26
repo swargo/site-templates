@@ -2,17 +2,18 @@
 
 import { shopConfig } from '@site-templates/shop/config';
 import { fromCents } from '@site-templates/shop/money';
-import { findVariant, type CatalogProduct } from '@site-templates/shop/product';
-import { Button, Field, OptionPicker, Price, QuantityInput, Stack, toast } from '@swargo/design-system';
+import { findVariant } from '@site-templates/shop/product';
+import { Button, Field, OptionPicker, Price, QuantityInput, Stack } from '@swargo/design-system';
 import { useState, type ReactNode } from 'react';
-import { useCart } from '@/components/CartProvider';
+import { useAddToCart } from '@/hooks/useAddToCart';
+import type { CartProduct } from '@/lib/types';
 
 /**
  * The price, option pickers and add-to-cart button. `children` (the description) sits
  * between the price and the options.
  */
-export function AddToCart({ product, children }: { product: CatalogProduct; children?: ReactNode }) {
-  const { add } = useCart();
+export function AddToCart({ product, children, onAdded }: { product: CartProduct; children?: ReactNode; onAdded?: () => void }) {
+  const addToCart = useAddToCart();
   const [quantity, setQuantity] = useState(1);
   // Start on the first variant that's in stock.
   const [selected, setSelected] = useState<string[]>(
@@ -23,21 +24,8 @@ export function AddToCart({ product, children }: { product: CatalogProduct; chil
   const inStock = (index: number, valueId: string) => product.variants.some((v) => v.available && v.optionValueIds[index] === valueId);
 
   const handleAdd = () => {
-    if (!variant) return;
-    const image = product.images.find((i) => i.variantId === variant.id) ?? product.images[0];
-    add({
-      variantId: variant.id,
-      slug: product.slug,
-      title: product.title,
-      image: image && { src: image.src, alt: image.alt },
-      price: variant.price,
-      quantity,
-      options: product.options.map((option, i) => ({
-        label: option.name,
-        value: option.values.find((v) => v.id === selected[i])?.label ?? '',
-      })),
-    });
-    toast({ title: 'Added to cart', description: `${quantity} × ${product.title}`, tone: 'success' });
+    addToCart(product, selected, quantity);
+    onAdded?.();
   };
 
   const price = variant ?? { price: product.price, compareAtPrice: product.compareAtPrice };

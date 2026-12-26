@@ -22,9 +22,11 @@ export {
   type TimeSlot,
 } from './bookings';
 export {
+  addClosure,
   addTimeOff,
   BOOKING_FILTERS,
   countBookingsToReview,
+  deleteClosure,
   deleteService,
   deleteStaff,
   deleteTimeOff,
@@ -39,6 +41,7 @@ export {
   listStaffLogins,
   listStaffOptions,
   listUnlinkedStaff,
+  listUpcomingClosures,
   listUpcomingTimeOff,
   saveService,
   saveSettings,

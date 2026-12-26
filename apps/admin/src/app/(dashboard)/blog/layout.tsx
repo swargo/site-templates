@@ -13,7 +13,7 @@ export default async function BlogLayout({ children }: { children: ReactNode }) 
   const { authorId } = await requireBlog();
   // Staff limited to their own posts don't manage the shared categories.
   return (
-    <SectionLayout label="Blog" links={authorId ? LINKS.filter((l) => l.href !== '/blog/categories') : LINKS}>
+    <SectionLayout label="Blog" links={authorId ? LINKS.filter((l) => l.href !== '/blog/categories') : LINKS} hideUnder={['/blog/posts/']}>
       {children}
     </SectionLayout>
   );

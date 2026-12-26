@@ -1,7 +1,8 @@
 import { getSettings, listServiceOptions } from '@site-templates/booking';
 import { DEFAULT_BOOKING_RULES } from '@site-templates/booking/schema';
-import { Heading, Stack } from '@swargo/design-system';
+import { Stack } from '@swargo/design-system';
 import type { Metadata } from 'next';
+import { PageHeader } from '@/components/PageHeader';
 import { linkableUsers, requireWholeTeam } from '@/lib/session';
 import { StaffEditor } from '../../_components/StaffEditor';
 
@@ -15,9 +16,7 @@ export default async function NewStaffPage() {
   const [services, users, settings] = await Promise.all([listServiceOptions(), linkableUsers(user), getSettings()]);
   return (
     <Stack gap={8}>
-      <Heading level={1} size="3xl">
-        Add staff member
-      </Heading>
+      <PageHeader parent={{ label: 'Staff', href: '/scheduling/staff' }} current="Add staff member" title="Add staff member" size="3xl" />
       <StaffEditor
         initial={{ name: '', bio: '', email: '', photoMediaId: '', userId: '', active: true, serviceIds: services.filter((s) => s.active).map((s) => s.id), hours: WEEKDAY_HOURS, ...DEFAULT_BOOKING_RULES }}
         services={services}

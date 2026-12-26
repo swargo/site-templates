@@ -78,6 +78,13 @@
       "when": 1798094953243,
       "tag": "0010_staff_removed",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798270148541,
+      "tag": "0011_closures",
+      "breakpoints": true
     }
   ]
 }

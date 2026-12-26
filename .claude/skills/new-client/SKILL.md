@@ -247,11 +247,15 @@ the production `BETTER_AUTH_URL` to the domain the site will use (`npx vercel en
 `add`) and redeploy. Sign-in breaks on the new domain until that's done. With the shop, the
 user also changes the Stripe webhook endpoint's URL to the domain.
 
-With booking, emails come next (the guide's step 8, "Booking emails"). The user does it:
-Resend → add and verify the domain (DNS records), create a **Sending access** key for it,
-then `! npx vercel env add RESEND_API_KEY production` and `EMAIL_FROM` (e.g.
-`Acme Ceramics <bookings@acmeceramics.com>`), **production only**, so previews never email
-real customers. Redeploy. Without a domain, say emails are only logged until there is one.
+With booking, emails come next (the guide's step 8, "Booking emails"). The user installs
+Resend from the Vercel Marketplace (a setup with terms to accept), in the dashboard: the
+project → **Integrations → Browse Marketplace → Resend → Install**, for **Production only**.
+It adds `RESEND_API_KEY`; confirm with `npx vercel env ls` that it isn't on Preview or
+Development, so previews and local copies never email real customers (if it is, the user changes the integration's
+environments). Then they open Resend from the integration's page and add and verify the
+domain (DNS records). Add `EMAIL_FROM` for production only (e.g.
+`Acme Ceramics <bookings@acmeceramics.com>`) and redeploy. Without a domain, say emails are
+only logged until there is one.
 
 ## 9. Wrap up
 

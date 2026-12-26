@@ -21,7 +21,7 @@ export default async function SchedulingLayout({ children }: { children: ReactNo
     ...(user.isAdmin ? [{ href: '/scheduling/business-settings', label: 'Business settings' }] : []),
   ];
   return (
-    <SectionLayout label="Booking" links={links}>
+    <SectionLayout label="Booking" links={links} hideUnder={['/scheduling/staff/']}>
       {children}
     </SectionLayout>
   );

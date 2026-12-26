@@ -3,7 +3,7 @@ import { formatWhen, zoneLabel } from '@site-templates/booking/format';
 import { Heading, Stack } from '@swargo/design-system';
 import type { Metadata } from 'next';
 import { requireOwnStaff } from '@/lib/session';
-import { TimeOffTable } from './_components/TimeOffTable';
+import { PeriodTable } from '../_components/PeriodTable';
 
 export const metadata: Metadata = { title: 'Time off' };
 
@@ -17,7 +17,7 @@ export default async function TimeOffPage() {
       <Heading level={1} size="3xl">
         Time off
       </Heading>
-      <TimeOffTable zone={zoneLabel(tz)} rows={rows.map((t) => ({ id: t.id, from: formatWhen(t.startsAt, tz), to: formatWhen(t.endsAt, tz), note: t.note }))} />
+      <PeriodTable kind="timeOff" zone={zoneLabel(tz)} rows={rows.map((t) => ({ id: t.id, from: formatWhen(t.startsAt, tz), to: formatWhen(t.endsAt, tz), note: t.note }))} />
     </Stack>
   );
 }

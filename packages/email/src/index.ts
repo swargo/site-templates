@@ -3,7 +3,7 @@ import 'server-only';
 /*
  * Email through Resend's API (resend.com), with fetch: no SDK needed.
  *
- * RESEND_API_KEY: from Resend → API Keys (one per client).
+ * RESEND_API_KEY: added by Vercel's Resend integration (one Resend account per client).
  * EMAIL_FROM: who it's from, like "Acme <bookings@acme.com>". The domain must be verified
  *   in Resend. Until it is, "onboarding@resend.dev" works, but only to your own address.
  * Without a key (local development), emails are printed to the server log instead.

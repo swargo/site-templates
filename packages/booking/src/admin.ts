@@ -30,7 +30,7 @@ import { dayBounds, fromMinutes, toMinutes, zonedIso } from './time';
  * calendar.
  */
 
-const { bookingSettings, bookings, services, staff, staffHours, staffServices, timeOff, media, user } = schema;
+const { bookingSettings, bookings, closures, services, staff, staffHours, staffServices, timeOff, media, user } = schema;
 
 /** Staff not removed (removed ones are kept only for their bookings: see `deleteStaff`). */
 const current = isNull(staff.removedAt);
@@ -306,17 +306,48 @@ export function listUpcomingTimeOff(staffId: string) {
 
 export type SaveTimeOffResult = Result<typeof timeOffSchema>;
 
-/** Adds time off. `from` and `to` are wall-clock times in the business's time zone. */
-export async function addTimeOff(staffId: string, input: TimeOffInput): Promise<SaveTimeOffResult> {
+/** Validates a time-off or closure form, with its times as instants in the business's zone. */
+async function readPeriod(input: TimeOffInput) {
   const checked = validate(timeOffSchema, input as Record<string, unknown>);
-  if (!checked.ok) return { ok: false, errors: checked.errors };
+  if (!checked.ok) return checked;
   const { timeZone } = await getSettings();
   const at = (local: string) => new Date(zonedIso(local.slice(0, 10), local.slice(11, 16), timeZone));
+  const [startsAt, endsAt] = [at(checked.data.from), at(checked.data.to)];
+  // Times in the hour skipped when clocks go forward can come out reversed.
+  if (startsAt >= endsAt) return { ok: false as const, errors: { to: 'End after it starts.' } };
+  return { ok: true as const, period: { startsAt, endsAt, note: checked.data.note } };
+}
+
+export async function addTimeOff(staffId: string, input: TimeOffInput): Promise<SaveTimeOffResult> {
+  const read = await readPeriod(input);
+  if (!read.ok) return read;
   const [row] = await getDb()
     .insert(timeOff)
-    .values({ staffId, startsAt: at(checked.data.from), endsAt: at(checked.data.to), note: checked.data.note })
+    .values({ staffId, ...read.period })
     .returning({ id: timeOff.id });
   return { ok: true, id: row!.id };
+}
+
+const closureFields = { id: closures.id, startsAt: closures.startsAt, endsAt: closures.endsAt, note: closures.note };
+
+export async function listUpcomingClosures() {
+  return getDb()
+    .select(closureFields)
+    .from(closures)
+    .where(gt(closures.endsAt, sql`now()`))
+    .orderBy(asc(closures.startsAt));
+}
+
+export async function addClosure(input: TimeOffInput): Promise<SaveTimeOffResult> {
+  const read = await readPeriod(input);
+  if (!read.ok) return read;
+  const [row] = await getDb().insert(closures).values(read.period).returning({ id: closures.id });
+  return { ok: true, id: row!.id };
+}
+
+export async function deleteClosure(id: string) {
+  await getDb().delete(closures).where(eq(closures.id, id));
+  return { ok: true as const };
 }
 
 /** Deletes one of a staff member's time off entries (nothing if it isn't theirs). */
@@ -407,7 +438,7 @@ export async function listCalendar(fromDate: string, toDate: string, staffId?: s
   const from = dayBounds(fromDate, timeZone).start;
   const to = dayBounds(toDate, timeZone).start;
   const db = getDb();
-  const [booked, off] = await Promise.all([
+  const [booked, off, closed] = await Promise.all([
     db
       .select({ id: bookings.id, startsAt: bookings.startsAt, endsAt: bookings.endsAt, customerName: bookings.customerName, service: services.name, staffId: bookings.staffId, staff: staff.name, needsReview: sql<boolean>`${toReview()}` })
       .from(bookings)
@@ -428,6 +459,10 @@ export async function listCalendar(fromDate: string, toDate: string, staffId?: s
       .from(timeOff)
       .innerJoin(staff, eq(staff.id, timeOff.staffId))
       .where(and(lt(timeOff.startsAt, to), gt(timeOff.endsAt, from), staffId ? eq(timeOff.staffId, staffId) : undefined)),
+    db
+      .select(closureFields)
+      .from(closures)
+      .where(and(lt(closures.startsAt, to), gt(closures.endsAt, from))),
   ]);
-  return { bookings: booked, timeOff: off };
+  return { bookings: booked, timeOff: off, closures: closed };
 }

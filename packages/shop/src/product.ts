@@ -48,6 +48,6 @@ export interface CatalogProduct {
 }
 
 /** The variant matching chosen option values (one id per option), if it exists. */
-export function findVariant(product: CatalogProduct, optionValueIds: string[]) {
+export function findVariant(product: Pick<CatalogProduct, 'variants'>, optionValueIds: string[]) {
   return product.variants.find((v) => v.optionValueIds.every((id, i) => id === optionValueIds[i]));
 }

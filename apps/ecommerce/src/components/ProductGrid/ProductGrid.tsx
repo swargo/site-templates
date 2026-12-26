@@ -3,6 +3,11 @@ import { fromCents } from '@site-templates/shop/money';
 import type { CatalogProduct } from '@site-templates/shop/product';
 import { CardGrid, ProductCard } from '@swargo/design-system';
 import Link from 'next/link';
+import type { CartProduct } from '@/lib/types';
+import { QuickAdd } from '../QuickAdd';
+
+/** Leaves the page text out of what goes to the browser. */
+const forCart = ({ description, seoTitle, seoDescription, ...product }: CatalogProduct): CartProduct => product;
 
 export function ProductGrid({ products, label, priorityRow = false }: { products: CatalogProduct[]; label: string; priorityRow?: boolean }) {
   return (
@@ -30,6 +35,7 @@ export function ProductGrid({ products, label, priorityRow = false }: { products
           headingLevel={3}
           linkAs={Link}
           imagePriority={priorityRow && i < 3}
+          mediaAction={!product.soldOut && <QuickAdd product={forCart(product)} />}
         />
       ))}
     </CardGrid>

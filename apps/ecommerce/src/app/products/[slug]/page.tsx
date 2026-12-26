@@ -2,8 +2,8 @@ import { Breadcrumbs, Container, Heading, Media, Stack, Text } from '@swargo/des
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { AddToCart } from '@/components/AddToCart';
 import { getProductBySlug } from '@/lib/catalog';
-import { AddToCart } from './_components/AddToCart';
 import styles from './page.module.css';
 
 

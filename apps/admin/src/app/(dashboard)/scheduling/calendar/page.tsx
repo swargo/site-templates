@@ -16,7 +16,7 @@ const TONES: EventTone[] = ['primary', 'info', 'success', 'warning'];
 const VIEWS: EventCalendarView[] = ['day', 'week', 'month'];
 
 export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ date?: string; staff?: string; view?: string }> }) {
-  const { staffId: own, myStaffId } = await requireScheduling();
+  const { user, staffId: own, myStaffId } = await requireScheduling();
   const [params, settings, team, toReview] = await Promise.all([searchParams, getSettings(), listStaffOptions(), own ? 0 : countBookingsToReview()]);
   const tz = settings.timeZone;
   const date = /^\d{4}-\d{2}-\d{2}$/.test(params.date ?? '') ? params.date! : todayIn(tz);
@@ -28,7 +28,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   // date; a day to spare at each end for time zones.
   const monthStart = `${date.slice(0, 7)}-01`;
   const [from, to] = view === 'month' ? [addDays(monthStart, -8), addDays(monthStart, 45)] : [addDays(date, -8), addDays(date, 9)];
-  const { bookings, timeOff } = await listCalendar(from, to, staffId);
+  const { bookings, timeOff, closures } = await listCalendar(from, to, staffId);
 
   const tone = (id: string) => TONES[team.findIndex((s) => s.id === id) % TONES.length] ?? 'primary';
   const events: CalendarEvent[] = [
@@ -48,6 +48,14 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
       end: t.endsAt.toISOString(),
       tone: 'neutral' as const,
       href: t.staffId === myStaffId ? '/scheduling/time-off' : undefined,
+    })),
+    ...closures.map((c) => ({
+      id: `closed-${c.id}`,
+      title: `Closed${c.note ? ` (${c.note})` : ''}`,
+      start: c.startsAt.toISOString(),
+      end: c.endsAt.toISOString(),
+      tone: 'neutral' as const,
+      href: user.isAdmin ? '/scheduling/business-settings' : undefined,
     })),
   ];
 

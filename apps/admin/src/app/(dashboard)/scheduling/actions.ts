@@ -1,10 +1,12 @@
 'use server';
 
 import {
+  addClosure,
   addTimeOff,
   bookingCalendar,
   cancelBooking,
   createBooking,
+  deleteClosure,
   deleteService,
   deleteStaff,
   deleteTimeOff,
@@ -82,6 +84,16 @@ export async function becomeStaffAction(staffId?: string) {
 export async function saveSettingsAction(input: SettingsInput) {
   await requireSchedulingAdmin();
   return change(() => saveSettings(input));
+}
+
+export async function addClosureAction(input: TimeOffInput) {
+  await requireSchedulingAdmin();
+  return change(() => addClosure(input));
+}
+
+export async function deleteClosureAction(id: string) {
+  await requireSchedulingAdmin();
+  if (isUuid(id)) await change(() => deleteClosure(id));
 }
 
 /** Returns the reason when it can't be deleted (it has bookings). */

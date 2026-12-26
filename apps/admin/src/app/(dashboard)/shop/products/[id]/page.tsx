@@ -1,10 +1,11 @@
 import { getProductForEdit, listStockMovements } from '@site-templates/shop';
 import { TextLink } from '@site-templates/site-kit/links';
 import { FEATURES } from '@site-templates/site-kit';
-import { Badge, Heading, Stack, Table, Text, type TableColumn } from '@swargo/design-system';
+import { Badge, Stack, Table, Text, type TableColumn } from '@swargo/design-system';
 import type { Metadata } from 'next';
 import { isUuid } from '@site-templates/shared/validation';
 import { notFound } from 'next/navigation';
+import { PageHeader } from '@/components/PageHeader';
 import { formatDateTime } from '@/lib/format';
 import { requireArea } from '@/lib/session';
 import { ProductEditor } from '../_components/ProductEditor';
@@ -39,8 +40,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
 
   return (
     <Stack gap={6}>
-      <Stack gap={2}>
-        <Heading level={1}>{product.input.title}</Heading>
+      <PageHeader parent={{ label: 'Products', href: '/shop/products' }} current={product.input.title} title="Edit product">
         {product.input.status === 'active' && (
           <Text>
             {/* The shop is a different app: a full page load. */}
@@ -49,7 +49,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
             </TextLink>
           </Text>
         )}
-      </Stack>
+      </PageHeader>
       {/* Remounts after each save, so the form holds the saved ids. */}
       <ProductEditor key={product.updatedAt.toISOString()} id={id} initial={product.input} images={product.images} stock={stock} />
       <Table title="Stock history" description="The latest 20 changes." columns={columns} rows={movements} getRowKey={(m) => m.id} empty="No stock changes yet." density="compact" />

@@ -1,11 +1,12 @@
 import { isUuid } from '@site-templates/shared/validation';
-import { Heading, Stack } from '@swargo/design-system';
+import { Stack } from '@swargo/design-system';
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
+import { PageHeader } from '@/components/PageHeader';
 import { requireScheduling } from '@/lib/session';
 import { StaffSettings, staffForEdit } from '../../_components/StaffSettings';
 
-export const metadata: Metadata = { title: 'Staff member' };
+export const metadata: Metadata = { title: 'Edit staff member' };
 
 export default async function StaffMemberPage({ params }: { params: Promise<{ id: string }> }) {
   const { user, staffId } = await requireScheduling();
@@ -17,9 +18,7 @@ export default async function StaffMemberPage({ params }: { params: Promise<{ id
   if (!member) notFound();
   return (
     <Stack gap={8}>
-      <Heading level={1} size="3xl">
-        {member.values.name}
-      </Heading>
+      <PageHeader parent={{ label: 'Staff', href: '/scheduling/staff' }} current={member.values.name} title="Edit staff member" size="3xl" />
       <StaffSettings id={id} user={user} ownProfile={false} />
     </Stack>
   );
