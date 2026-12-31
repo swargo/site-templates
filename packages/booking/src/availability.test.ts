@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { slotsAcross, startTimes, type Range, type SlotRules, type StaffDay } from './availability';
-import { toMinutes } from './time';
+import { toMinutes } from '@site-templates/shared/time';
 
 // One day, written in UTC so times read plainly.
 const day = Date.UTC(2030, 0, 7);

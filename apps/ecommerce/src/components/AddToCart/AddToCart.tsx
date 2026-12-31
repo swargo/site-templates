@@ -1,7 +1,8 @@
 'use client';
 
+import { clientConfig } from '@site-templates/site-kit/config';
 import { shopConfig } from '@site-templates/shop/config';
-import { fromCents } from '@site-templates/shop/money';
+import { fromCents } from '@site-templates/shared/money';
 import { findVariant } from '@site-templates/shop/product';
 import { Button, Field, OptionPicker, Price, QuantityInput, Stack } from '@swargo/design-system';
 import { useState, type ReactNode } from 'react';
@@ -34,7 +35,7 @@ export function AddToCart({ product, children, onAdded }: { product: CartProduct
       <Price
         amount={fromCents(price.price)}
         compareAt={price.compareAtPrice && fromCents(price.compareAtPrice)}
-        currency={shopConfig.currency}
+        currency={clientConfig.currency}
         size="lg"
       />
       {children}

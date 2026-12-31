@@ -9,6 +9,8 @@ import { join } from 'node:path';
 import { Pool } from 'pg';
 import client from '../client.config';
 import { FEATURES } from '../packages/site-kit/src/features';
+import { isCurrency } from '../packages/shared/src/money';
+import { isTimeZone } from '../packages/shared/src/time';
 import { databaseUrl, LOCAL_DATABASE_URL } from '../packages/db/src/env';
 
 loadRootEnv();
@@ -35,6 +37,11 @@ const brands = readdirSync(brandDir)
   .map((f) => f.replace(/\.js$/, ''));
 if (brands.includes(client.brand)) ok(`Brand: ${client.brand}`);
 else fail(`Brand "${client.brand}" is not in the installed design system (has: ${brands.join(', ')}). Release the brand, then npm update @swargo/design-system.`);
+
+if (isCurrency(client.currency)) ok(`Currency: ${client.currency}`);
+else fail(`Currency "${client.currency}" isn't an ISO 4217 code like USD.`);
+if (isTimeZone(client.timeZone)) ok(`Time zone: ${client.timeZone}`);
+else fail(`Time zone "${client.timeZone}" isn't an IANA zone like America/Denver (not an abbreviation like MST).`);
 
 const missingApps = client.features.filter((f) => !existsSync(join(repoRoot(), 'apps', FEATURES[f].app)));
 if (missingApps.length) fail(`client.config.ts lists ${missingApps.join(', ')}, but the app folder is gone.`);
@@ -68,6 +75,14 @@ try {
          where s.active`,
       );
       bookable = offered[0]?.n ?? 0;
+      const { rows: saved } = await pool.query<{ time_zone: string }>('select time_zone from booking.settings where id = 1');
+      const savedZone = saved[0]?.time_zone;
+      if (savedZone && savedZone !== client.timeZone) {
+        warn(
+          `Booking's saved time zone (${savedZone}) differs from client.config.ts (${client.timeZone}). Booking now uses the config's: ` +
+            'set timeZone to the business’s zone, or staff hours and closures will be read in the wrong zone.',
+        );
+      }
     }
   }
 } catch (error) {

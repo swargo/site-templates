@@ -13,7 +13,7 @@ const { getSettings } = await import('../src/bookings');
 const { DEFAULT_BOOKING_RULES } = await import('../src/schema');
 const { createUserWithPassword } = await import('@site-templates/auth');
 const { randomBytes } = await import('node:crypto');
-const { addDays, todayIn, weekday, zonedIso } = await import('../src/time');
+const { addDays, todayIn, weekday, zonedIso } = await import('@site-templates/shared/time');
 
 if (databaseUrl() !== LOCAL_DATABASE_URL) {
   console.error('Not seeding: DATABASE_URL points at a database other than the local one.');

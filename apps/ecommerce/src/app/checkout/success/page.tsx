@@ -1,5 +1,5 @@
 import { confirmCheckout } from '@site-templates/shop';
-import { fromCents } from '@site-templates/shop/money';
+import { fromCents } from '@site-templates/shared/money';
 import { ButtonLink } from '@site-templates/site-kit/links';
 import { Container, EmptyState, OrderSummary, Stack } from '@swargo/design-system';
 import { CircleCheckIcon } from '@swargo/design-system/icons/CircleCheckIcon';

@@ -1,5 +1,5 @@
 import { getOrder } from '@site-templates/shop';
-import { fromCents } from '@site-templates/shop/money';
+import { fromCents } from '@site-templates/shared/money';
 import { TextLink } from '@site-templates/site-kit/links';
 import { Alert, Button, Card, Field, Heading, Input, OrderSummary, Stack, Text } from '@swargo/design-system';
 import type { Metadata } from 'next';

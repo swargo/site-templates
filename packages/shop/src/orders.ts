@@ -1,7 +1,7 @@
 import { and, containsPattern, count, desc, eq, getDb, ilike, inArray, isNotNull, or, pageCount, pageOffset, schema, sql, type SQL } from '@site-templates/db';
 import type Stripe from 'stripe';
 import { changeStock, type Executor } from './inventory';
-import { formatMoney } from './money';
+import { formatMoney } from '@site-templates/shared/money';
 import { getStripe, stripeDashboardUrl } from './stripe';
 
 const { orders, orderLines, stripeEvents } = schema;

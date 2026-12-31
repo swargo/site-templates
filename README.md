@@ -283,8 +283,9 @@ how far apart start times are, notice, how far ahead, the cancellation cut-off, 
 scheduling, and the gap they keep free after each booking to reset or travel. Admins edit
 everyone's; each staff member edits their own under **User settings**, and their holidays
 and other times they can't be booked under **Time off** (only they manage it). Admins also
-have **Business settings**: the time zone, an address that gets a copy of every booking
-notice, and closures such as public holidays, when nobody can be booked. An admin who has
+have **Business settings**: an address that gets a copy of every booking notice, and
+closures such as public holidays, when nobody can be booked. Hours and booking times are in
+the `timeZone` set in `client.config.ts`. An admin who has
 appointments too sets themselves up as a staff member under **User settings**.
 Removing a staff member keeps their past bookings, and a staff login linked to them loses
 Booking. Their upcoming bookings, like those of someone whose login was deleted, are flagged

@@ -9,7 +9,6 @@
     "./availability": "./src/availability.ts",
     "./format": "./src/format.ts",
     "./schema": "./src/schema.ts",
-    "./time": "./src/time.ts",
     "./slot-picker": "./src/SlotPicker.tsx",
     "./ics": "./src/ics.ts"
   },

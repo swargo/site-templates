@@ -73,11 +73,6 @@ Nothing planned yet: pick from the list below.
 
 ## Admin accounts
 
-- [ ] **Dates in the admin use the server's time zone** (UTC on Vercel), so order times
-      show in UTC. Use the business's time zone (Booking › Business settings has one; the shop and
-      blog need it too, so maybe move it to a general settings table) in
-      `apps/admin/src/lib/format.ts`.
-
 - [ ] **Forgot password / password reset**, sent through `packages/email` (Better Auth's
       reset flow). Until then resets go through you (remove the user and add them again).
 
@@ -110,6 +105,10 @@ Nothing planned yet: pick from the list below.
 
 ## Housekeeping
 
+- [ ] **Drop `booking.settings.time_zone`** once every deployed copy reads the time zone from
+      `client.config.ts` (it's no longer read; dropping it before then breaks booking pages mid-deploy).
+- [ ] **A `timeZone` prop on the DS `BlogCard`** (and its date formatter), so the blog list can
+      stop passing a pre-formatted `dateLabel` (`apps/blog/src/lib/dates.ts`).
 - [ ] **Design system components the admin made for itself:** a `CheckboxGroup` (like
       `RadioGroup`, with hint and error; now `apps/admin/src/components/CheckboxGroup/`)
       and a label/value `DescriptionList` (the booking page's `page.module.css`).

@@ -29,7 +29,7 @@ These are my recommendations. Each one changes the schema or the flow, so settle
 | How to pay online | **Square's Web Payments SDK**: Square's card field, Apple Pay, Google Pay and Cash App Pay, **on our checkout page**. Our server creates the order, then the payment against it (`CreatePayment` with `order_id`). Square documents this pattern as the way to make an API order appear on the till. Card data stays in Square's field (PCI SAQ A). **Before relying on it, test the card field with screen readers in phase 0.** If it fails, use Square's hosted payment links (`CreatePaymentLink`), with an unconfirmed pickup setup. |
 | Menu | **From Square's catalog**, synced into our database. Square's item and modifier reports only work when orders use catalog ids. Names, prices, modifiers and sold out are edited in Square. Our admin adds only what Square lacks (allergens, photo, time-of-day windows…). |
 | Tax | **Square's tax setup**, through `CalculateOrder`, so online totals match the till to the cent. |
-| Hours and time zone | **From the Square location** (`business_hours`, `timezone`), so they're set in one place. Holiday closures stay ours, because the location's regular hours don't cover them. |
+| Hours and time zone | **Hours from the Square location** (`business_hours`), so they're set in one place. The time zone is `timeZone` in `client.config.ts` (the whole site uses it); `npm run check` warns if the Square location's differs. Holiday closures stay ours, because the location's regular hours don't cover them. |
 | Tips | Optional, set by the business (preset percentages plus a custom amount), as `tip_money` on online payments. At the counter, the tip goes through the Square reader. |
 | When customers can pick up | **Today only, ASAP or a time slot**, within opening hours and after the prep time. Ordering ahead for another day goes in TODO. |
 | Locations | **One Square location** (`SQUARE_LOCATION_ID`). Several locations go in TODO. |
@@ -183,18 +183,20 @@ This moves code without changing behaviour.
 
 1. **Money helpers to `packages/shared`**: `fromCents` / `formatMoney` from `shop/src/money.ts`
    (the shop re-imports them). Square's amounts are also whole cents (`{ amount, currency }`).
-2. **Currency moves to `client.config.ts`** (`currency: 'USD'`). The shop and ordering both read it,
-   and `npm run check` warns if the Square location's currency is different.
+2. **Currency and time zone in `client.config.ts`** (`currency: 'USD'`, `timeZone:
+   'America/Denver'`), set by create-client and checked by `npm run check`. The shop, booking's prices,
+   admin dates and ordering read them. Phase 1's check also warns if the Square location's currency or
+   time zone is different.
 3. **Time helpers to `packages/shared/src/time`**: `zonedIso`, `todayIn`, `dateIn`,
    `wallClock`, `dayBounds`, `toMinutes`/`fromMinutes`, `addDays`, `weekday` from
    `booking/src/time.ts`. Booking re-imports them. Ordering uses them for hours and pickup slots.
-4. **Admin dates in the business's time zone** (an existing TODO): `apps/admin/src/lib/format.ts` takes the
-   zone from booking's settings or the Square location, whichever the site has.
-5. **Security headers** (`site-kit/security-headers`): the ordering app allows Square's Web Payments
+4. **Admin dates in the business's time zone** (an existing TODO): `apps/admin/src/lib/format.ts` uses
+   the client config's `timeZone`.
+5. **Security headers** (done in phase 2, with checkout): the ordering app allows Square's Web Payments
    SDK scripts and frames (Square requires a proper CSP and HTTPS for the SDK), and checkout gets the strict
    nonce-based policy (see [Security](#security)).
-6. **`signToken` expiry**: add an `exp` to the payload and check it in `readToken`, for status links.
-   Booking's links can use it too.
+6. **Expiring signed links**: `signExpiringToken` / `readExpiringToken` in `packages/auth/src/secret.ts`
+   (the blog preview's hand-built version, made shared), for status links.
 
 ### Sandbox check (before phase 1)
 
@@ -369,7 +371,7 @@ itself, while unpaid ones don't (phase 3).
   `order.fulfillment.updated`. That webhook is beta, so the board refresh also reads open
   orders from Square. **Baristas can work from Square KDS alone**; our board stays for pausing, pacing,
   running late and pay-at-pickup orders.
-- Status links: `signToken({ orderId }, 'ordering-status')` from `packages/auth/src/secret.ts`.
+- Status links: `signExpiringToken('ordering-status', orderId, 2 days)` from `packages/auth/src/secret.ts`.
 
 ### Abuse and safety
 

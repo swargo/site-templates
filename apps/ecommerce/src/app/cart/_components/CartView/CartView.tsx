@@ -1,7 +1,8 @@
 'use client';
 
+import { clientConfig } from '@site-templates/site-kit/config';
 import { shopConfig } from '@site-templates/shop/config';
-import { fromCents } from '@site-templates/shop/money';
+import { fromCents } from '@site-templates/shared/money';
 import { ButtonLink } from '@site-templates/site-kit/links';
 import { Alert, Button, CartLineItem, EmptyState, OrderSummary, Skeleton, Stack, tokens } from '@swargo/design-system';
 import { ShoppingBagIcon } from '@swargo/design-system/icons/ShoppingBagIcon';
@@ -57,7 +58,7 @@ export function CartView() {
             href={`/products/${line.slug}`}
             image={line.image}
             options={line.options}
-            price={{ amount: fromCents(line.price * line.quantity), currency: shopConfig.currency }}
+            price={{ amount: fromCents(line.price * line.quantity), currency: clientConfig.currency }}
             quantity={line.quantity}
             maxQuantity={shopConfig.maxQuantity}
             onQuantityChange={(q) => setQuantity(line.variantId, q)}
@@ -73,7 +74,7 @@ export function CartView() {
           { label: 'Shipping and tax', amount: 'At checkout' },
         ]}
         total={fromCents(subtotal)}
-        currency={shopConfig.currency}
+        currency={clientConfig.currency}
       >
         <Stack gap={3}>
           {error && <Alert tone="danger">{error}</Alert>}

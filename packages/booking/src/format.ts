@@ -3,10 +3,11 @@
  * business's time zone. Safe in the browser.
  */
 
-const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+import { formatMoney } from '@site-templates/shared/money';
+import { clientConfig } from '@site-templates/site-kit/config';
 
-/** Cents as a price: 12000 → "$120.00"; 0 → "Free". */
-export const formatPrice = (cents: number) => (cents === 0 ? 'Free' : money.format(cents / 100).replace(/\.00$/, ''));
+/** Cents as a price: 12000 → "$120"; 0 → "Free". */
+export const formatPrice = (cents: number) => (cents === 0 ? 'Free' : formatMoney(cents, clientConfig.currency).replace(/\.00$/, ''));
 
 /** 90 → "1 hr 30 min". */
 export function formatDuration(minutes: number) {

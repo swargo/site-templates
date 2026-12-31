@@ -2,7 +2,7 @@
 
 import { Calendar, Stack, TimeSlotPicker, type TimeSlot } from '@swargo/design-system';
 import { useEffect, useEffectEvent, useState, useTransition } from 'react';
-import { dateIn, weekday } from './time';
+import { dateIn, weekday } from '@site-templates/shared/time';
 
 export interface CalendarLimits {
   timeZone: string;

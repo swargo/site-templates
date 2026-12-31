@@ -2,7 +2,7 @@
 
 import type { StaffHoursInput } from '@site-templates/booking/schema';
 import { WEEK_FROM_MONDAY, WEEKDAYS } from '@site-templates/booking/format';
-import { fromMinutes, toMinutes } from '@site-templates/booking/time';
+import { fromMinutes, toMinutes } from '@site-templates/shared/time';
 import { Button, IconButton, Input, Stack, Text } from '@swargo/design-system';
 import { XIcon } from '@swargo/design-system/icons/XIcon';
 import type { FormErrors } from '@/hooks/useFormState';

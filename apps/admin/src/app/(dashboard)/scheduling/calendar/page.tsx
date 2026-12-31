@@ -1,5 +1,5 @@
 import { countBookingsToReview, getSettings, listCalendar, listStaffOptions } from '@site-templates/booking';
-import { addDays, todayIn } from '@site-templates/booking/time';
+import { addDays, todayIn } from '@site-templates/shared/time';
 import { ButtonLink } from '@site-templates/site-kit/links';
 import { Chip, Stack, type CalendarEvent, type EventCalendarView, type EventTone } from '@swargo/design-system';
 import type { Metadata } from 'next';

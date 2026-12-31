@@ -7,7 +7,6 @@
   "exports": {
     ".": "./src/index.ts",
     "./config": "./src/config.ts",
-    "./money": "./src/money.ts",
     "./product": "./src/product.ts",
     "./schema": "./src/schema.ts"
   },

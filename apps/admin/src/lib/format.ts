@@ -1,7 +1,10 @@
-const date = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
-const dateTime = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+import { clientConfig } from '@site-templates/site-kit/config';
 
-/** "Dec 17, 2026". */
+const { timeZone } = clientConfig;
+const date = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone });
+const dateTime = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone });
+
+/** "Dec 17, 2026", in the business's time zone. */
 export const formatDate = (value: Date) => date.format(value);
-/** "Dec 17, 2026, 3:04 PM". */
+/** "Dec 17, 2026, 3:04 PM", in the business's time zone. */
 export const formatDateTime = (value: Date) => dateTime.format(value);

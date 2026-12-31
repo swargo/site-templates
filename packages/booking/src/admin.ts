@@ -23,7 +23,7 @@ import {
 } from '@site-templates/db';
 import { bookable, getSettings, overlapFloor } from './bookings';
 import { rulesInput, serviceSchema, settingsSchema, staffSchema, timeOffSchema, type ServiceInput, type SettingsInput, type StaffInput, type TimeOffInput } from './schema';
-import { dayBounds, fromMinutes, toMinutes, zonedIso } from './time';
+import { dayBounds, fromMinutes, toMinutes, zonedIso } from '@site-templates/shared/time';
 
 /*
  * The admin's booking pages: services, staff, time off, settings, and the bookings list and

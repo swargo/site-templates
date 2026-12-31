@@ -36,4 +36,17 @@ export function readToken(purpose: string, token: string): string | undefined {
   return given.length === expected.length && timingSafeEqual(given, expected) ? payload : undefined;
 }
 
+/** Like signToken, but the token stops working after `lifetimeMs`. */
+export function signExpiringToken(purpose: string, payload: string, lifetimeMs: number, now = Date.now()) {
+  return signToken(purpose, `${payload}.${now + lifetimeMs}`);
+}
+
+/** The payload of a signExpiringToken token, or undefined if it's forged, mangled or expired. */
+export function readExpiringToken(purpose: string, token: string, now = Date.now()): string | undefined {
+  const signed = readToken(purpose, token);
+  if (!signed) return undefined;
+  const dot = signed.lastIndexOf('.');
+  return dot > 0 && Number(signed.slice(dot + 1)) > now ? signed.slice(0, dot) : undefined;
+}
+
 const signature = (purpose: string, payload: string) => createHmac('sha256', appSecret()).update(`${purpose}:${payload}`).digest('base64url');

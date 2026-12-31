@@ -55,6 +55,8 @@ npm view @swargo/design-system version        # latest released design system
 1. The client's business name.
 2. One sentence describing the business (used in search results).
 3. Their domain, if they have one (e.g. `acmeceramics.com`), or "not yet".
+4. Where the business is (city), for its time zone. Suggest the IANA zone it maps to
+   (`America/Denver`) and USD as the currency unless they say otherwise.
 
 From the name, derive a slug: lowercase, hyphens (`Acme Ceramics` → `acme-ceramics`).
 
@@ -114,7 +116,7 @@ From the template repo:
 
 ```sh
 npm run create-client -- --dir <folder> --name "<name>" --description "<sentence>" \
-  --brand <key> --features <comma-separated>
+  --brand <key> --features <comma-separated> --currency USD --time-zone <IANA zone>
 ```
 
 Then in the new folder:

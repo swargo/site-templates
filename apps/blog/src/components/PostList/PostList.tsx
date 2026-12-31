@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import { cms } from '@/lib/cms';
+import { cardDate } from '@/lib/dates';
 import { blog } from '@/site.config';
 
 interface PostListProps {
@@ -68,6 +69,7 @@ export async function PostList({ title, description, page, category, author, int
             category={featured.category && { label: featured.category.name, href: `/categories/${featured.category.slug}` }}
             author={featured.author}
             date={featured.publishedAt}
+            dateLabel={cardDate(featured.publishedAt)}
             readingTime={featured.readingTime ? `${featured.readingTime} min read` : undefined}
             headingLevel={2}
             linkAs={Link}
@@ -88,6 +90,7 @@ export async function PostList({ title, description, page, category, author, int
                 category={post.category && { label: post.category.name, href: `/categories/${post.category.slug}` }}
                 author={post.author}
                 date={post.publishedAt}
+                dateLabel={cardDate(post.publishedAt)}
                 readingTime={post.readingTime ? `${post.readingTime} min read` : undefined}
                 headingLevel={2}
                 linkAs={Link}

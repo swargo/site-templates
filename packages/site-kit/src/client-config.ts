@@ -11,4 +11,8 @@ export interface ClientConfig {
   brand: BrandName;
   /** The parts of the site this client has. */
   features: Feature[];
+  /** ISO 4217 code for every price on the site. Set it before the first sale: changing it later mixes currencies. */
+  currency: string;
+  /** IANA time zone the business works in, e.g. America/Denver. Admin dates and pickup times are shown in it. */
+  timeZone: string;
 }

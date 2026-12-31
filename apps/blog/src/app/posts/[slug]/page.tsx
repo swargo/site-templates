@@ -18,9 +18,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { cms } from '@/lib/cms';
+import { postDate } from '@/lib/dates';
 import { withHeadingIds } from '@/lib/headings';
-
-const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -56,7 +55,7 @@ export default async function PostPage({ params, searchParams }: Props) {
           {post.title}
         </Heading>
         <Text tone="muted">
-          <time dateTime={post.publishedAt}>{dateFormat.format(new Date(post.publishedAt))}</time>
+          <time dateTime={post.publishedAt}>{postDate(post.publishedAt)}</time>
           {post.author && (
             <>
               {' · '}

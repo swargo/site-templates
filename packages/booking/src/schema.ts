@@ -1,5 +1,5 @@
 import { field, optional, requiredText, wholeNumber, z } from '@site-templates/shared/validation';
-import { toMinutes } from './time';
+import { toMinutes } from '@site-templates/shared/time';
 
 /*
  * Form rules for booking: the customer's details and the admin's services, staff, time off
@@ -31,14 +31,6 @@ const localDateTime = (message: string) =>
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, message)
     .refine(isRealDateTime, message);
-const isTimeZone = (zone: string) => {
-  try {
-    new Intl.DateTimeFormat('en-US', { timeZone: zone });
-    return zone.includes('/') || zone === 'UTC';
-  } catch {
-    return false;
-  }
-};
 
 // ── Customers ────────────────────────────────────────────────────────────────────
 
@@ -160,10 +152,9 @@ export type TimeOffInput = { from: string; to: string; note: string };
 
 /** The business settings: the rest of the booking rules are each staff member's. */
 export const settingsSchema = z.object({
-  timeZone: z.string().refine(isTimeZone, 'Choose a time zone.'),
   notifyEmail: optional(field.email),
 });
-export type SettingsInput = { timeZone: string; notifyEmail?: string };
+export type SettingsInput = { notifyEmail?: string };
 
 /** A booking made in the admin (a phone call, a walk-in). */
 export const adminBookingSchema = bookingDetailsSchema.extend({

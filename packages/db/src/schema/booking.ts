@@ -10,7 +10,7 @@ import { media } from './media';
  * Conventions:
  * - Money is whole cents (integer), like the shop.
  * - Moments are timestamptz. Weekly hours are minutes after midnight (540 = 9:00), in the
- *   business's time zone (settings.time_zone).
+ *   business's time zone (`timeZone` in client.config.ts).
  * - The booking rules (start times, notice, how far ahead, flexible scheduling, the gap
  *   after bookings, the change cut-off) are each staff member's (migration 0008).
  * - Two confirmed bookings for one staff member can't overlap, counting the gap they keep
@@ -28,7 +28,10 @@ export const bookingSettings = booking.table(
   'settings',
   {
     id: integer('id').primaryKey().default(1),
-    /** IANA zone the business works in, e.g. America/Denver. Hours and times are shown in it. */
+    /**
+     * No longer read: the time zone is `timeZone` in client.config.ts. Kept until every deployed
+     * copy has stopped selecting it (see TODO.md); `npm run check` warns if it differs from the config.
+     */
     timeZone: text('time_zone').notNull().default('America/Denver'),
     /** Where new bookings and cancellations are reported (besides the staff member). */
     notifyEmail: text('notify_email'),

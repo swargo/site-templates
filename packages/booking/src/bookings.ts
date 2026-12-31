@@ -1,8 +1,9 @@
+import { clientConfig } from '@site-templates/site-kit/config';
 import { and, asc, eq, exists, getDb, gt, inArray, isExclusionViolation, isNotNull, isNull, lt, ne, schema, sql, type PgColumn } from '@site-templates/db';
 import { cache } from 'react';
 import { slotsAcross, type Range, type StaffDay } from './availability';
 import { MAX_DURATION_MINUTES, MAX_GAP_MINUTES, type BookingDetails } from './schema';
-import { addDays, dateIn, dayBounds, fromMinutes, HOUR, MINUTE, todayIn, wallClock, weekday, zonedIso } from './time';
+import { addDays, dateIn, dayBounds, fromMinutes, HOUR, MINUTE, todayIn, wallClock, weekday, zonedIso } from '@site-templates/shared/time';
 
 /*
  * Booking for customers and the admin: settings, what can be booked, open times, and
@@ -21,15 +22,17 @@ export const overlapFloor = (from: Date, extraMinutes = 0) => new Date(from.getT
 export type Settings = typeof bookingSettings.$inferSelect;
 
 /**
- * The booking settings (created with the defaults the first time). Read once per request
- * (React cache), however many functions ask.
+ * The booking settings (created with the defaults the first time), with the business's time
+ * zone from client.config.ts. Read once per request (React cache), however many functions ask.
  */
 export const getSettings = cache(async (): Promise<Settings> => {
   const db = getDb();
   const [row] = await db.select().from(bookingSettings).where(eq(bookingSettings.id, 1));
-  if (row) return row;
-  const [created] = await db.insert(bookingSettings).values({ id: 1 }).onConflictDoNothing().returning();
-  return created ?? (await db.select().from(bookingSettings).where(eq(bookingSettings.id, 1)))[0]!;
+  const settings =
+    row ??
+    (await db.insert(bookingSettings).values({ id: 1 }).onConflictDoNothing().returning())[0] ??
+    (await db.select().from(bookingSettings).where(eq(bookingSettings.id, 1)))[0]!;
+  return { ...settings, timeZone: clientConfig.timeZone };
 });
 
 // ── What can be booked ───────────────────────────────────────────────────────────

@@ -1,6 +1,6 @@
 import { eq, getDb, schema } from '@site-templates/db';
 import type Stripe from 'stripe';
-import { shopConfig } from './config';
+import { clientConfig } from '@site-templates/site-kit/config';
 import { priceCart, type CartInput } from './pricing';
 import { getShopSettings, listShippingRates } from './settings';
 import { getStripe } from './stripe';
@@ -38,13 +38,13 @@ function shippingOption(rate: schema.ShippingRate, subtotal: number, currency: s
 export async function createCheckout(items: CartInput[], shopUrl: string): Promise<CheckoutResult> {
   const [cart, rates, settings] = await Promise.all([priceCart(items), listShippingRates(), getShopSettings()]);
   if (cart.lines.length === 0) return { error: cart.changes[0] ?? 'Your cart has no items that can be ordered.' };
-  const currency = shopConfig.currency.toLowerCase();
+  const currency = clientConfig.currency.toLowerCase();
   const db = getDb();
 
   const { orderId, orderNumber } = await db.transaction(async (tx) => {
     const [order] = await tx
       .insert(schema.orders)
-      .values({ currency: shopConfig.currency, subtotal: cart.subtotal, total: cart.subtotal })
+      .values({ currency: clientConfig.currency, subtotal: cart.subtotal, total: cart.subtotal })
       .returning({ id: schema.orders.id, number: schema.orders.number });
     await tx.insert(schema.orderLines).values(
       cart.lines.map((l) => ({

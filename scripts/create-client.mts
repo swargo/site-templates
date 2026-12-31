@@ -20,6 +20,8 @@ import { homedir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { ALL_FEATURES, FEATURES, type Feature } from '../packages/site-kit/src/features';
+import { isCurrency } from '../packages/shared/src/money';
+import { isTimeZone } from '../packages/shared/src/time';
 
 const TEMPLATE = resolve(import.meta.dirname, '..');
 
@@ -32,6 +34,8 @@ const { values } = parseArgs({
     name: { type: 'string' },
     description: { type: 'string', default: '' },
     brand: { type: 'string', default: 'basis' },
+    currency: { type: 'string', default: 'USD' },
+    'time-zone': { type: 'string', default: 'America/Denver' },
     features: { type: 'string' },
   },
 });
@@ -42,7 +46,7 @@ function fail(message: string): never {
 }
 
 if (!values.dir || !values.name || !values.features) {
-  fail('Usage: npm run create-client -- --dir <folder> --name "<name>" --features shop,blog,scheduling [--description "<text>"] [--brand <brand>]');
+  fail('Usage: npm run create-client -- --dir <folder> --name "<name>" --features shop,blog,scheduling [--description "<text>"] [--brand <brand>] [--currency USD] [--time-zone America/Denver]');
 }
 const dir = resolve(values.dir.replace(/^~(?=$|\/)/, homedir()));
 if (existsSync(dir) && readdirSync(dir).length) fail(`${dir} already exists and isn't empty.`);
@@ -56,6 +60,10 @@ const keep = ALL_FEATURES.filter((f) => requested.includes(f));
 const drop = ALL_FEATURES.filter((f) => !requested.includes(f));
 
 const brand = values.brand;
+const currency = values.currency.toUpperCase();
+if (!isCurrency(currency)) fail(`Currency "${values.currency}" isn't an ISO 4217 code like USD.`);
+const timeZone = values['time-zone'];
+if (!isTimeZone(timeZone)) fail(`Time zone "${timeZone}" isn't an IANA zone like America/Denver (not an abbreviation like MST).`);
 if (!/^[a-z][a-z0-9-]*$/.test(brand)) fail(`Brand "${brand}" should be a lowercase key like "acme".`);
 // Brand names come from the installed design system's dist (its JS entry imports CSS).
 const brands = readdirSync(join(TEMPLATE, 'node_modules/@swargo/design-system/dist/brands'))
@@ -126,8 +134,8 @@ write(
 
 /**
  * Who this site is for. Every app reads it: the name goes in headers, footers and page
- * titles, the brand picks the design-system theme, and the features list decides which
- * sections the home page and admin show.
+ * titles, the brand picks the design-system theme, the features list decides which
+ * sections the home page and admin show, and prices and dates use the currency and time zone.
  */
 const client: ClientConfig = {
   name: ${json(values.name)},
@@ -135,6 +143,8 @@ const client: ClientConfig = {
   // A brand registered in @swargo/design-system; a typo here fails the type check.
   brand: ${json(brand)},
   features: [${keep.map((f) => json(f)).join(', ')}],
+  currency: ${json(currency)},
+  timeZone: ${json(timeZone)},
 };
 
 export default client;

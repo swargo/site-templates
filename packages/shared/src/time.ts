@@ -1,7 +1,17 @@
 /**
- * Small time-zone helpers built on Intl, so the scheduler needs no date library.
+ * Small time-zone helpers built on Intl, so no date library is needed.
  * Dates are 'YYYY-MM-DD' strings and times 'HH:mm', both wall-clock in a given zone.
  */
+
+/** Whether this is an IANA time zone Intl knows (America/Denver, UTC); abbreviations like EST aren't. */
+export function isTimeZone(zone: string) {
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: zone });
+    return zone.includes('/') || zone === 'UTC';
+  } catch {
+    return false;
+  }
+}
 
 /** Lengths of time in milliseconds, for epoch-millisecond math. */
 export const MINUTE = 60_000;

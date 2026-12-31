@@ -59,7 +59,7 @@ page is the same process by hand, and explains what each step is for.
 ```sh
 npm run create-client -- --dir ~/Documents/Repos/acme-ceramics \
   --name "Acme Ceramics" --description "Handmade stoneware from Denver." \
-  --brand acme --features shop,blog
+  --brand acme --features shop,blog --currency USD --time-zone America/Denver
 ```
 
 This copies the template (without `node_modules` or local files), deletes the apps and

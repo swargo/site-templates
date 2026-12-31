@@ -2,13 +2,16 @@
   "name": "@site-templates/shared",
   "version": "0.0.0",
   "private": true,
-  "description": "Code shared by every app, one folder per topic. validation: the site's form rules, field schemas and formatting, and a React hook that shows errors as people fill in a form",
+  "description": "Code shared by every app, one topic per entry. validation: the site's form rules, field schemas and formatting, and a React hook that shows errors as people fill in a form. money: cents and currency formatting. time: time-zone date and time helpers",
   "type": "module",
   "exports": {
+    "./money": "./src/money.ts",
+    "./time": "./src/time.ts",
     "./validation": "./src/validation/index.ts",
     "./validation/react": "./src/validation/react.ts"
   },
   "scripts": {
+    "test": "tsx --test src/*.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -18,6 +21,7 @@
     "react": "^19.0.0"
   },
   "devDependencies": {
-    "@types/react": "^19.3.4"
+    "@types/react": "^19.3.4",
+    "tsx": "^4.23.16"
   }
 }

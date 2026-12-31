@@ -3,7 +3,7 @@
  * so the rules can be tested on their own. Times are epoch milliseconds.
  */
 
-import { MINUTE } from './time';
+import { MINUTE } from '@site-templates/shared/time';
 
 export interface Range {
   start: number;

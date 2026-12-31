@@ -1,5 +1,5 @@
-import { shopConfig } from '@site-templates/shop/config';
-import { fromCents } from '@site-templates/shop/money';
+import { clientConfig } from '@site-templates/site-kit/config';
+import { fromCents } from '@site-templates/shared/money';
 import type { CatalogProduct } from '@site-templates/shop/product';
 import { CardGrid, ProductCard } from '@swargo/design-system';
 import Link from 'next/link';
@@ -24,7 +24,7 @@ export function ProductGrid({ products, label, priorityRow = false }: { products
           price={{
             amount: fromCents(product.price),
             compareAt: product.compareAtPrice && fromCents(product.compareAtPrice),
-            currency: shopConfig.currency,
+            currency: clientConfig.currency,
             prefix: product.priceVaries ? 'From' : undefined,
           }}
           badge={product.badge ? { label: product.badge, tone: 'primary' } : undefined}
