@@ -116,10 +116,11 @@ response.
 
 ## Workflow
 
-- When a phase or other large feature is finished, before reporting it done: run `/simplify`,
-  then `/code-review`, then `/security-review` on the uncommitted changes. Fix what they
-  find (or say why a finding was skipped), rerun `npx turbo run typecheck lint test`, and
-  include what each review found and fixed in the summary.
+- When a phase or other large feature is finished, before reporting it done: run
+  `/phase-review` on the uncommitted changes (`.claude/skills/phase-review`). It runs
+  `/simplify`, `/code-review` and `/security-review`, then this repo's accessibility, bug,
+  performance, organization, reuse and comment checks, fixes what they find, reruns
+  `npx turbo run typecheck lint test`, and reports what each step found and fixed.
 - Commit to the `preview` branch; reach `main` (production) by merging `preview`. New
   migrations reach a database through the preview deploy first.
 - Each environment (local, preview, production) has its own database, so logins and data
