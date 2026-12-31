@@ -111,7 +111,9 @@ Nothing planned yet: pick from the list below.
       stop passing a pre-formatted `dateLabel` (`apps/blog/src/lib/dates.ts`).
 - [ ] **Design system components the admin made for itself:** a `CheckboxGroup` (like
       `RadioGroup`, with hint and error; now `apps/admin/src/components/CheckboxGroup/`)
-      and a label/value `DescriptionList` (the booking page's `page.module.css`).
+      and a label/value `DescriptionList` (the booking page's `page.module.css`). Both are
+      built in the DS (branch `online-ordering-components`): once released, update the package
+      and swap these for the DS ones.
 - [ ] **More design system pieces the admin works around:**
       - An `xs` (24 px) IconButton, or an `InfoTip` molecule: `apps/admin/src/components/InfoTip`
         shrinks a `sm` IconButton with its own CSS, which only wins because the DS styles

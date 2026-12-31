@@ -534,7 +534,8 @@ wasted drinks. Each point below names its threat.
     with a tighter limit.
   - A **site-wide decline breaker**: more than N declines in 10 minutes turns on the bot check for everyone
     and emails `notify_email`.
-  - The bot check (Turnstile or Vercel BotID, from the TODO) is **required for ordering**, not optional: invisible
+  - The bot check is **required for ordering**, not optional: **Vercel BotID** (never shows a puzzle,
+    so nothing for screen reader users to solve; Cloudflare Turnstile in managed mode for sites not on Vercel), invisible
     until the breaker trips or the rate limits get close.
 - **PCI:** card details only ever go into Square's field (SAQ A). Under PCI DSS 4.0.1, SAQ A
   merchants must confirm their payment page isn't open to script attacks. So the **checkout page gets a strict
@@ -575,9 +576,10 @@ wasted drinks. Each point below names its threat.
   rule). Actions take **our** order id and look the Square ids up on the server, never the reverse.
 - **Money actions** (refund, paid in cash, cancel a paid order) are logged with who, when and how much in
   `ordering.order_events`, shown on the order page.
-  - **Refunds: admins, or staff with a "Can refund" tick** on the Users page (a new access field next to
-    areas, `input: false` like the others). Full refunds only from the board; partial refunds are done
-    in the Square dashboard and come back by webhook.
+  - **Refunds: any staff member with the area**, like cash (decided: no separate permission). Full
+    refunds only from the board, and only up to what was paid; partial refunds are done in the Square
+    dashboard and come back by webhook. Every refund is logged and listed on the order page, and the
+    owner gets an email for each (`notify_email`), so a mistaken or unwanted refund is noticed.
   - Paid in cash: any staff member with the area, logged, as on a till.
 - State changes are conditional (`where status = <the one the button showed>`), so two tablets tapping
   at the same moment can't both "Start" or refund an order.
@@ -654,12 +656,14 @@ will be needed again (shop drawer, booking, blog).
 | **`MenuItem`** | molecule | A compact row: name, description, price ("from"), optional thumbnail, tags, and a sold-out state. The whole row is one control. Sits beside `ProductCard` as the list-style counterpart. |
 | **`TableOfContents orientation="horizontal"`** | molecule change | Category jump nav. It already has `trackActive` and `aria-current`; it needs a version that scrolls sideways with the active link kept in view. |
 | **`Stepper` without navigation** | molecule change | Order progress. `Stepper` is a `nav` of links; a status tracker is an `ol` in a status region. Either a prop (`as="progress"`) or a small `ProgressSteps`. |
-| **`RadioGroup appearance="buttons"`** | molecule change | Tip presets (15% / 18% / 20% / Custom) and ASAP / Later as segmented buttons that are still real radios. |
+| ~~`RadioGroup appearance="buttons"`~~ | not needed | `OptionPicker variant="button"` already is segmented buttons over real radios: use it for tip presets and ASAP / Later. |
 | **`DescriptionList`** | molecule | Order detail and ticket fields. Already in the TODO (booking's page CSS). |
 | `CartLineItem` `options` label optional | small change | Modifiers read better as "Oat milk · Extra shot ×2" than "Milk: Oat milk". |
 
 Build these first (phase 0–1) and release them, so the app is built on real components rather than
-stand-ins that get replaced later.
+stand-ins that get replaced later. **Status:** all built on the DS branch `online-ordering-components`
+(with stories, tests and changesets), waiting for release. `Stepper` became `as="div"`, and
+`ActionBar` is sticky rather than fixed, so it needs no spacer.
 
 ### This repo
 
